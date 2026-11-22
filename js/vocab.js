@@ -2921,12 +2921,135 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+  /* ===== Fast O(1) lookup + German stemmer + persistent online cache ===== */
+  const VOCAB_LOWER = new Map();
+  Object.keys(B1_VOCAB).forEach(function(k){
+    VOCAB_LOWER.set(k.toLowerCase(), B1_VOCAB[k]);
+  });
+
+  const CACHE_KEY = "azubi_vocab_cache_v1";
+  let TRANS_CACHE = null;
+  function loadCache(){
+    if(TRANS_CACHE) return TRANS_CACHE;
+    try{
+      const raw = localStorage.getItem(CACHE_KEY);
+      TRANS_CACHE = raw ? (JSON.parse(raw) || {}) : {};
+    }catch(_){ TRANS_CACHE = {}; }
+    return TRANS_CACHE;
+  }
+  function saveCacheEntry(word, vi){
+    if(!word || !vi) return;
+    const c = loadCache();
+    const key = String(word).trim().toLowerCase();
+    c[key] = vi;
+    const keys = Object.keys(c);
+    if(keys.length > 1500){
+      for(let i = 0; i < 300; i++) delete c[keys[i]];
+    }
+    try{ localStorage.setItem(CACHE_KEY, JSON.stringify(c)); }catch(_){}
+  }
+
+  function lookupExact(s){
+    if(!s) return "";
+    if(B1_VOCAB[s]) return B1_VOCAB[s];
+    const low = s.toLowerCase();
+    if(VOCAB_LOWER.has(low)) return VOCAB_LOWER.get(low);
+    const c = loadCache();
+    if(c[low]) return c[low];
+    return "";
+  }
+
   function lookupVi(de){
     if(!de) return "";
-    const s=String(de).trim();
-    if(B1_VOCAB[s]) return B1_VOCAB[s];
-    const k=Object.keys(B1_VOCAB).find(x=>x.toLowerCase()===s.toLowerCase());
-    return k?B1_VOCAB[k]:"";
+    const s = String(de).trim();
+    if(!s) return "";
+    const exact = lookupExact(s);
+    if(exact) return exact;
+
+    // Nhẹ nhàng chuẩn hóa hậu tố tiếng Đức (số nhiều, chia động từ, biến cách)
+    const low = s.toLowerCase();
+    if(low.length < 5) return "";
+    const suffixes = ["ungen", "innen", "ern", "ten", "tet", "est", "end", "en", "em", "er", "es", "te", "st", "e", "n", "s", "t"];
+    for(let i = 0; i < suffixes.length; i++){
+      const suf = suffixes[i];
+      if(low.length - suf.length >= 4 && low.endsWith(suf)){
+        const stem = low.slice(0, -suf.length);
+        if(VOCAB_LOWER.has(stem)) return VOCAB_LOWER.get(stem);
+        if(VOCAB_LOWER.has(stem + "e")) return VOCAB_LOWER.get(stem + "e");
+        if(VOCAB_LOWER.has(stem + "en")) return VOCAB_LOWER.get(stem + "en");
+      }
+    }
+    // Partizip II cơ bản: ge...t / ge...en (vd: geprüft -> prüfen)
+    if(low.startsWith("ge") && low.length >= 6){
+      const body = low.slice(2);
+      if(body.endsWith("t") && body.length >= 4){
+        const inf = body.slice(0, -1) + "en";
+        if(VOCAB_LOWER.has(inf)) return VOCAB_LOWER.get(inf);
+      }
+      if(body.endsWith("en") && VOCAB_LOWER.has(body)){
+        return VOCAB_LOWER.get(body);
+      }
+    }
+    return "";
+  }
+
+  // Các từ A1 siêu cơ bản — bỏ qua khi bấm tự do để tránh bật popup nhầm
+  const BASIC_STOP = new Set([
+    "der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines",
+    "und","oder","aber","denn","doch","weil","dass","ob","wenn","als","wie","so","da",
+    "in","im","an","am","auf","aus","bei","beim","mit","nach","von","vom","vor","zu","zum","zur","für","über","unter","um","bis","durch","gegen","ohne",
+    "ist","sind","war","waren","bin","bist","seid","sein","wird","werden","wurde","hat","haben","hatte","kann","können","muss","müssen","soll","sollen","will","wollen","darf","dürfen",
+    "ich","du","er","sie","es","wir","ihr","man","mich","dich","sich","uns","euch","ihm","ihn","ihnen","mein","dein","sein","unser","euer",
+    "nicht","kein","keine","keinen","keinem","keiner","auch","nur","noch","schon","sehr","viel","viele","mehr","alle","alles","jeder","jede","jedes",
+    "hier","dort","dann","jetzt","immer","oft","nie","ja","nein","mal","etwa","z.b","bzw","usw","ca","inkl","zzgl"
+  ]);
+  const VI_DIACRITIC_RE = /[ăâđêôơưĂÂĐÊÔƠƯáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/;
+  const INFLIGHT_TRANS = new Map();
+
+  async function translateOnlineDeVi(word){
+    const clean = String(word || "").trim();
+    if(!clean) return "";
+    const key = clean.toLowerCase();
+    const cached = loadCache()[key];
+    if(cached) return cached;
+    if(INFLIGHT_TRANS.has(key)) return INFLIGHT_TRANS.get(key);
+
+    const job = (async function(){
+      // Endpoint 1: Google Translate GTX (nhanh, chuẩn tiếng Đức -> Việt)
+      try{
+        const url1 = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=vi&dt=t&q=" + encodeURIComponent(clean);
+        const r1 = await fetch(url1, { mode: "cors" });
+        if(r1.ok){
+          const data = await r1.json();
+          const out = Array.isArray(data && data[0])
+            ? data[0].map(function(p){ return (p && p[0]) ? p[0] : ""; }).join("").trim()
+            : "";
+          if(out && out.toLowerCase() !== key){
+            saveCacheEntry(clean, out);
+            return out;
+          }
+        }
+      }catch(_){}
+
+      // Endpoint 2: MyMemory fallback
+      try{
+        const url2 = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(clean) + "&langpair=de|vi";
+        const r2 = await fetch(url2, { mode: "cors" });
+        if(r2.ok){
+          const d2 = await r2.json();
+          const out2 = (d2 && d2.responseData && d2.responseData.translatedText) ? String(d2.responseData.translatedText).trim() : "";
+          if(out2 && out2.toLowerCase() !== key && !/MYMEMORY WARNING/i.test(out2)){
+            saveCacheEntry(clean, out2);
+            return out2;
+          }
+        }
+      }catch(_){}
+      return "";
+    })();
+
+    INFLIGHT_TRANS.set(key, job);
+    try{ return await job; }
+    finally{ INFLIGHT_TRANS.delete(key); }
   }
 
   function ensureStyles(){
@@ -2998,6 +3121,70 @@
     document.querySelectorAll(".term-vi").forEach(c=>c.classList.add("hidden"));
   }
 
+  const FLAG_DE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/></svg> ';
+  const FLAG_VN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><polygon points="12 7 13.3 10 16.4 10.2 14 12.2 14.8 15.2 12 13.5 9.2 15.2 10 12.2 7.6 10.2 10.7 10"/></svg> ';
+  const SAY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>';
+
+  let _activePopSeq = 0;
+
+  function positionPop(pop, rect){
+    const pw = Math.min(300, window.innerWidth * 0.9);
+    let left = rect.left + rect.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+    pop.style.width = pw + "px";
+    pop.style.left = left + "px";
+    const ph = pop.offsetHeight || 74;
+    let top = rect.top - ph - 10;
+    if(top < 8) top = rect.bottom + 10;
+    pop.style.top = top + "px";
+  }
+
+  function renderPopContent(pop, de, viText, hintText){
+    pop.querySelector(".de").innerHTML = FLAG_DE + esc(de);
+    const viEl = pop.querySelector(".vi");
+    viEl.innerHTML = viText ? (FLAG_VN + esc(viText)) : "Đang dịch…";
+    const sb = document.createElement("button");
+    sb.type = "button";
+    sb.className = "vocab-say";
+    sb.innerHTML = SAY_SVG;
+    sb.title = "Aussprache anhören";
+    sb.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      if(w.Vocab && w.Vocab.say) w.Vocab.say(de);
+    });
+    viEl.appendChild(sb);
+    const hintEl = pop.querySelector(".hint");
+    if(hintEl) hintEl.textContent = hintText || "Chạm từ tiếng Đức bất kỳ để dịch · chạm ngoài để đóng";
+  }
+
+  function showForWord(de, rect){
+    if(!de || !rect) return;
+    ensureStyles();
+    const pop = ensurePop();
+    const seq = ++_activePopSeq;
+    const localVi = lookupVi(de);
+    if(localVi){
+      const fromDict = !!(B1_VOCAB[de] || VOCAB_LOWER.has(de.toLowerCase()));
+      renderPopContent(pop, de, localVi, fromDict ? "Từ điển IHK · chạm ngoài để đóng" : "Đã lưu offline · chạm ngoài để đóng");
+      pop.classList.add("show");
+      positionPop(pop, rect);
+      return;
+    }
+    // Chưa có trong từ điển local -> dịch online & lưu cache
+    renderPopContent(pop, de, "", "Đang tra dịch DE → VI…");
+    pop.classList.add("show");
+    positionPop(pop, rect);
+    translateOnlineDeVi(de).then(function(vi){
+      if(seq !== _activePopSeq || !pop.classList.contains("show")) return;
+      if(vi){
+        renderPopContent(pop, de, vi, "Dịch tự động · đã lưu offline");
+      } else {
+        renderPopContent(pop, de, "Không dịch được (kiểm tra mạng)", "Offline · chưa có trong từ điển");
+      }
+      positionPop(pop, rect);
+    });
+  }
+
   function showForTerm(el){
     if(!el) return;
     ensureStyles(); ensurePop();
@@ -3008,60 +3195,132 @@
     const de = el.getAttribute("data-de") || el.textContent.trim();
     let vi = el.getAttribute("data-vi") || lookupVi(de);
     if(vi) el.setAttribute("data-vi", vi);
-    const pop=ensurePop();
-    const flagDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/></svg> ';
-    const flagVN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><polygon points="12 7 13.3 10 16.4 10.2 14 12.2 14.8 15.2 12 13.5 9.2 15.2 10 12.2 7.6 10.2 10.7 10"/></svg> ';
-    pop.querySelector(".de").innerHTML = flagDE + esc(de);
-    pop.querySelector(".vi").innerHTML = vi ? (flagVN + esc(vi)) : "Noch nicht im Wörterbuch";
-    pop.classList.add("show");
-    if (!pop.querySelector('.vocab-say')) {
-      var sb = document.createElement('button');
-      sb.type = 'button';
-      sb.className = 'vocab-say';
-      sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20"/></svg>';
-      sb.title = 'Aussprache anhören';
-      sb.addEventListener('click', function () {
-        if (w.Vocab && w.Vocab.say) w.Vocab.say(de);
-      });
-      pop.querySelector('.vi').appendChild(sb);
-    }
+    const pop = ensurePop();
+    const seq = ++_activePopSeq;
+    const r = el.getBoundingClientRect();
     el.classList.add("open");
+
     // inline chip
-    let chip=el.nextElementSibling;
+    let chip = el.nextElementSibling;
     if(!chip || !chip.classList || !chip.classList.contains("term-vi")){
-      chip=document.createElement("span");
-      chip.className="term-vi hidden";
+      chip = document.createElement("span");
+      chip.className = "term-vi hidden";
       el.insertAdjacentElement("afterend", chip);
     }
     if(vi){
-      chip.innerHTML=flagVN + esc(vi);
+      renderPopContent(pop, de, vi, "Từ điển IHK · chạm lại để đóng");
+      pop.classList.add("show");
+      chip.innerHTML = FLAG_VN + esc(vi);
       chip.classList.remove("hidden");
+      positionPop(pop, r);
+      return;
     }
-    const r=el.getBoundingClientRect();
-    const pw=Math.min(300, window.innerWidth*0.9);
-    let left=r.left + r.width/2 - pw/2;
-    left=Math.max(8, Math.min(left, window.innerWidth-pw-8));
-    pop.style.width=pw+"px";
-    pop.style.left=left+"px";
-    const ph=pop.offsetHeight||70;
-    let top=r.top - ph - 10;
-    if(top<8) top=r.bottom+10;
-    pop.style.top=top+"px";
+    renderPopContent(pop, de, "", "Đang tra dịch DE → VI…");
+    pop.classList.add("show");
+    positionPop(pop, r);
+    translateOnlineDeVi(de).then(function(onlineVi){
+      if(seq !== _activePopSeq || !pop.classList.contains("show")) return;
+      if(onlineVi){
+        el.setAttribute("data-vi", onlineVi);
+        renderPopContent(pop, de, onlineVi, "Dịch tự động · đã lưu offline");
+        chip.innerHTML = FLAG_VN + esc(onlineVi);
+        chip.classList.remove("hidden");
+      } else {
+        renderPopContent(pop, de, "Chưa có trong từ điển", "Offline · chưa có bản dịch");
+      }
+      positionPop(pop, r);
+    });
   }
 
-  // Primary: click marked .term only (from bfk1-data content)
+  /* ===== Bắt chính xác từ tiếng Đức dưới ngón tay / con trỏ ===== */
+  function extractWordAtPoint(x, y){
+    let node = null, offset = 0;
+    try{
+      if(document.caretPositionFromPoint){
+        const pos = document.caretPositionFromPoint(x, y);
+        if(pos){ node = pos.offsetNode; offset = pos.offset; }
+      } else if(document.caretRangeFromPoint){
+        const range = document.caretRangeFromPoint(x, y);
+        if(range){ node = range.startContainer; offset = range.startOffset; }
+      }
+    }catch(_){ return null; }
+
+    if(!node || node.nodeType !== 3 || !node.nodeValue) return null;
+    const text = node.nodeValue;
+    const wordChar = /[\p{L}\-]/u;
+    let i = Math.max(0, Math.min(offset, text.length - 1));
+    if(!wordChar.test(text[i])){
+      if(i > 0 && wordChar.test(text[i - 1])) i = i - 1;
+      else return null;
+    }
+    let start = i, end = i + 1;
+    while(start > 0 && wordChar.test(text[start - 1])) start--;
+    while(end < text.length && wordChar.test(text[end])) end++;
+    let word = text.slice(start, end).replace(/^-+|-+$/g, "");
+    if(!word || word.length < 3 || word.length > 48) return null;
+    if(VI_DIACRITIC_RE.test(word)) return null;
+    if(BASIC_STOP.has(word.toLowerCase())) return null;
+
+    let rect = null;
+    try{
+      const r = document.createRange();
+      r.setStart(node, start);
+      r.setEnd(node, end);
+      rect = r.getBoundingClientRect();
+      // Đảm bảo điểm nhấn thực sự nằm gần từ đó (tránh nhấn vùng trống cuối dòng bị dính từ cuối)
+      if(!rect || rect.width === 0 || x < rect.left - 10 || x > rect.right + 10 || y < rect.top - 10 || y > rect.bottom + 10){
+        return null;
+      }
+    }catch(_){ return null; }
+
+    return { word: word, rect: rect };
+  }
+
+  // Lọc thao tác vuốt/cuộn trên điện thoại để không bật popup nhầm
+  let _downX = 0, _downY = 0, _moved = false;
+  document.addEventListener("pointerdown", function(e){
+    _downX = e.clientX || 0;
+    _downY = e.clientY || 0;
+    _moved = false;
+  }, true);
+  document.addEventListener("pointermove", function(e){
+    if(_moved) return;
+    if(Math.abs((e.clientX || 0) - _downX) > 8 || Math.abs((e.clientY || 0) - _downY) > 8){
+      _moved = true;
+    }
+  }, true);
+
+  // Primary: click .term OR tap bất kỳ từ tiếng Đức nào trong vùng bài học
   document.addEventListener("click", function(e){
+    if(e.target && e.target.closest && e.target.closest("#termPop")) return;
+
     const term = e.target && e.target.closest && e.target.closest(".term");
     if(term){
       e.preventDefault();
       e.stopPropagation();
-      // toggle if same open
       if(term.classList.contains("open")){ hidePop(); return; }
       hidePop();
       showForTerm(term);
       return;
     }
-    if(e.target && e.target.closest && e.target.closest("#termPop")) return;
+
+    // Nếu người dùng vừa cuộn hoặc đang bôi đen văn bản -> chỉ đóng popup cũ
+    const sel = window.getSelection && window.getSelection().toString().trim();
+    if(_moved || (sel && sel.length > 0)){
+      hidePop();
+      return;
+    }
+
+    // Kiểm tra xem điểm chạm có nằm trong vùng nội dung bài học không (tránh nav/nút/tiếng Việt)
+    const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+    if(targetEl && targetEl.closest && targetEl.closest(CONTENT_SEL) && !targetEl.closest(SKIP_CLOSEST + ",.vi,.qa-vi,.qa-avi,.viet,.term-vi")){
+      const hit = extractWordAtPoint(e.clientX, e.clientY);
+      if(hit){
+        hidePop();
+        showForWord(hit.word, hit.rect);
+        return;
+      }
+    }
     hidePop();
   }, true);
 
