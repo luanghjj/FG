@@ -763,10 +763,13 @@
     renderAll();
   }
 
+  const RING_CIRC = 87.96; // 2 * PI * 14
+
   function renderAll() {
     const bubble = document.getElementById('timerBubble');
     const timeEl = document.getElementById('tbTime');
-    const prog = document.getElementById('tbProgress');
+    const subEl = document.getElementById('tbSub');
+    const ringEl = document.getElementById('tbRingFill');
     const quickAudio = document.getElementById('tbQuickAudio');
     const isPlaying = FocusAudio.isPlaying();
     const goalSec = _goalMin * 60;
@@ -774,16 +777,19 @@
     if (bubble && timeEl) {
       bubble.classList.toggle('is-pomo', _pomoRunning);
       bubble.classList.toggle('is-playing', isPlaying);
+      let pct = 0;
       if (_pomoRunning) {
         timeEl.textContent = fmtClock(_pomoRemainSec);
-        if (prog) {
-          const pct = _pomoTotalSec > 0 ? Math.min(100, ((_pomoTotalSec - _pomoRemainSec) / _pomoTotalSec) * 100) : 0;
-          prog.style.width = pct + '%';
-        }
+        pct = _pomoTotalSec > 0 ? Math.min(100, ((_pomoTotalSec - _pomoRemainSec) / _pomoTotalSec) * 100) : 0;
+        if (subEl) subEl.textContent = _pomoPresetMin === 5 ? 'PAUSE' : 'FOKUS';
       } else {
         const s = Math.max(0, Math.round(_tbElapsed));
         timeEl.textContent = fmtStudy(s);
-        if (prog) prog.style.width = Math.min(100, (s / goalSec) * 100) + '%';
+        pct = Math.min(100, (s / goalSec) * 100);
+        if (subEl) subEl.textContent = pct >= 100 ? 'ZIEL OK' : 'HEUTE';
+      }
+      if (ringEl) {
+        ringEl.style.strokeDashoffset = String((RING_CIRC * (1 - pct / 100)).toFixed(2));
       }
       if (quickAudio) {
         quickAudio.classList.toggle('is-playing', isPlaying);
@@ -887,18 +893,27 @@
     if (!el) return;
     _tbInitialized = true;
 
-    // Upgrade inner markup to smart floating pill (monochrome icons + quick music button)
+    // Upgrade inner markup to Cirrel Dynamic Focus Pill (SVG progress ring + 2-line readout + music button)
     el.className = 'timer-bubble collapsed fh-bubble';
     el.innerHTML =
       '<div class="tb-body" id="tbBody">' +
-        '<span class="tb-icon" id="tbIcon">' + SVG.clock + '</span>' +
-        '<span class="tb-time" id="tbTime">0s</span>' +
+        '<span class="tb-ring" aria-hidden="true">' +
+          '<svg class="tb-ring-svg" viewBox="0 0 34 34">' +
+            '<circle class="tb-ring-bg" cx="17" cy="17" r="14"/>' +
+            '<circle class="tb-ring-fill" id="tbRingFill" cx="17" cy="17" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96"/>' +
+          '</svg>' +
+          '<span class="tb-icon" id="tbIcon">' + SVG.clock + '</span>' +
+        '</span>' +
+        '<span class="tb-meta">' +
+          '<span class="tb-time" id="tbTime">0s</span>' +
+          '<span class="tb-sub" id="tbSub">HEUTE</span>' +
+        '</span>' +
       '</div>' +
+      '<span class="tb-sep" aria-hidden="true"></span>' +
       '<button type="button" class="tb-audio-btn" id="tbQuickAudio" aria-label="Fokus-Musik umschalten" aria-pressed="false">' +
         '<span class="tb-audio-ic">' + SVG.music + '</span>' +
         '<span class="tb-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '</button>' +
-      '<div class="tb-progress" id="tbProgress"></div>';
+      '</button>';
 
     // Restore desktop dragged position only (on mobile keep neatly anchored bottom-right!)
     if (window.innerWidth > 960) {
