@@ -228,9 +228,9 @@ body,
   height: 310px;
   top: -78px;
   right: 88px;
-  background: radial-gradient(circle at 30% 28%, #f6d9a0 0%, #d6a15c 38%, #9f6327 72%, #522e10 100%);
-  box-shadow: inset -18px -26px 46px rgba(34, 16, 4, 0.55), 0 30px 90px rgba(214, 146, 62, 0.22);
-  opacity: 0.90;
+  background: radial-gradient(circle at 30% 28%, #bae6fd 0%, #60a5fa 40%, #2563eb 76%, #1e3a8a 100%);
+  box-shadow: inset -14px -22px 42px rgba(15, 30, 80, 0.30), 0 30px 90px rgba(59, 130, 246, 0.22);
+  opacity: 0.65;
   animation: cirrel-orb-1 18s ease-in-out infinite;
 }
 
@@ -277,8 +277,8 @@ body,
 }
 
 html[data-theme="light"] .cirrel-bg .orb--1 {
-  opacity: 0.84;
-  box-shadow: inset -14px -20px 40px rgba(90, 48, 12, 0.28), 0 26px 70px rgba(196, 134, 58, 0.18);
+  opacity: 0.55;
+  box-shadow: inset -14px -20px 40px rgba(15, 30, 80, 0.18), 0 26px 70px rgba(59, 130, 246, 0.16);
 }
 html[data-theme="light"] .cirrel-bg .orb--2 {
   background: radial-gradient(circle at 45% 40%, #60a5fa 0%, #3b82f6 44%, rgba(59, 130, 246, 0) 76%);
@@ -2266,6 +2266,177 @@ html[data-theme="dark"] .lf-block:nth-of-type(4n + 4) { --lf-accent: #fbbf24; --
 .actions .btn.ghost:nth-child(3):hover { border-color: rgba(99, 102, 241, 0.55) !important; color: #4f46e5 !important; }
 .bfk-actions .btn.ghost:nth-child(4):hover,
 .actions .btn.ghost:nth-child(4):hover { border-color: rgba(245, 158, 11, 0.55) !important; color: #b45309 !important; }
+
+/* ==========================================================================
+   Study & Exam Focus Mode (ALL LS, Lessons, Quizzes, Exams & Standalone Pages)
+   Zero colored ambient orbs behind text · Crisp high-contrast reading surfaces
+   ========================================================================== */
+body.is-study-focus .cirrel-bg {
+  background: #f2f5f9 !important;
+}
+html[data-theme="dark"] body.is-study-focus .cirrel-bg {
+  background: #0a0f17 !important;
+}
+body.is-study-focus .cirrel-bg .orb,
+body.is-study-focus .cirrel-bg__grain {
+  display: none !important;
+}
+
+/* Crisp opaque surfaces when studying / taking exams — zero glare, maximum readability */
+body.is-study-focus #v-bfk1-theme.active,
+body.is-study-focus #v-fach-theme.active,
+body.is-study-focus .card,
+body.is-study-focus .theme-item,
+body.is-study-focus .tile,
+body.is-study-focus .exam-banner,
+body.is-study-focus .exam-detail-banner,
+body.is-study-focus .bw-exam-notice,
+body.is-study-focus .hist-panel,
+body.is-study-focus .ka-card,
+body.is-study-focus .lesson-feedback-card {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(15, 25, 45, 0.09) !important;
+  box-shadow: 0 2px 10px rgba(15, 25, 45, 0.04) !important;
+}
+html[data-theme="dark"] body.is-study-focus #v-bfk1-theme.active,
+html[data-theme="dark"] body.is-study-focus #v-fach-theme.active,
+html[data-theme="dark"] body.is-study-focus .card,
+html[data-theme="dark"] body.is-study-focus .theme-item,
+html[data-theme="dark"] body.is-study-focus .tile,
+html[data-theme="dark"] body.is-study-focus .exam-banner,
+html[data-theme="dark"] body.is-study-focus .exam-detail-banner,
+html[data-theme="dark"] body.is-study-focus .bw-exam-notice,
+html[data-theme="dark"] body.is-study-focus .hist-panel,
+html[data-theme="dark"] body.is-study-focus .ka-card,
+html[data-theme="dark"] body.is-study-focus .lesson-feedback-card {
+  background: #121824 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32) !important;
+}
+body.is-study-focus #bfk1ThemeBody,
+body.is-study-focus #fachThemeBody {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Calm neutral callouts & info boxes inside lessons/exams (NO glaring cyan/blue/orange blocks!) */
+body.is-study-focus .note,
+body.is-study-focus .callout,
+body.is-study-focus .tip,
+body.is-study-focus .info-box,
+body.is-study-focus .formula,
+body.is-study-focus .merke,
+body.is-study-focus .hinweis,
+body.is-study-focus .rule-box,
+body.is-study-focus .detail-box,
+body.is-study-focus .svg-box,
+body.is-study-focus .qa-a,
+body.is-study-focus .eq-ans-warn,
+body.is-study-focus [class*="-skript-wrap"] .note,
+body.is-study-focus [class*="-skript-wrap"] .card .note,
+body.is-study-focus [class*="-skript-wrap"] .warn,
+body.is-study-focus [class*="-skript-wrap"] .de,
+body.is-study-focus [class*="-skript-wrap"] .exam-intro,
+body.is-study-focus [class*="-skript-wrap"] .merke,
+body.is-study-focus [class*="-skript-wrap"] .box,
+body.is-study-focus [class*="-skript-wrap"] .card,
+body.is-study-focus [class*="-skript-wrap"] details.q,
+body.is-study-focus #bfk1ThemeBody div[style*="background"]:not(.progress):not(.lf-progress-bar),
+body.is-study-focus #fachThemeBody div[style*="background"]:not(.progress):not(.lf-progress-bar) {
+  background: #f6f8fb !important;
+  border: 1px solid rgba(15, 25, 45, 0.09) !important;
+  border-left: 3px solid var(--accent) !important;
+  color: #0b1220 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body.is-study-focus .note,
+html[data-theme="dark"] body.is-study-focus .callout,
+html[data-theme="dark"] body.is-study-focus .tip,
+html[data-theme="dark"] body.is-study-focus .info-box,
+html[data-theme="dark"] body.is-study-focus .formula,
+html[data-theme="dark"] body.is-study-focus .merke,
+html[data-theme="dark"] body.is-study-focus .hinweis,
+html[data-theme="dark"] body.is-study-focus .rule-box,
+html[data-theme="dark"] body.is-study-focus .detail-box,
+html[data-theme="dark"] body.is-study-focus .svg-box,
+html[data-theme="dark"] body.is-study-focus .qa-a,
+html[data-theme="dark"] body.is-study-focus .eq-ans-warn,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .note,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .card .note,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .warn,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .de,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .exam-intro,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .merke,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .box,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] .card,
+html[data-theme="dark"] body.is-study-focus [class*="-skript-wrap"] details.q,
+html[data-theme="dark"] body.is-study-focus #bfk1ThemeBody div[style*="background"]:not(.progress):not(.lf-progress-bar),
+html[data-theme="dark"] body.is-study-focus #fachThemeBody div[style*="background"]:not(.progress):not(.lf-progress-bar) {
+  background: #182030 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-left: 3px solid var(--accent) !important;
+  color: #f2f5fa !important;
+  box-shadow: none !important;
+}
+
+/* Preserve buttons & badges inside themeBody even if they have inline background styles */
+body.is-study-focus #bfk1ThemeBody button.btn,
+body.is-study-focus #fachThemeBody button.btn,
+body.is-study-focus #bfk1ThemeBody .toggle-btn,
+body.is-study-focus #fachThemeBody .toggle-btn {
+  background: var(--accent-grad) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* Crisp reading tables in study focus mode */
+body.is-study-focus table {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 25, 45, 0.10) !important;
+}
+body.is-study-focus th {
+  background: #f1f4f9 !important;
+  color: #0b1220 !important;
+}
+body.is-study-focus tr:nth-child(even) td {
+  background: #f8fafc !important;
+}
+html[data-theme="dark"] body.is-study-focus table {
+  background: #141b28 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="dark"] body.is-study-focus th {
+  background: #1c2434 !important;
+  color: #f2f5fa !important;
+}
+html[data-theme="dark"] body.is-study-focus tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Clean scrollable lesson tabs strip & unclipped mobile timer bubble */
+body.is-study-focus .tabs,
+.tabs {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 2px 0 6px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 960px) {
+  #timerBubble {
+    left: auto !important;
+    right: 12px !important;
+    max-width: calc(100vw - 24px) !important;
+    transform: none !important;
+  }
+}
 
 /* Print Safety: strip orbs & glass for clean A4 PDF printing */
 @media print {

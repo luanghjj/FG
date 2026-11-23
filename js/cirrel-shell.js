@@ -148,7 +148,19 @@
     }
   }
 
+  function syncStudyFocusMode() {
+    const isMain = !!document.getElementById('appPage') && !!document.getElementById('v-home');
+    if (!isMain) {
+      document.body.classList.add('is-study-focus');
+      return;
+    }
+    const h = (location.hash || '#/').trim();
+    const isHome = (h === '' || h === '#' || h === '#/');
+    document.body.classList.toggle('is-study-focus', !isHome);
+  }
+
   function syncMainSidebarActive(animate) {
+    syncStudyFocusMode();
     const navId = resolveNavId(location.hash);
     document.querySelectorAll('#cirrelSideNav .csnav__item').forEach(function (el) {
       el.classList.toggle('is-active', el.getAttribute('data-cnav') === navId);
@@ -376,6 +388,7 @@
 
   function boot() {
     injectOrbs();
+    syncStudyFocusMode();
     const isMain = !!document.getElementById('appPage') && !!document.getElementById('v-home');
     if (isMain) {
       initMainSidebar();
