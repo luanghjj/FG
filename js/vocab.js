@@ -3062,44 +3062,47 @@
 #v-abschluss .term, #quizArea .term, #bfk1QuizArea .term, #fachQuizArea .term,
 [data-vocab-content] .term {
   display:inline !important;
-  border-bottom:1.5px dotted #dc2626;
+  border-bottom:1.5px dotted var(--accent, #007aff);
   color:inherit;
   cursor:pointer;
   font-weight:600;
-  padding:0 1px;
-  border-radius:3px;
+  padding:0 2px;
+  border-radius:4px;
   white-space:inherit;
 }
 #bfk1ThemeBody .term::after, #fachThemeBody .term::after, #v-kueche .term::after,
 #v-fleisch .term::after, #v-abschluss .term::after, #quizArea .term::after,
 #bfk1QuizArea .term::after, #fachQuizArea .term::after, [data-vocab-content] .term::after {
-  content:"VI"; font-size:.55em; font-weight:800; margin-left:2px; vertical-align:super; color:#f87171;
+  content:"VI"; font-size:.55em; font-weight:700; margin-left:2px; vertical-align:super; color:var(--accent-text, #007aff); opacity:.85;
 }
 #bfk1ThemeBody .term.open, #fachThemeBody .term.open, #v-kueche .term.open, #v-fleisch .term.open,
 #v-abschluss .term.open, #quizArea .term.open, #bfk1QuizArea .term.open, #fachQuizArea .term.open,
 [data-vocab-content] .term.open {
-  background:#fef2f2;
-  box-shadow:0 0 0 2px rgba(220,38,38,.18);
+  background:var(--accent-soft, rgba(0,122,255,.14));
+  box-shadow:0 0 0 2px var(--accent-soft, rgba(0,122,255,.22));
 }
-.term-vi{display:inline;margin-left:4px;padding:1px 7px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:.78em;font-weight:650}
+.term-vi{display:inline;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--good-soft, rgba(52,199,89,.16));color:var(--good, #18753a);border:1px solid var(--green-border, rgba(24,117,58,.3));font-size:.78em;font-weight:650}
 .term-vi.hidden{display:none!important}
-/* never style navigation lists */
+/* never style navigation lists or quiz topic selectors */
 .theme-item .term, .theme-list .term, .subject-card .term, .tile .term, .learn-item .term,
-.ka-card .term, .fach-item .term, .bottom-nav .term, .nav .term, .crumbs .term, .section-head .term {
+.ka-card .term, .fach-item .term, .bottom-nav .term, .nav .term, .crumbs .term, .section-head .term,
+.b1-topic .term, .q-topic .term, .topic-pick .term, .topic-card .term, .quiz-topics .term,
+.theme-pick .term, .quiz-start .term, .mode-pill .term {
   all:unset !important;
 }
 .theme-item .term::after, .theme-list .term::after, .subject-card .term::after, .tile .term::after,
-.section-head .term::after { content:none !important; }
+.section-head .term::after, .b1-topic .term::after, .q-topic .term::after, .topic-pick .term::after,
+.theme-pick .term::after, .quiz-start .term::after, .mode-pill .term::after { content:none !important; }
 .theme-item .term-vi, .theme-list .term-vi, .section-head .term-vi { display:none !important; }
-#termPop{position:fixed;z-index:10000;max-width:min(300px,90vw);background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;font-size:.9em;line-height:1.45;box-shadow:0 14px 36px rgba(15,23,42,.35);display:none}
-#termPop.show{display:block}
-#termPop .de{font-weight:700;margin-bottom:4px}
-#termPop .vi{font-weight:700;color:#86efac;font-size:1.05em}
-.vocab-say{background:none;border:none;font-size:1em;cursor:pointer}
-.vocab-say svg{width:1em;height:1em;display:inline-block;vertical-align:-.12em;color:#2563eb}
-#termPop .de svg{color:#eab308}
-#termPop .vi svg{color:#f43f5e}
-#termPop .hint{margin-top:6px;font-size:.72em;opacity:.7}
+#termPop{position:fixed;z-index:10000;max-width:min(310px,90vw);background:rgba(14,18,27,.94)!important;backdrop-filter:blur(24px) saturate(160%)!important;-webkit-backdrop-filter:blur(24px) saturate(160%)!important;color:#f2f5fa!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:12px 14px!important;font-size:.9em;line-height:1.45;box-shadow:0 18px 42px rgba(0,0,0,.45)!important;display:none}
+#termPop.show{display:block!important}
+#termPop .de{font-weight:700;margin-bottom:5px;color:#f2f5fa!important;display:flex;align-items:center;gap:6px}
+#termPop .vi{font-weight:700;color:#4fdc78!important;font-size:1.04em;background:transparent!important;padding:0!important;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vocab-say{background:rgba(108,180,255,.18);border:1px solid rgba(108,180,255,.35);border-radius:99px;padding:3px 7px;margin-left:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#6cb4ff}
+.vocab-say svg{width:14px;height:14px;display:block;color:currentColor}
+#termPop .de svg{width:15px;height:15px;color:#6cb4ff;flex-shrink:0}
+#termPop .vi svg{width:15px;height:15px;color:#4fdc78;flex-shrink:0}
+#termPop .hint{margin-top:6px;font-size:.74em;color:rgba(242,245,250,.72)!important;opacity:1!important}
 `;
     document.head.appendChild(s);
   }
@@ -3342,7 +3345,7 @@
   // so every wrapped .term is styled and behaves consistently — never in nav/lists).
   var CONTENT_SEL = "#bfk1ThemeBody,#fachThemeBody,#v-kueche,#v-fleisch,#v-abschluss,#quizArea,#bfk1QuizArea,#fachQuizArea,[data-vocab-content]";
   var SKIP_TAGS = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SELECT:1, OPTION:1, BUTTON:1, A:1, CODE:1, PRE:1 };
-  var SKIP_CLOSEST = ".term,.theme-item,.theme-list,.subject-card,.tile,.learn-item,.ka-card,.fach-item,.bottom-nav,.nav,.crumbs,.section-head,button,a,input,textarea,select,code,pre,[data-no-vocab]";
+  var SKIP_CLOSEST = ".term,.theme-item,.theme-list,.subject-card,.tile,.learn-item,.ka-card,.fach-item,.bottom-nav,.nav,.crumbs,.section-head,.b1-topic,.q-topic,.topic-pick,.topic-card,.b1-topics,.quiz-topics,.q-cat,.theme-pick,.quiz-start,.mode-pill,button,a,input,textarea,select,code,pre,[data-no-vocab]";
 
   var MATCH_RE = null;
   function buildMatcher(){

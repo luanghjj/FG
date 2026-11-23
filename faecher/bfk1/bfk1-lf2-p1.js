@@ -37,7 +37,7 @@ window.__LF2 = (window.__LF2||[]).concat([
       { q: "Welcher Schritt steht am Anfang des Beschaffungsprozesses?", options: ["Bestellung", "Bedarfsermittlung", "Warenannahme", "Einlagerung"], answer: 1, explain: "Zuerst wird ermittelt, welche Ware wann und in welcher Menge gebraucht wird." },
       { q: "Wobei helfen die Lagerkennzahlen?", options: ["Bei der Bestandskontrolle / Bestellmenge", "Beim Kochen", "Bei der Reklamation", "Beim Servieren"], answer: 0, explain: "Bestandskontrolle: aktueller Bestand ↔ Bedarf → über Lagerkennzahlen die Bestellmenge bestimmen." },
       { q: "Was gehört NICHT in eine korrekte Bestellung?", options: ["Qualität", "Menge", "Name des Gastes", "Preis"], answer: 2, explain: "Bestellung: Qualität, Art, Menge, Preis + Liefer-/Zahlungsbedingungen. Der Gast spielt hier keine Rolle." },
-      { q: "Was bedeutet FIFO?", options: ["First in – first out", "Fast in – fast out", "Frisch immer frisch other", "Fisch in – Fisch out"], answer: 0, explain: "First in – first out: zuerst eingelagerte Ware zuerst verbrauchen → vermeidet Verderb." },
+      { q: "Was bedeutet FIFO?", options: ["First in – first out", "Fast in – fast out", "Frisch immer frisch oder", "Fisch in – Fisch out"], answer: 0, explain: "First in – first out: zuerst eingelagerte Ware zuerst verbrauchen → vermeidet Verderb." },
       { q: "Warum lohnt sich der Angebotsvergleich?", options: ["Spart Geld + beste Qualität", "Ist gesetzlich verboten", "Nur bei Getränken nötig", "Verlängert die Lieferzeit"], answer: 0, explain: "Anfragen an mehrere Lieferanten → Angebote vergleichen → Geld sparen und beste Qualität einkaufen." }
     ],
     vokabeln: [

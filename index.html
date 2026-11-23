@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#B45309">
+<meta name="theme-color" content="#007aff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AzubiHub">
@@ -172,20 +172,15 @@ button,input,.tile,.tab,.btn{touch-action:manipulation;-webkit-tap-highlight-col
 .subject-card .pill{font-size:.62em}
 .subject-note{font-size:.82em;color:var(--muted);margin:0 0 12px;line-height:1.45}
 
-/* ===== Warm Parchment & Ivory Theme (Đồng bộ 100% theo chuẩn LiD cho toàn app) ===== */
-body{
-  --bg:#E2D8C2; --surface:#FDFBF6; --line:#B5A27C; --accent:#9A4607; --accent-soft:#F7E6CC;
-}
-.nav{background:rgba(226,216,194,.92)}
-/* Pro-Badge auf allen Fach-Karten (nur wenn freigeschaltet) */
+/* Cirrel Glass OS tokens inherited cleanly from css/cirrel-theme.css */
 .pro-flag{display:none}
 .admin-only{display:none!important}
 body.tier-super .admin-only{display:flex!important}
 body.tier-paid .pro-flag,body.tier-super .pro-flag{
   display:inline-flex;align-items:center;gap:3px;
-  background:#F7E6CC;color:#9A4607;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent-text);border-radius:999px;
   padding:1px 7px;font-size:.62em;font-weight:700;letter-spacing:.03em;line-height:1.5;
-  border:1px solid rgba(154,70,7,.25);
+  border:1px solid var(--accent-border);
   position:absolute;top:9px;right:9px;z-index:2}
 .pro-flag svg{width:9px;height:9px}
 @media (max-width:640px){
@@ -1610,6 +1605,9 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/statute-theme.css?v=210">
 <link rel="stylesheet" href="./css/elite-theme.css?v=207">
+<link rel="stylesheet" href="./css/cirrel-theme.css?v=6">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script defer src="./js/cirrel-shell.js?v=2"></script>
 </head>
 <body>
 <div id="offlineBanner" role="status"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:6px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Offline-Modus — Lektionen &amp; Prüfungen bleiben verfügbar!</span></div>
@@ -1652,7 +1650,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
         <span class="track-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14a4 4 0 1 1 1.5-7.7A4 4 0 0 1 15.5 6.3 4 4 0 1 1 17 14z"/><path d="M7 14v6h10v-6"/><path d="M7 17.5h10"/></svg></span>
         <div class="track-info">
           <span class="track-title">Fachkraft für Gastronomie</span>
-          <span class="track-sub">6 Berufsfächer · BfK-1 · BfK-2 · GK · WiKO · Englisch · Deutsch</span>
+          <span class="track-sub">10 Berufsfächer · BfK-1/2/5/6/S · WiKO · GK · Deutsch · Englisch · Symbole</span>
         </div>
       </button>
       <button type="button" class="track-btn" id="trackDeutsch" onclick="pickTrack('deutsch')">
@@ -1735,83 +1733,121 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   </div>
 </div>
 
-<!-- ===== HOME: Fächer ===== -->
+<!-- ===== HOME: Cirrel Bento Startseite ===== -->
 <section class="view" id="v-home">
-  <div class="hero">
-    <div class="lid-kicker">
-      <span class="kicker-badge">IHK AUSBILDUNG · BW</span>
-      <span class="kicker-sub">Gastronomie Fachkraft · 2-jährige duale Ausbildung</span>
+  <!-- 1. Hero Spotlight Card -->
+  <div class="hero home-hero">
+    <div class="home-hero__top">
+      <div class="lid-kicker">
+        <span class="home-live-dot" aria-hidden="true"></span>
+        <span class="kicker-badge">IHK AUSBILDUNG · BW</span>
+        <span class="kicker-sub">2-jährige duale Ausbildung</span>
+      </div>
     </div>
-    <h1 style="margin: 8px 0 6px">Fachkraft für Gastronomie</h1>
-    <p style="margin-bottom: 0">Wähle ein Fach, um mit dem Lernen zu beginnen. Alle Lernfelder (BfK-1, BfK-2), Prüfungs-Trainings und Klassenarbeiten.</p>
+    <h1 class="home-hero__title">Fachkraft für Gastronomie</h1>
+    <p class="home-hero__desc">Alle Lernfelder (BfK-1, BfK-2, WiKO, GK), Abschluss-Lernpfad GVW &amp; Produktion und Service, echte IHK-Prüfungen und DE→VI-Sofortübersetzung.</p>
+    <div class="home-hero__actions">
+      <button type="button" class="btn" onclick="go('#/abschluss')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        Abschluss-Lernpfad · GVW
+      </button>
+      <button type="button" class="btn ghost" onclick="go('#/quick-drill')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+        Quick Drill · 10 Fragen
+      </button>
+      <a class="btn ghost" href="arena.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Prüfungs-Arena ↗
+      </a>
+    </div>
   </div>
 
+  <!-- 2. Continue Learning Slot -->
   <div id="continueLearningSlot"></div>
 
-
-
-  <!-- Banner Prüfungsplan Winter 2026 -->
-  <div class="exam-banner admin-only" onclick="go('#/plan')">
-    <div class="exam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></div>
-    <div class="exam-txt">
-      <div class="exam-kicker">09.–10.11.2026</div>
-      <h2>Prüfungsplan Winter 2026</h2>
-      <p>Lịch học theo ngày · Fehlerbuch · Probeprüfungen có bấm giờ.</p>
+  <!-- 3. Bento Exam Cards (Compact 2-column grid instead of tall stacked banners) -->
+  <div class="home-exam-grid">
+    <div class="exam-banner home-exam-card" onclick="go('#/abschluss')">
+      <div class="exam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></div>
+      <div class="exam-txt">
+        <div class="exam-kicker">Hauptziel · 100%</div>
+        <h2>Abschlussprüfung</h2>
+        <p>BfK-Lernpfad · GVW, 3 Prüfungsbereiche &amp; echte IHK-Prüfungen.</p>
+      </div>
+      <div class="exam-go">Öffnen →</div>
     </div>
-    <div class="exam-go">Los →</div>
+
+    <div class="exam-banner home-exam-card" onclick="go('#/zwischen')">
+      <div class="exam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v5c0 5 3.7 9 9 10 5.3-1 9-5 9-10V7z"/><path d="M8.5 12l2.3 2.3 4.7-4.7"/></svg></div>
+      <div class="exam-txt">
+        <div class="exam-kicker">Prüfungstraining · 12M</div>
+        <h2>Zwischenprüfung</h2>
+        <p>Wirtschaftsdienst · Schriftliche Theorie &amp; praktische Aufgaben.</p>
+      </div>
+      <div class="exam-go">Öffnen →</div>
+    </div>
+
+    <div class="exam-banner home-exam-card admin-only" onclick="go('#/plan')">
+      <div class="exam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></div>
+      <div class="exam-txt">
+        <div class="exam-kicker">09.–10.11.2026</div>
+        <h2>Prüfungsplan Winter 2026</h2>
+        <p>Tageslernplan · Fehlerbuch · Probeprüfungen mit Timer.</p>
+      </div>
+      <div class="exam-go">Öffnen →</div>
+    </div>
   </div>
 
-  <!-- Banner Zwischenprüfung -->
-  <div class="exam-banner" onclick="go('#/zwischen')">
-    <div class="exam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v5c0 5 3.7 9 9 10 5.3-1 9-5 9-10V7z"/><path d="M8.5 12l2.3 2.3 4.7-4.7"/></svg></div>
-    <div class="exam-txt">
-      <div class="exam-kicker">Prüfungstraining</div>
-      <h2>Zwischenprüfung</h2>
-      <p>Wirtschaftsdienst · schriftlich &amp; praktisch.</p>
-    </div>
-    <div class="exam-go">Los →</div>
+  <!-- 4. Fächer Grid -->
+  <div class="home-section-row">
+    <div class="fach-label">Fächer &amp; Lernfelder</div>
+    <span class="home-section-hint">10 Fächer · Fortschritt synchron</span>
   </div>
-
-  <!-- Banner Abschlussprüfung -->
-  <div class="exam-banner" onclick="go('#/abschluss')">
-    <div class="exam-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></div>
-    <div class="exam-txt">
-      <div class="exam-kicker">Hauptziel</div>
-      <h2>Abschlussprüfung</h2>
-      <p>Aufbau der Prüfung &amp; Lernthemen.</p>
-    </div>
-    <div class="exam-go">Los →</div>
-  </div>
-
-  <div class="fach-label">Fächer</div>
   <div id="subjectGroups"></div>
 
-  <div class="fach-label">Heute üben</div>
-  <div class="today-grid" style="grid-template-columns:1fr!important">
-    <div class="today-card" id="tcQuickDrill" onclick="go('#/quick-drill')" style="border-left:4px solid var(--accent-2);display:flex;align-items:center;gap:14px;padding:15px 16px!important;flex-direction:row;text-align:left">
-      <div class="ic" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:var(--accent-soft);border-radius:12px;color:var(--accent);flex-shrink:0;margin-bottom:0">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+  <!-- 5. Heute üben (2-column Bento Practice Cards) -->
+  <div class="home-section-row">
+    <div class="fach-label">Heute üben</div>
+    <span class="home-section-hint">Kurztraining &amp; Prüfungsmodus</span>
+  </div>
+  <div class="today-grid home-today-grid">
+    <div class="today-card home-today-card" id="tcQuickDrill" onclick="go('#/quick-drill')">
+      <div class="home-today-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
       </div>
-      <div style="flex:1;min-width:0">
-        <b style="display:block;font-size:1.02em;margin-bottom:3px;color:var(--ink)">Quick Drill · 10 Fragen (5 Min)</b>
-        <span style="display:block;font-size:.82em;color:var(--muted)">Ôn nhanh 10 câu ngẫu nhiên mọi lúc (ưu tiên Fehlerbuch &amp; các môn đã học)</span>
+      <div class="home-today-body">
+        <b>Quick Drill · 10 Fragen (5 Min)</b>
+        <span>10 Zufallsfragen aus Fehlerbuch und gelernten Fächern</span>
       </div>
-      <div style="color:var(--accent);font-weight:700;font-size:1.2em;flex-shrink:0;padding-right:4px">→</div>
+      <span class="home-today-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
     </div>
-    <div class="today-card" id="tcArena" onclick="location.href='arena.html'" style="border-left:4px solid var(--accent);display:flex;align-items:center;gap:14px;padding:15px 16px!important;flex-direction:row;text-align:left">
-      <div class="ic" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:var(--accent-soft);border-radius:12px;color:var(--accent);flex-shrink:0;margin-bottom:0">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    <div class="today-card home-today-card" id="tcArena" onclick="location.href='arena.html'">
+      <div class="home-today-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
       </div>
-      <div style="flex:1;min-width:0">
-        <b style="display:block;font-size:1.02em;margin-bottom:3px;color:var(--ink)">Prüfungs-Arena · Thi tự luận chung</b>
-        <span style="display:block;font-size:.82em;color:var(--muted)">Luyện đề tự luận IHK thật &amp; Lernfeld, đối chiếu Musterlösung, bảng xếp hạng</span>
+      <div class="home-today-body">
+        <b>Prüfungs-Arena · Schriftliches Training</b>
+        <span>Echte IHK- &amp; Lernfeld-Aufgaben mit Musterlösung üben</span>
       </div>
-      <div style="color:var(--accent);font-weight:700;font-size:1.2em;flex-shrink:0;padding-right:4px">→</div>
+      <span class="home-today-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
     </div>
   </div>
 
-  <div class="progress-card" id="homeProgressCard">
-    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:6px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Dein Lernstand</h3>
+  <!-- 6. Cirrel KPI Strip (Dein Lernstand) -->
+  <div class="progress-card home-kpi-card" id="homeProgressCard">
+    <div class="home-kpi-head">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;display:inline-block;vertical-align:-3px;margin-right:6px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Dein Lernstand</h3>
+      <div class="backup-actions">
+        <button type="button" class="backup-btn" onclick="exportProgressBackup()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export</span>
+        </button>
+        <button type="button" class="backup-btn" onclick="triggerBackupImport()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Import</span>
+        </button>
+      </div>
+    </div>
     <div class="progress-stats" id="homeProgressStats">
       <div class="pstat"><div class="n" id="hpVisits">—</div><div class="l">Besuche</div></div>
       <div class="pstat"><div class="n" id="hpToday">—</div><div class="l">Heute</div></div>
@@ -1820,19 +1856,6 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
       <div class="pstat"><div class="n" id="hpLast">—</div><div class="l">Letzte %</div></div>
     </div>
     <div id="homeProgressHint" class="muted" style="margin-top:10px;font-size:.82em">Nach dem Login erscheinen hier deine Daten.</div>
-    <div class="backup-bar">
-      <span class="backup-meta">Sicherung · Sao lưu tiến độ cục bộ</span>
-      <div class="backup-actions">
-        <button type="button" class="backup-btn" onclick="exportProgressBackup()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Export (.json)</span>
-        </button>
-        <button type="button" class="backup-btn" onclick="triggerBackupImport()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Import (.json)</span>
-        </button>
-      </div>
-    </div>
   </div>
 
   <div class="hist-panel" id="homeHistPanel" style="display:none">
@@ -2150,7 +2173,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
             <td><strong>60 Min.</strong></td>
             <td>LF 3, LF 6, Service</td>
           </tr>
-          <tr style="background:#fff3e2;font-weight:600;">
+          <tr style="background:var(--accent-soft);font-weight:700;">
             <td>GESAMT</td><td>Theorie + Praxis</td><td><strong>120 Min.</strong></td><td>Berufliche Handlungskompetenz</td>
           </tr>
         </tbody>
@@ -2946,7 +2969,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
       <div class="card eq-cta-card">
         <h3 class="eq-cta-title">🎯 INTERAKTIVER PRÜFUNGSMODUS</h3>
         <p class="eq-cta-desc">Direkt in der App üben · ⏱ 60-Minuten-Timer · ✅ Automatische Auswertung · 📊 Schwächenanalyse</p>
-        <button onclick=\"ExamSim.start('herbst2023')\" class=\"eq-cta-btn\">🚀 Prüfung starten (30 Fragen · 60 Minuten)</button>
+        <button type="button" onclick="ExamSim.start('herbst2023')" class="btn eq-cta-btn">Prüfung starten (30 Fragen · 60 Minuten)</button>
       </div>
 
       <!-- SITUATION 1 -->
@@ -3614,21 +3637,21 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 
     <!-- ==================== ĐỀ THI MẪU A (MÙA THU) ==================== -->
     <div class="exam-set" id="exam-form-a" style="display:none;">
-      <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card" style="border-left:4px solid var(--accent);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
-            <h3 style="margin:0;color:#b45309;font-size:1.15em;">🍂 Musterprüfung A · Jubiläumsfeier im Herbst</h3>
+            <h3 style="margin:0;color:var(--accent-text);font-size:1.15em;">Musterprüfung A · Jubiläumsfeier im Herbst</h3>
             <p class="eq-header-meta">Prüfungsbereich: <strong>Wirtschaftsdienst</strong> · Prüfungszeit: <strong>60 Minuten</strong> · Tiệc cưới Bạc tháng 10</p>
           </div>
-          <span class="tag" style="background:#fffbeb;color:#b45309;border-color:#f59e0b;">Musterform A</span>
+          <span class="tag">Musterform A</span>
         </div>
       </div>
 
       <!-- NÚT THI THỬ TƯƠNG TÁC FORM A -->
-      <div class="card" style="background:#fffbeb;border:2px solid #f59e0b;text-align:center;padding:20px;">
-        <h3 style="margin:0 0 8px;color:#b45309;font-size:1.05em;">🎯 INTERAKTIVER PRÜFUNGSMODUS (FORM A)</h3>
-        <p class="eq-cta-desc">Direkt in der App üben · ⏱ 60-Minuten-Timer · ✅ Automatische Auswertung · 📊 Schwächenanalyse</p>
-        <button onclick="ExamSim.start('form_a')" style="background:#f59e0b;color:#fff;border:none;border-radius:12px;padding:12px 28px;font-weight:700;font-size:1em;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,.25);transition:.15s;">🚀 Prüfung starten Form A (23 Fragen · 60 Minuten)</button>
+      <div class="card" style="border:1.5px solid var(--accent-border);text-align:center;padding:20px;">
+        <h3 style="margin:0 0 8px;color:var(--accent-text);font-size:1.05em;">INTERAKTIVER PRÜFUNGSMODUS (FORM A)</h3>
+        <p class="eq-cta-desc">Direkt in der App üben · 60-Minuten-Timer · Automatische Auswertung · Schwächenanalyse</p>
+        <button class="btn" onclick="ExamSim.start('form_a')" style="padding:12px 28px;font-size:1em;">Prüfung starten Form A (23 Fragen · 60 Minuten)</button>
       </div>
 
       <div class="card eq-situation">
@@ -5217,11 +5240,11 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
           <p>Kho đề thi thử 50 điểm có lời giải chi tiết theo chuẩn khảo thí IHK.</p>
           <div class="meta"><span class="pill ready">Làm đề →</span></div>
         </div>
-        <div class="tile" onclick="abschlussShowTab('ihk')" style="border-left:3px solid #B45309">
-          <div class="ic">🏆</div>
+        <div class="tile" onclick="abschlussShowTab('ihk')" style="border-left:3px solid var(--accent)">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
           <h3>Echte IHK-Prüfungen</h3>
           <p>3 bộ đề thi thật Winter 2024/25, Sommer 2024 &amp; Winter 2023/24 có đáp án mẫu.</p>
-          <div class="meta"><span class="pill ready" style="background:#FDF8EE;color:#B45309">Làm đề thi →</span></div>
+          <div class="meta"><span class="pill ready">Làm đề thi →</span></div>
         </div>
       </div>
     </div>
@@ -5495,7 +5518,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   <div class="back" onclick="go('#/bfk')">← Alle BfK-Stufen</div>
   <div class="section-head">
     <h2>🍳 BfK-1</h2>
-    <p>LF2 + LF6 + LF9 · Abschluss (Gast+Pro)</p>
+    <p>LF2 + LF3 + LF6 + LF9 · Abschluss (Gast+Pro)</p>
   </div>
   <div class="theme-quiz-bar">
     <button type="button" class="btn" onclick="go('#/bfk/1/quiz')">📝 Quiz üben →</button>
@@ -5787,7 +5810,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 
 <script src="./js/supabase.js?v=18"></script>
 <script src="./js/access.js?v=4"></script>
-<script src="./js/vocab.js?v=27"></script>
+<script src="./js/vocab.js?v=28"></script>
 <script src="./js/lang-split.js?v=8"></script>
 <script src="./faecher/bfk1/bfk1-lf2-p1.js?v=2"></script>
 <script src="./faecher/bfk1/bfk1-lf2-p2.js?v=2"></script>
@@ -6179,7 +6202,7 @@ function renderAbschlussRoadmap(part){
       const st = (typeof BFK1_STATUS !== "undefined" && BFK1_STATUS[v]) ? BFK1_STATUS[v] : { cls:"st-todo", icon:"", label:"Offen" };
       const rightBadge = isTrack
         ? '<span class="st-tick '+st.cls+'" title="'+st.label+'" style="pointer-events:none">'+st.icon+'</span>'
-        : '<span class="pill ready" style="font-size:.74em;white-space:nowrap">Mở →</span>';
+        : '<span class="pill ready" style="font-size:.74em;white-space:nowrap">Öffnen →</span>';
       return '<div class="theme-item" onclick="openAbschlussRoadmapItem(\''+it.route+'\',\''+p+'\',\''+it.fach+'\')">'
         + '<div class="num">'+(idx+1)+'</div>'
         + '<div class="tt"><b><span class="tag" style="margin-right:6px;font-size:.74em;vertical-align:1px">'+it.tag+'</span>'+it.name+'</b><span>'+it.vi+'</span></div>'
@@ -8936,7 +8959,7 @@ PLACEHOLDERS["#/fach/wiko"] = {title:"WiKO · Wirtschaftskompetenz", desc:"Wirts
 PLACEHOLDERS["#/fach/deutsch"] = {title:"D · Deutsch", desc:"Visualisierung · KA 16.07.", topics:["Mindmap","Diagramme"], note:"Standard-Form · Kling."};
 
 function subjectCardHTML(s){
-  const style='--tile-accent:'+s.accent+';--tile-soft:'+s.soft;
+  const style='--tile-accent:var(--accent);--tile-soft:var(--accent-soft)';
   const cls='subject-card'+(s.ready?'':' soon');
   const teacher='';
   const title=String(s.name||s.code).replace(/^BfK-\w+ · /,'');
@@ -8993,8 +9016,8 @@ function renderBfkLevel(levelId){
         + '<button type="button" class="btn" onclick="go(\'#/bfk/2/quiz\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Quiz üben →</button>'
         + '<button type="button" class="btn ghost" onclick="go(\'#/fach/bfk2/training\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Training →</button>'
         + '<button type="button" class="btn ghost" onclick="go(\'#/fach/bfk2/pruefungen\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Prüfungen →</button>'
-        + '<button type="button" class="btn" style="background:var(--wax,#7A2E2E);border-color:var(--wax,#7A2E2E);color:#fff;" onclick="go(\'#/fach/bfk2/theme/fisch-warenkunde\')"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"width:16px;height:16px;vertical-align:-2px;margin-right:6px\"><path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6-3.56 0-7.56-2.54-8.5-6z\"/><path d=\"M18 10v4\"/><path d=\"M2 16l4.5-4L2 8\"/></svg>Fisch — Warenkunde (15 Arten) →</button>'
-        + '<button type="button" class="btn" style="background:#6f7d1c;border-color:#6f7d1c;color:#fff;" onclick="go(\'#/fach/bfk2/theme/milch-kaese\')"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"width:16px;height:16px;vertical-align:-2px;margin-right:6px\"><path d=\"M7 21h10a2 2 0 0 0 2-2V9l-7-6-7 6v10a2 2 0 0 0 2 2z\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.5\"/><circle cx=\"9.5\" cy=\"16.5\" r=\"1\"/></svg>Milch & Käse (LF 10) →</button>'
+        + '<button type="button" class="btn ghost" onclick="go(\'#/fach/bfk2/theme/fisch-warenkunde\')"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"width:16px;height:16px;vertical-align:-2px;margin-right:6px\"><path d=\"M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.46-3.44 6-7 6-3.56 0-7.56-2.54-8.5-6z\"/><path d=\"M18 10v4\"/><path d=\"M2 16l4.5-4L2 8\"/></svg>Fisch — Warenkunde (15 Arten) →</button>'
+        + '<button type="button" class="btn ghost" onclick="go(\'#/fach/bfk2/theme/milch-kaese\')"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"width:16px;height:16px;vertical-align:-2px;margin-right:6px\"><path d=\"M7 21h10a2 2 0 0 0 2-2V9l-7-6-7 6v10a2 2 0 0 0 2 2z\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.5\"/><circle cx=\"9.5\" cy=\"16.5\" r=\"1\"/></svg>Milch & Käse (LF 10) →</button>'
         + '</div>';
 
       (fach.groups||[]).forEach(g=>{
@@ -9157,7 +9180,7 @@ function renderContinueCard(){
   slot.innerHTML='<div class="continue-card" role="button" tabindex="0" onclick="go(\''+escStr(data.route)+'\')">'
     + '<div class="continue-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div>'
     + '<div class="continue-body">'
-      + '<div class="continue-kicker">Weiterlernen · Tiếp tục học</div>'
+      + '<div class="continue-kicker">Weiterlernen</div>'
       + '<div class="continue-title">'+escStr(data.title)+'</div>'
       + (data.sub ? '<div class="continue-sub">'+escStr(data.sub)+'</div>' : '')
     + '</div>'
@@ -10538,9 +10561,9 @@ function openFachSheet(){
     (g.items||[]).forEach(s=>{
       const pill=s.ready?'<span class="pill ready">OK</span>':'<span class="pill soon">Bald</span>';
       const teacher='';
-      const style='--soft:'+(s.soft||'#FDF8EE');
+      const style='--soft:var(--accent-soft)';
       html+='<button type="button" class="fach-item" data-route="'+s.route+'" data-external="'+(s.external?1:0)+'" style="'+style+'">'
-        +'<div class="ic" style="background:'+(s.soft||'#FDF8EE')+';color:'+(s.accent||'#B45309')+'">'+s.icon+'</div>'
+        +'<div class="ic">'+s.icon+'</div>'
         +'<div class="txt"><div class="code">'+s.code+'</div><div class="teacher">'+s.name+'</div></div>'
         +pill
         +'</button>';
@@ -11140,6 +11163,7 @@ function unlockApp(player, opts){
     page.classList.add('anim-in');
   }
   renderUserChip(player);
+  if(window.CirrelShell && CirrelShell.syncAccount) CirrelShell.syncAccount();
   loadHomeHistory(player);
   if(window.Access && Access.loadKaWhitelist) Access.loadKaWhitelist();
   if(window.Access && Access.loadExcelWhitelist) Access.loadExcelWhitelist();
@@ -11910,28 +11934,35 @@ const ThemeMgr = (function(){
   if(MODES.indexOf(current)<0) current='auto';
 
   function apply(mode){
-    current = 'light';
-    safeSet('azubi_theme', 'light');
-    document.documentElement.setAttribute('data-theme', 'light');
+    const m = (mode === 'dark') ? 'dark' : 'light';
+    current = m;
+    safeSet('azubi_theme', m);
+    if(window.CirrelShell && CirrelShell.applyTheme) CirrelShell.applyTheme(m);
+    else document.documentElement.setAttribute('data-theme', m);
     updateBtn();
   }
 
   function updateBtn(){
     const btn = document.getElementById('themeToggle');
     if(!btn) return;
-    if(current === 'dark') btn.innerHTML = IC_MOON;
-    else if(current === 'light') btn.innerHTML = IC_SUN;
-    else btn.innerHTML = IC_GEAR;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.innerHTML = isDark ? IC_SUN : IC_MOON;
   }
 
   return {
-    init: function(){ apply(current); },
-    toggle: function(){
-      const nextIdx = (MODES.indexOf(current) + 1) % MODES.length;
-      apply(MODES[nextIdx]);
-      SoundFX.playClick();
-      const labels = {auto:'Automatisch (System)', dark:'Dunkelmodus', light:'Hellmodus'};
-      if(window.toast) toast(labels[MODES[nextIdx]], 'info');
+    init: function(){
+      const saved = safeGet('azubi_cirrel_theme') || 'light';
+      apply(saved);
+    },
+    toggle: function(ev){
+      if(window.CirrelShell && CirrelShell.toggleTheme){
+        CirrelShell.toggleTheme(ev);
+        current = document.documentElement.getAttribute('data-theme') || 'light';
+        updateBtn();
+      } else {
+        apply(current === 'dark' ? 'light' : 'dark');
+      }
+      if(window.SoundFX) SoundFX.playClick();
     },
     get: function(){ return current; }
   };
@@ -12167,7 +12198,5 @@ document.addEventListener('DOMContentLoaded', function(){
   StreakTracker.init();
 });
 </script>
-
-  <style>body, :root, html { background: #E2D8C2 !important; } #trackGate { background: rgba(40,36,30,0.5) !important; } .track-card { background: #FDFBF6 !important; color: #0F172A !important; }</style>
 </body>
 </html>

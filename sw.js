@@ -1,6 +1,6 @@
 /* Service Worker – AzubiHub (App Shell precache + Runtime cache-on-visit) */
-const CACHE = 'azubihub-v248';
-const RUNTIME_CACHE = 'azubihub-runtime-v2';
+const CACHE = 'azubihub-v249';
+const RUNTIME_CACHE = 'azubihub-runtime-v3';
 
 // Chỉ Precache phần App Shell cốt lõi của index.html để cài đặt nhanh,
 // các phân hệ riêng (lid/, fuererschein/, deutsch-a1-c1/), đề HTML rời & ảnh scan
@@ -12,6 +12,8 @@ const PRECACHE = [
   './pwa.js',
   './css/statute-theme.css',
   './css/elite-theme.css',
+  './css/cirrel-theme.css',
+  './js/cirrel-shell.js',
   './images/icons/icon-192.png',
   './images/icons/icon-512.png',
   './images/icons/apple-touch-icon.png',
