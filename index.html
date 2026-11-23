@@ -1605,9 +1605,10 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/statute-theme.css?v=210">
 <link rel="stylesheet" href="./css/elite-theme.css?v=207">
-<link rel="stylesheet" href="./css/cirrel-theme.css?v=7">
+<link rel="stylesheet" href="./css/cirrel-theme.css?v=8">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
 <script defer src="./js/cirrel-shell.js?v=3"></script>
+<script defer src="./js/focus-hub.js?v=1"></script>
 </head>
 <body>
 <div id="offlineBanner" role="status"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:6px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Offline-Modus — Lektionen &amp; Prüfungen bleiben verfügbar!</span></div>
@@ -11595,173 +11596,7 @@ setInterval(()=>{
   }catch(_){}
 }, 30000);
 
-/* ============ TIMER BUBBLE ============ */
-(function(){
-  const GOAL_SEC = 3600;
-  let _tbTimer = null, _tbElapsed = 0, _tbNotified = false;
-  let _tbDrag = false, _tbStartX, _tbStartY, _tbMoved = false;
-  let _tbInitialized = false;
-  // Baseline: time already banked for today BEFORE the current visit started.
-  // live = current visit's wall-clock duration. Display = baseline + live.
-  let _tbBaseline = 0, _tbVisitKey = null;
-
-  // Local YYYY-MM-DD in Europe/Berlin (so "today" matches the admin dashboard
-  // and rolls over at Berlin midnight, not the device's local clock). Falls back
-  // to device-local only if LearnDB isn't loaded yet.
-  function localDay(d){
-    if(window.LearnDB && LearnDB.berlinDay) return LearnDB.berlinDay(d);
-    const x = d || new Date();
-    const y = x.getFullYear();
-    const m = String(x.getMonth()+1).padStart(2,'0');
-    const day = String(x.getDate()).padStart(2,'0');
-    return y+'-'+m+'-'+day;
-  }
-
-  function tbRolloverIfNewDay(){
-    const today = localDay();
-    const savedDay = localStorage.getItem('tb_today_date');
-    if(savedDay !== today){
-      localStorage.setItem('tb_today_date', today);
-      localStorage.setItem('tb_today_sec', '0');
-      _tbBaseline = 0;
-      _tbElapsed = 0;
-      _tbNotified = localStorage.getItem('tb_done_'+today) === '1';
-      const el = document.getElementById('timerBubble');
-      if(el){
-        if(_tbNotified) el.classList.add('complete');
-        else el.classList.remove('complete');
-      }
-    }
-  }
-
-  function tbInit(){
-    if(_tbInitialized) return;
-    _tbInitialized = true;
-    const el = document.getElementById('timerBubble');
-    if(!el) return;
-    // Restore position
-    try{
-      const x = localStorage.getItem('tb_x');
-      const y = localStorage.getItem('tb_y');
-      if(x && !isNaN(Number(x))){ el.style.left = x+'px'; el.style.right = 'auto'; }
-      if(y && !isNaN(Number(y))){ el.style.top = y+'px'; el.style.bottom = 'auto'; }
-    }catch(_){}
-    // Today's elapsed baseline
-    tbRolloverIfNewDay();
-    _tbBaseline = Number(localStorage.getItem('tb_today_sec'))||0;
-    _tbNotified = localStorage.getItem('tb_done_'+localDay()) === '1';
-    if(_tbNotified) el.classList.add('complete');
-    el.style.display = 'flex';
-    tbUpdateDisplay();
-    if(_tbTimer) clearInterval(_tbTimer);
-    _tbTimer = setInterval(tbTick, 1000);
-    tbTick();
-    // Drag
-    let _tbOrigRect = null;
-    el.addEventListener('pointerdown', e => {
-      if(el.classList.contains('expanded')) return;
-      _tbDrag = true; _tbMoved = false;
-      _tbStartX = e.clientX; _tbStartY = e.clientY;
-      _tbOrigRect = el.getBoundingClientRect();
-      try{ el.setPointerCapture(e.pointerId); }catch(_){}
-    });
-    el.addEventListener('pointermove', e => {
-      if(!_tbDrag || !_tbOrigRect) return;
-      const dx = e.clientX - _tbStartX;
-      const dy = e.clientY - _tbStartY;
-      // Mark moved only beyond a small tolerance so a jittery tap still counts as a click
-      if(Math.abs(dx) > 3 || Math.abs(dy) > 3) _tbMoved = true;
-      if(!_tbMoved) return;
-      el.style.left = (_tbOrigRect.left + dx) + 'px';
-      el.style.top = (_tbOrigRect.top + dy) + 'px';
-      el.style.right = 'auto'; el.style.bottom = 'auto';
-    });
-    function endDrag(e){
-      if(!_tbDrag) return;
-      _tbDrag = false; _tbOrigRect = null;
-      try{ el.releasePointerCapture(e.pointerId); }catch(_){}
-      // Persist geometry only when the bubble was actually dragged, not on a plain click
-      if(_tbMoved){
-        const rect = el.getBoundingClientRect();
-        localStorage.setItem('tb_x', String(Math.round(rect.left)));
-        localStorage.setItem('tb_y', String(Math.round(rect.top)));
-      }
-    }
-    el.addEventListener('pointerup', endDrag);
-    el.addEventListener('pointercancel', endDrag);
-    el.addEventListener('click', () => {
-      if(_tbMoved) { _tbMoved = false; return; }
-      el.classList.toggle('expanded');
-      el.classList.toggle('collapsed');
-      tbUpdateDisplay();
-    });
-  }
-
-  function tbTick(){
-    // Day rollover (app kept open past local midnight)
-    tbRolloverIfNewDay();
-    if(window.LearnDB && LearnDB.getActiveVisitDurationSec){
-      const live = Number(LearnDB.getActiveVisitDurationSec())||0;
-      const visitKey = (LearnDB.getActiveVisitStartedAt && LearnDB.getActiveVisitStartedAt()) || 'none';
-      // When a new visit starts (e.g. re-login, fresh tab), bank whatever we had
-      // accumulated as the new baseline, so the counter CONTINUES from there
-      // instead of freezing at the old max.
-      if(visitKey !== _tbVisitKey){
-        _tbVisitKey = visitKey;
-        _tbBaseline = Number(localStorage.getItem('tb_today_sec'))||0;
-      }
-      _tbElapsed = _tbBaseline + live;
-      if(_tbElapsed > _tbBaseline) localStorage.setItem('tb_today_sec', String(Math.round(_tbElapsed)));
-    } else {
-      _tbElapsed = Number(localStorage.getItem('tb_today_sec'))||0;
-    }
-    tbUpdateDisplay();
-  }
-
-  function tbUpdateDisplay(){
-    const el = document.getElementById('timerBubble');
-    const timeEl = document.getElementById('tbTime');
-    if(!el || !timeEl) return;
-    const s = Math.max(0, Math.round(_tbElapsed));
-    timeEl.textContent = tbFormat(s);
-    const pct = Math.min(100, (s / GOAL_SEC) * 100);
-    const prog = el.querySelector('.tb-progress');
-    if(prog){
-      if(el.classList.contains('expanded')){
-        let bar = prog.querySelector('span');
-        if(!bar){ bar = document.createElement('span'); prog.appendChild(bar); }
-        bar.style.width = pct+'%';
-      } else {
-        prog.style.width = pct+'%';
-      }
-    }
-    if(s >= GOAL_SEC && !_tbNotified){
-      _tbNotified = true;
-      localStorage.setItem('tb_done_'+localDay(), '1');
-      el.classList.add('complete');
-      showToast('🎉 Ziel erreicht! Du hast heute 1 Stunde gelernt.','success',5000);
-    }
-  }
-
-  function tbFormat(s){
-    s = Math.max(0, Math.round(s));
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const r = s % 60;
-    if(h > 0) return h+'h '+String(m).padStart(2,'0')+'m';
-    if(m > 0) return m+'m '+String(r).padStart(2,'0')+'s';
-    return r+'s';
-  }
-
-  // Poll for login and init
-  const _poll = setInterval(() => {
-    if(!window.LearnDB || !document.getElementById('timerBubble')) return;
-    if(LearnDB.getPlayer && LearnDB.getPlayer()){
-      tbInit();
-      clearInterval(_poll);
-    }
-  }, 800);
-})();
+/* ============ TIMER BUBBLE (handled by js/focus-hub.js) ============ */
 </script>
 <script src="./js/exam-sim.js?v=4"></script>
 <script src="./js/wissen.js?v=2"></script>
