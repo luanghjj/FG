@@ -314,7 +314,7 @@ html[data-theme="light"] .cirrel-bg .orb--4 { opacity: 0.58; }
 }
 
 /* Keep page content cleanly above .cirrel-bg (NEVER change fixed gates to relative!) */
-.page, #appPage, .topbar, .container, main, header, .wrap, .shell, .app-shell {
+.page, #appPage, .topbar, .container, main, header, .wrap, .shell, .app-shell, #loginBox {
   position: relative;
   z-index: 1;
 }
@@ -2284,12 +2284,13 @@ html[data-theme="dark"] .lf-block:nth-of-type(4n + 4) { --lf-accent: #fbbf24; --
    Study & Exam Focus Mode (ALL LS, Lessons, Quizzes, Exams & Standalone Pages)
    Zero colored ambient orbs behind text · Crisp high-contrast reading surfaces
    ========================================================================== */
-body.is-study-focus .cirrel-bg {
-  background: #f2f5f9 !important;
+body.is-study-focus {
+  background-color: #f2f5f9 !important;
 }
-html[data-theme="dark"] body.is-study-focus .cirrel-bg {
-  background: #0a0f17 !important;
+html[data-theme="dark"] body.is-study-focus {
+  background-color: #0a0f17 !important;
 }
+body.is-study-focus .cirrel-bg,
 body.is-study-focus .cirrel-bg .orb,
 body.is-study-focus .cirrel-bg__grain {
   display: none !important;
