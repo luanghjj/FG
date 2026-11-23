@@ -9,31 +9,57 @@
 <link rel="apple-touch-icon" href="./images/icons/apple-touch-icon.png">
 <title>Quản trị Hệ thống · AzubiHub</title>
 <style>
-:root{
-  --bg:#E2D8C2;
-  --surface:#FDFBF6;
-  --surface-card:#FDFBF6;
-  --sidebar:#F7F2E7;
-  --sidebar-active:#EFE7D5;
-  --ink:#0F172A;
-  --muted:#5A5344;
-  --line:#B5A27C;
-  --line-light:#E0D4BA;
-  --accent:#9A4607;
-  --accent-soft:#F7E6CC;
-  --accent-hover:#D97706;
-  --ok:#3F5C39;
-  --okbg:#EEF3EA;
-  --bad:#9A4607;
-  --badbg:#FDF3E3;
-  --warn:#B45309;
-  --warnbg:#FDF3E3;
-  --radius:12px;
-  --radius-sm:8px;
-  --shadow:0 2px 10px rgba(15,23,42,0.05);
-  --safe-bottom:env(safe-area-inset-bottom,0px);
-  --font-ui:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  --font-head:"Playfair Display",Georgia,serif;
+:root,
+html[data-theme="light"]{
+  --bg:#F2F5F9;
+  --surface:#FFFFFF;
+  --surface-card:#FFFFFF;
+  --surface-soft:#F6F8FC;
+  --sidebar:#F8FAFD;
+  --sidebar-active:#EBF2FE;
+  --ink:#0B1220;
+  --muted:#4B5567;
+  --line:rgba(15,25,45,0.10);
+  --line-light:rgba(15,25,45,0.06);
+  --accent:#007AFF;
+  --accent-soft:rgba(0,122,255,0.11);
+  --accent-border:rgba(0,122,255,0.28);
+  --accent-hover:#0062D6;
+  --ok:#18753A;
+  --okbg:rgba(52,199,89,0.14);
+  --bad:#C4261C;
+  --badbg:rgba(255,59,48,0.12);
+  --warn:#975400;
+  --warnbg:rgba(255,149,0,0.14);
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 2px 10px rgba(15,25,45,0.05);
+  --safe-bottom:env(safe-bottom,env(safe-area-inset-bottom,0px));
+  --font-ui:"Urbanist",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --font-head:"Urbanist",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#0A0F17;
+  --surface:#121824;
+  --surface-card:#121824;
+  --surface-soft:#182030;
+  --sidebar:#0E1420;
+  --sidebar-active:rgba(10,132,255,0.18);
+  --ink:#F2F5FA;
+  --muted:#98A3B5;
+  --line:rgba(255,255,255,0.10);
+  --line-light:rgba(255,255,255,0.06);
+  --accent:#0A84FF;
+  --accent-soft:rgba(10,132,255,0.20);
+  --accent-border:rgba(10,132,255,0.38);
+  --accent-hover:#369BFF;
+  --ok:#4FDC78;
+  --okbg:rgba(48,209,88,0.16);
+  --bad:#FF6F66;
+  --badbg:rgba(255,105,97,0.18);
+  --warn:#FFB340;
+  --warnbg:rgba(255,179,64,0.16);
+  --shadow:0 6px 20px rgba(0,0,0,0.35);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -160,16 +186,24 @@ body{
   margin-top:auto;
   padding:14px 16px;
   border-top:1px solid var(--line);
-  font-size:0.76em;
+  font-size:0.78em;
   color:var(--muted);
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:10px;
+}
+.sidebar-footer-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
+  gap:8px;
 }
 .sidebar-footer a{
   color:var(--accent);
   text-decoration:none;
   font-weight:600;
+  white-space:nowrap;
 }
 
 /* Main Area */
@@ -315,11 +349,12 @@ body{
   letter-spacing:0.04em;
 }
 .kpi-stat .val{
-  font-size:1.55em;
+  font-size:1.5em;
   font-weight:700;
   color:var(--ink);
   margin-top:4px;
   line-height:1.2;
+  white-space:nowrap;
 }
 .kpi-stat .sub{
   font-size:0.78em;
@@ -329,24 +364,24 @@ body{
 .kpi-icon-box{
   width:44px;
   height:44px;
-  border-radius:10px;
+  border-radius:12px;
   background:var(--accent-soft);
   color:var(--accent);
   display:flex;
   align-items:center;
   justify-content:center;
   flex-shrink:0;
-  border:1px solid #E6C694;
+  border:1px solid var(--accent-border);
 }
 .kpi-icon-box.ok{
   background:var(--okbg);
   color:var(--ok);
-  border-color:#B7C9B1;
+  border-color:rgba(24,117,58,0.26);
 }
 .kpi-icon-box.warn{
   background:var(--warnbg);
   color:var(--warn);
-  border-color:#E6C694;
+  border-color:rgba(255,149,0,0.32);
 }
 .kpi-icon-box svg{
   width:20px;
@@ -366,7 +401,7 @@ body{
   align-items:center;
   justify-content:center;
   text-transform:uppercase;
-  border:1px solid #E6C694;
+  border:1px solid var(--accent-border);
   flex-shrink:0;
 }
 
@@ -379,17 +414,18 @@ body{
 }
 .search-box svg{
   position:absolute;
-  left:11px;
+  left:12px;
   top:50%;
   transform:translateY(-50%);
   width:15px;
   height:15px;
   color:var(--muted);
   pointer-events:none;
+  z-index:2;
 }
 .search-box input{
-  padding-left:34px;
-  margin:0;
+  padding-left:38px !important;
+  margin:0 !important;
 }
 
 /* Tables */
@@ -408,7 +444,7 @@ table{
   text-align:left;
 }
 th{
-  background:#FAF5E8;
+  background:var(--surface-soft);
   color:var(--muted);
   padding:9px 12px;
   font-size:0.74em;
@@ -427,7 +463,7 @@ td{
   vertical-align:middle;
 }
 tbody tr:hover{
-  background:#FAF6EE;
+  background:var(--sidebar-active);
 }
 
 /* Tags & Badges */
@@ -436,38 +472,40 @@ tbody tr:hover{
   align-items:center;
   gap:4px;
   background:var(--accent-soft);
-  border:1px solid #E6C694;
+  border:1px solid var(--accent-border);
   border-radius:6px;
   padding:2px 8px;
   font-size:0.75em;
   color:var(--accent);
   font-weight:600;
   line-height:1.3;
+  white-space:nowrap;
 }
 .tag-ok{
-  background:var(--okbg);
-  border-color:#B7C9B1;
-  color:var(--ok);
+  background:var(--okbg) !important;
+  border-color:rgba(24,117,58,0.28) !important;
+  color:var(--ok) !important;
 }
 .tag-bad{
-  background:var(--badbg);
-  border-color:#E8B8B4;
-  color:var(--bad);
+  background:var(--badbg) !important;
+  border-color:rgba(255,59,48,0.28) !important;
+  color:var(--bad) !important;
 }
 .tag-muted{
-  background:#EFECE4;
-  border-color:var(--line);
-  color:var(--muted);
+  background:var(--surface-soft) !important;
+  border-color:var(--line) !important;
+  color:var(--muted) !important;
 }
 .tag-tier{
   border-radius:999px;
   padding:2px 9px;
   font-size:0.72em;
   font-weight:700;
+  white-space:nowrap;
 }
-.tag-tier.free{background:#EFECE4;color:#6C6C70;border:1px solid #D1CDC4}
-.tag-tier.paid{background:var(--okbg);color:var(--ok);border:1px solid #B7C9B1}
-.tag-tier.super{background:#F6EDFC;color:#8944AB;border:1px solid #DFCAEA}
+.tag-tier.free{background:var(--surface-soft);color:var(--muted);border:1px solid var(--line)}
+.tag-tier.paid{background:var(--okbg);color:var(--ok);border:1px solid rgba(24,117,58,0.28)}
+.tag-tier.super{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}
 
 /* Buttons & Inputs */
 input,select,button{font:inherit}
@@ -476,7 +514,7 @@ input[type=password],input[type=text],input[type=number],select{
   padding:9px 12px;
   border:1px solid var(--line);
   border-radius:var(--radius-sm);
-  background:#fff;
+  background:var(--surface);
   color:var(--ink);
   margin-top:4px;
   margin-bottom:10px;
@@ -484,7 +522,7 @@ input[type=password],input[type=text],input[type=number],select{
 input:focus,select:focus{
   outline:none;
   border-color:var(--accent);
-  box-shadow:0 0 0 2px rgba(154,70,7,0.15);
+  box-shadow:0 0 0 3px var(--accent-soft);
 }
 button{
   display:inline-flex;
@@ -499,6 +537,8 @@ button{
   padding:9px 14px;
   font-size:0.84em;
   cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
   transition:all 0.15s ease;
 }
 button:hover{
@@ -565,7 +605,7 @@ button.mini{
   color:var(--ok);
 }
 .toggle-btn.off{
-  background:#FAF5E8;
+  background:var(--surface-soft);
   border-color:var(--line);
   color:var(--muted);
 }
@@ -574,7 +614,7 @@ button.mini{
 .pbar{
   width:100%;
   height:7px;
-  background:#E5DCC9;
+  background:var(--line);
   border-radius:999px;
   overflow:hidden;
   margin-top:4px;
@@ -604,7 +644,7 @@ button.mini{
 }
 .bar-track{
   height:8px;
-  background:#E5DCC9;
+  background:var(--line);
   border-radius:999px;
   overflow:hidden;
 }
@@ -632,12 +672,13 @@ button.mini{
   max-width:380px;
   margin:12vh auto 0;
   text-align:left;
+  opacity:1 !important;
 }
 .err{
   display:none;
   background:var(--badbg);
   color:var(--bad);
-  border:1px solid #E8B8B4;
+  border:1px solid rgba(255,59,48,0.28);
   border-radius:var(--radius-sm);
   padding:8px 12px;
   font-size:0.82em;
@@ -663,15 +704,15 @@ button.mini{
 .mx-k-done{background:var(--ok)}
 .mx-k-learn{background:#D97706}
 .mx-k-seen{background:#8DA9C4}
-.mx-k-none{background:#E5DCC9}
-table.mx{border-collapse:separate;border-spacing:0;font-size:0.78em;background:#fff;min-width:max-content}
+.mx-k-none{background:var(--line)}
+table.mx{border-collapse:separate;border-spacing:0;font-size:0.78em;background:var(--surface);min-width:max-content}
 table.mx th,table.mx td{padding:0;text-align:center;border:0}
-table.mx thead th{background:#FAF5E8;position:sticky;top:0;z-index:2;padding:6px 4px;font-size:0.88em}
-table.mx .mx-namecol{position:sticky;left:0;z-index:1;background:#fff;text-align:left;padding:6px 10px;min-width:120px;max-width:150px;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-table.mx thead th.mx-namecol{z-index:3;background:#FAF5E8}
+table.mx thead th{background:var(--surface-soft);position:sticky;top:0;z-index:2;padding:6px 4px;font-size:0.88em}
+table.mx .mx-namecol{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;padding:6px 10px;min-width:120px;max-width:150px;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.mx thead th.mx-namecol{z-index:3;background:var(--surface-soft)}
 table.mx .mx-cell{width:26px;height:26px;min-width:26px}
 table.mx .mx-dot{width:18px;height:18px;border-radius:4px;margin:3px auto;display:block}
-.d-done{background:var(--ok)}.d-learn{background:#D97706}.d-seen{background:#8DA9C4}.d-none{background:#E5DCC9}
+.d-done{background:var(--ok)}.d-learn{background:#D97706}.d-seen{background:#8DA9C4}.d-none{background:var(--line)}
 .mx-vh{font-size:0.72em;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;max-height:110px;line-height:1.1;margin:0 auto}
 
 /* Responsive */
@@ -696,9 +737,20 @@ table.mx .mx-dot{width:18px;height:18px;border-radius:4px;margin:3px auto;displa
   .main-content{padding:14px 12px calc(36px + var(--safe-bottom))}
 }
 </style>
-  <link rel="stylesheet" href="./css/cirrel-theme.css?v=7" />
+  <link rel="stylesheet" href="./css/cirrel-theme.css?v=8" />
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-  <script defer src="./js/cirrel-shell.js?v=3"></script>
+  <script defer src="./js/cirrel-shell.js?v=4"></script>
+  <style>
+    /* Admin Dashboard overrides to harmonize Cirrel Light/Dark cleanly */
+    .sidebar { background: var(--sidebar) !important; border-right: 1px solid var(--line) !important; }
+    .sidebar-header, .sidebar-footer { border-color: var(--line) !important; }
+    .nav-item.active { background: var(--accent) !important; color: #fff !important; }
+    .kpi-stat { background: var(--surface) !important; border: 1px solid var(--line) !important; }
+    .kpi-stat:not(:has(.kpi-stat-info)) { flex-direction: column !important; justify-content: flex-start !important; gap: 2px !important; }
+    .tscroll { background: var(--surface) !important; border-color: var(--line) !important; }
+    .search-box input { padding-left: 38px !important; }
+    #loginBox { opacity: 1 !important; }
+  </style>
 </head>
 <body>
 
@@ -776,14 +828,14 @@ table.mx .mx-dot{width:18px;height:18px;border-radius:4px;margin:3px auto;displa
     </nav>
 
     <div class="sidebar-footer">
-      <div style="margin-bottom:8px">
-        <a href="promo-video/film.html" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:0.82em;font-weight:700;color:var(--accent);text-decoration:none;padding:5px 10px;background:var(--accent-soft);border-radius:6px;border:1px solid #E6C694">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>Xem Video Promo (9:16)</span>
-        </a>
+      <a href="promo-video/film.html" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.96em;font-weight:700;color:var(--accent);text-decoration:none;padding:7px 10px;background:var(--accent-soft);border-radius:10px;border:1px solid var(--accent-border)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Xem Video Promo (9:16)</span>
+      </a>
+      <div class="sidebar-footer-row">
+        <span id="berlinDateText">Berlin: —</span>
+        <a href="index.html">← Về App</a>
       </div>
-      <span id="berlinDateText">Berlin: —</span>
-      <a href="index.html">← Về App</a>
     </div>
   </aside>
 
@@ -805,6 +857,10 @@ table.mx .mx-dot{width:18px;height:18px;border-radius:4px;margin:3px auto;displa
           <span class="online-pulse"></span>
           <span id="onlineCountText">0 đang online</span>
         </div>
+        <button type="button" class="ghost mini" id="btnAdminTheme" onclick="window.CirrelShell && CirrelShell.toggleTheme(event)" title="Chuyển chế độ Sáng / Tối">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span>Sáng / Tối</span>
+        </button>
         <button type="button" class="ghost mini" id="btnRefresh">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
           <span id="refBtnText">Cập nhật</span>
@@ -1147,13 +1203,13 @@ table.mx .mx-dot{width:18px;height:18px;border-radius:4px;margin:3px auto;displa
         </div>
 
         <!-- Cấp quyền nhanh theo tên -->
-        <div style="background:#FAF5E8;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
           <div style="flex:1 1 180px">
             <label style="font-size:0.75em;color:var(--muted);font-weight:700" for="quickNick">Nickname học viên</label>
             <input id="quickNick" type="text" list="nickList" placeholder="Nhập nickname (vd: linh, phuc...)" style="margin:2px 0 0">
             <datalist id="nickList"></datalist>
           </div>
-          <div style="flex:0 0 130px">
+          <div style="flex:0 0 165px">
             <label style="font-size:0.75em;color:var(--muted);font-weight:700" for="quickTier">Hạng</label>
             <select id="quickTier" style="margin:2px 0 0">
               <option value="free">Basic (Thường)</option>
@@ -1941,7 +1997,7 @@ function renderFach(){
         <td><span class="tag ${(q.pct||0)>=80?'tag-ok':'tag-bad'}">${q.pct || 0}%</span></td>
         <td>${q.attempts || 1}</td>
         <td>${fmt(q.at || q.updated_at)}</td>
-      </tr>${hasHist ? `<tr id="${detailId}" style="display:none"><td colspan="7" style="padding:6px 12px;background:#FAF5E8;font-size:0.86em;color:var(--muted)">Lịch sử: ${q.history.map(h => h.pct + '% (' + h.correct + '/' + h.total + ') lúc ' + fmt(h.at)).join(' → ')}</td></tr>` : ''}`;
+      </tr>${hasHist ? `<tr id="${detailId}" style="display:none"><td colspan="7" style="padding:6px 12px;background:var(--surface-soft);font-size:0.86em;color:var(--muted)">Lịch sử: ${q.history.map(h => h.pct + '% (' + h.correct + '/' + h.total + ') lúc ' + fmt(h.at)).join(' → ')}</td></tr>` : ''}`;
     }).join('') || '<tr><td colspan="7" style="text-align:center;padding:12px;color:var(--muted)">Chưa có điểm Quiz</td></tr>';
   }
 
@@ -2465,6 +2521,7 @@ const MANI_LABEL = {
   'training': 'Luyện thi (Prüfungstraining)',
   'zusammenfassung': 'Tóm tắt trọng tâm ôn thi',
   'pruefungen': 'Đề thi & Hướng dẫn giải (Lösungen)',
+  'pruefungsplan': 'Kế hoạch ôn thi (Prüfungsplan)',
   'challenge': 'Đấu trường đối kháng (Challenge)',
   'admin': 'Bảng điều khiển Admin'
 };
@@ -2479,7 +2536,7 @@ async function loadManifestUI(){
   box.innerHTML = Object.keys(Access.DEFAULT_MANIFEST).map(k => {
     const cur = m[k] || 'free';
     const dis = k === 'admin' ? ' disabled' : '';
-    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#FAF5E8;border-radius:6px;font-size:0.84em">
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--surface-soft);border:1px solid var(--line-light);border-radius:8px;font-size:0.84em">
       <span>${escH(MANI_LABEL[k] || k)}</span>
       <select data-mani="${k}" ${dis} style="width:110px;margin:0;padding:4px 6px;font-size:0.85em">
         ${['free', 'paid', 'super'].map(t => `<option value="${t}" ${t===cur?'selected':''}>${TIER_LABEL[t]}</option>`).join('')}

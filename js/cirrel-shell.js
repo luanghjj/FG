@@ -357,6 +357,8 @@
 
   /* ===== Floating Mini Bar for Standalone Pages ===== */
   function initStandaloneFloatBar() {
+    // Dedicated dashboard pages with their own sidebar (e.g. admin.html) manage their own chrome
+    if (document.getElementById('appSidebar')) return;
     if (document.getElementById('cirrelFloatBar')) return;
     const bar = document.createElement('div');
     bar.id = 'cirrelFloatBar';
