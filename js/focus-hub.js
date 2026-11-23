@@ -232,8 +232,9 @@
   let _tbTimer = null;
   let _tbElapsed = 0;
   let _tbNotified = false;
-  let _tbBaseline = 0;
-  let _tbVisitKey = null;
+  let _tbLastTickMs = 0;
+  let _tbPlayer = '';
+  let _tbSyncedServer = false;
   let _tbInitialized = false;
 
   let _pomoPresetMin = 25;
@@ -257,18 +258,57 @@
     return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
   }
 
-  function tbRolloverIfNewDay() {
+  function currentPlayerKey() {
+    try {
+      const p = (w.LearnDB && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) || '';
+      return String(p).trim().toLowerCase();
+    } catch (_) { return ''; }
+  }
+
+  function tbRolloverIfNewDayOrPlayer() {
     const today = localDay();
+    const curPlayer = currentPlayerKey();
     const savedDay = localStorage.getItem('tb_today_date');
-    if (savedDay !== today) {
-      localStorage.setItem('tb_today_date', today);
-      localStorage.setItem('tb_today_sec', '0');
-      _tbBaseline = 0;
+    const savedPlayer = localStorage.getItem('tb_player') || '';
+    const healedV2 = localStorage.getItem('tb_v2_fixed') === '1';
+
+    if (savedDay !== today || (curPlayer && savedPlayer !== curPlayer) || !healedV2) {
+      try {
+        localStorage.setItem('tb_today_date', today);
+        if (curPlayer) localStorage.setItem('tb_player', curPlayer);
+        localStorage.setItem('tb_today_sec', '0');
+        localStorage.setItem('tb_v2_fixed', '1');
+      } catch (_) {}
       _tbElapsed = 0;
-      _tbNotified = localStorage.getItem('tb_done_' + today) === '1';
+      _tbPlayer = curPlayer;
+      _tbSyncedServer = false;
+      _tbNotified = localStorage.getItem('tb_done_' + today + '_' + curPlayer) === '1';
       const el = document.getElementById('timerBubble');
       if (el) el.classList.toggle('complete', _tbNotified);
+      syncDailyFromServer();
+    } else if (_tbPlayer !== curPlayer) {
+      _tbPlayer = curPlayer;
     }
+  }
+
+  function syncDailyFromServer() {
+    if (_tbSyncedServer) return;
+    if (!w.LearnDB || !w.LearnDB.loadPlayerHistory || !w.LearnDB.getPlayer) return;
+    const player = w.LearnDB.getPlayer();
+    if (!player) return;
+    _tbSyncedServer = true;
+    const today = localDay();
+    w.LearnDB.loadPlayerHistory(player).then(function (data) {
+      const prof = data && data.profile;
+      if (!prof || prof.last_day !== today) return;
+      const srvSec = Math.max(0, Math.round(Number(prof.daily_duration_sec) || 0));
+      // Sanity cap: ignore impossible > 16h daily values; use max of honest local vs server
+      if (srvSec > 0 && srvSec < 57600 && srvSec > _tbElapsed) {
+        _tbElapsed = srvSec;
+        try { localStorage.setItem('tb_today_sec', String(_tbElapsed)); } catch (_) {}
+        renderAll();
+      }
+    }).catch(function () {});
   }
 
   function fmtStudy(s) {
@@ -552,35 +592,34 @@
   }
 
   function tbTick() {
-    tbRolloverIfNewDay();
+    tbRolloverIfNewDayOrPlayer();
 
-    if (w.LearnDB && w.LearnDB.getActiveVisitDurationSec) {
-      const live = Number(w.LearnDB.getActiveVisitDurationSec()) || 0;
-      const visitKey = (w.LearnDB.getActiveVisitStartedAt && w.LearnDB.getActiveVisitStartedAt()) || 'none';
-      if (visitKey !== _tbVisitKey) {
-        _tbVisitKey = visitKey;
-        _tbBaseline = Number(localStorage.getItem('tb_today_sec')) || 0;
+    const now = Date.now();
+    // Advance strictly by real active visible seconds (clamped <= 2s so sleep/wake NEVER inflates!)
+    if (document.visibilityState === 'visible') {
+      if (_tbLastTickMs > 0) {
+        const dt = Math.round((now - _tbLastTickMs) / 1000);
+        if (dt >= 1 && dt <= 2) {
+          _tbElapsed += dt;
+          try { localStorage.setItem('tb_today_sec', String(Math.round(_tbElapsed))); } catch (_) {}
+        }
       }
-      _tbElapsed = _tbBaseline + live;
-      if (_tbElapsed > _tbBaseline) {
-        localStorage.setItem('tb_today_sec', String(Math.round(_tbElapsed)));
-      }
+      _tbLastTickMs = now;
     } else {
-      _tbElapsed = Number(localStorage.getItem('tb_today_sec')) || 0;
+      _tbLastTickMs = 0;
     }
 
     const goalSec = _goalMin * 60;
     if (_tbElapsed >= goalSec && !_tbNotified) {
       _tbNotified = true;
-      localStorage.setItem('tb_done_' + localDay(), '1');
+      try { localStorage.setItem('tb_done_' + localDay() + '_' + currentPlayerKey(), '1'); } catch (_) {}
       const el = document.getElementById('timerBubble');
       if (el) el.classList.add('complete');
       notifyUser('Tagesziel erreicht! Du hast heute ' + _goalMin + ' Minuten gelernt.');
     }
 
     if (_pomoRunning) {
-      const now = Date.now();
-      const delta = Math.max(1, Math.round((now - _pomoLastTick) / 1000));
+      const delta = Math.max(1, Math.min(3, Math.round((now - _pomoLastTick) / 1000)));
       _pomoLastTick = now;
       _pomoRemainSec = Math.max(0, _pomoRemainSec - delta);
       if (_pomoRemainSec <= 0) {
@@ -638,10 +677,16 @@
       } catch (_) {}
     }
 
-    tbRolloverIfNewDay();
-    _tbBaseline = Number(localStorage.getItem('tb_today_sec')) || 0;
-    _tbNotified = localStorage.getItem('tb_done_' + localDay()) === '1';
+    tbRolloverIfNewDayOrPlayer();
+    _tbElapsed = Math.max(0, Math.round(Number(localStorage.getItem('tb_today_sec')) || 0));
+    _tbLastTickMs = Date.now();
+    _tbNotified = localStorage.getItem('tb_done_' + localDay() + '_' + currentPlayerKey()) === '1';
     if (_tbNotified) el.classList.add('complete');
+    syncDailyFromServer();
+
+    document.addEventListener('visibilitychange', function () {
+      _tbLastTickMs = document.visibilityState === 'visible' ? Date.now() : 0;
+    });
 
     el.style.display = 'inline-flex';
     if (window.innerWidth > 960) clampBubblePosition(el);

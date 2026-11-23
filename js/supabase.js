@@ -570,7 +570,14 @@ function clean(s) {
   function getActiveVisitDurationSec() {
     const visit = _activeVisit || readActiveVisit();
     if (!visit || !visit.startedAt) return 0;
-    return durationSec(visit.startedAt, new Date().toISOString());
+    const effectiveEnd = visit._pausedAt || new Date().toISOString();
+    return durationSec(visit.startedAt, effectiveEnd);
+  }
+
+  /** Immutable key of the currently active visit, or null. Does NOT mutate on visibilitychange. */
+  function getActiveVisitKey() {
+    const visit = _activeVisit || readActiveVisit();
+    return (visit && visit.key) || null;
   }
 
   /** startedAt (ISO) of the currently active visit, or null. Used to detect visit changes. */
@@ -2299,6 +2306,7 @@ function clean(s) {
     endVisit,
     formatDuration,
     getActiveVisitDurationSec,
+    getActiveVisitKey,
     getActiveVisitStartedAt,
     berlinDay,
     bindVisitLifecycle,
