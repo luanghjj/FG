@@ -1,6 +1,6 @@
 /* ==========================================================================
-   AzubiHub · Smart Focus Hub (Intelligent Timer Bubble + Pomodoro + 7 Focus Tracks)
-   100% Offline-ready Web Audio API soundscapes & Lo-Fi synth · Zero dependencies
+   AzubiHub · Smart Focus Hub (Dynamic Focus Pill + Pomodoro + 6 Lo-Fi Café MP3s)
+   Real HTML5 <audio> playback (works on iPhone Safari even on Silent switch!)
    ========================================================================== */
 (function (w) {
   'use strict';
@@ -20,23 +20,21 @@
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
     vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
-    piano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="14"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="4" x2="16" y2="14"/></svg>',
-    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2M12 17v4M16 19v2"/></svg>',
-    waves: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 20c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>',
-    flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a7 7 0 1 1-14 0q0-3 2-5.5t2-3.5q.5 2 2 2.5 0-3 1-5.5z"/></svg>',
-    radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>',
     coffee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>',
-    wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>'
+    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2M12 17v4M16 19v2"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
+    piano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="14"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="4" x2="16" y2="14"/></svg>',
+    headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>'
   };
 
   const TRACKS = [
-    { id: 'lofi',   title: 'Lo-Fi Study Piano',    sub: 'Warme Rhodes-Akkorde · 68 BPM',       icon: 'piano'  },
-    { id: 'rain',   title: 'Sanfter Regen',        sub: 'Gleichmäßiger Fensterregen',          icon: 'rain'   },
-    { id: 'brown',  title: 'Tiefes Rauschen',      sub: 'Brown Noise · Tiefe Konzentration',   icon: 'waves'  },
-    { id: 'alpha',  title: 'Alpha-Wellen · 10 Hz', sub: 'Sanfte Fokus-Frequenz (Kopfhörer)',   icon: 'radio'  },
-    { id: 'fire',   title: 'Kaminfeuer',           sub: 'Knisternde Wärme zum Lesen',          icon: 'flame'  },
-    { id: 'ocean',  title: 'Nachtwind & Meer',     sub: 'Ruhige Wellen im Atemrhythmus',       icon: 'wind'   },
-    { id: 'cafe',   title: 'Bibliothek & Café',    sub: 'Leise Raumatmosphäre + sanfte Pads',  icon: 'coffee' }
+    { id: 'stuttgart-cafe', title: 'Stuttgart Morning Café', sub: 'Warme Rhodes-Akkorde · 76 BPM',        src: './audio/focus/01-stuttgart-cafe.mp3', icon: 'coffee'     },
+    { id: 'rainy-lofi',     title: 'Rainy Window Lo-Fi',     sub: 'Sanfter Café-Regen & Piano · 72 BPM',  src: './audio/focus/02-rainy-lofi.mp3',     icon: 'rain'       },
+    { id: 'midnight-jazz',  title: 'Midnight Library Jazz',  sub: 'Ruhiger Lo-Fi Jazz · 80 BPM',          src: './audio/focus/03-midnight-jazz.mp3',  icon: 'moon'       },
+    { id: 'espresso-beats', title: 'Warm Espresso Beats',    sub: 'Akustik-Gitarre & Chill Beat · 84 BPM',src: './audio/focus/04-espresso-beats.mp3', icon: 'disc'       },
+    { id: 'soft-piano',     title: 'Soft Piano Focus',       sub: 'Solo Felt-Piano ohne Drums · 68 BPM',  src: './audio/focus/05-soft-piano.mp3',     icon: 'piano'      },
+    { id: 'evening-groove', title: 'Evening Study Groove',   sub: 'Warme Abend-Beats · 78 BPM',           src: './audio/focus/06-evening-groove.mp3', icon: 'headphones' }
   ];
 
   const PRESETS = [
@@ -47,16 +45,15 @@
   ];
 
   /* ========================================================================
-     Web Audio API Procedural Focus Audio Engine (Smooth, Warm, 100% Offline)
+     HTML5 <audio> Lo-Fi Café Player (iPhone Safari & Lock-Screen Ready)
      ======================================================================== */
   const FocusAudio = (function () {
-    let ctx = null;
-    let masterGain = null;
-    let currentNodes = [];
-    let currentTimers = [];
+    let audioEl = null;
+    let chimeEl = null;
     let playing = false;
     let trackIdx = 0;
-    let volume = 0.55;
+    let volume = 0.72;
+    let onStateChange = null;
 
     try {
       const savedIdx = parseInt(localStorage.getItem(STORE_TRACK), 10);
@@ -65,361 +62,53 @@
       if (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) volume = savedVol;
     } catch (_) {}
 
-    function ensureCtx() {
-      const AC = w.AudioContext || w.webkitAudioContext;
-      if (!AC) return null;
-      if (!ctx) {
-        ctx = new AC();
-        masterGain = ctx.createGain();
-        masterGain.gain.value = 0.0001;
-        masterGain.connect(ctx.destination);
-      }
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(function () {});
-      }
-      return ctx;
-    }
+    function ensureAudioEl() {
+      if (audioEl) return audioEl;
+      audioEl = document.createElement('audio');
+      audioEl.id = 'focusAudioEl';
+      audioEl.loop = true;
+      audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
+      audioEl.setAttribute('webkit-playsinline', '');
+      audioEl.volume = volume;
+      audioEl.src = TRACKS[trackIdx].src;
+      audioEl.style.display = 'none';
+      document.body.appendChild(audioEl);
 
-    function createNoiseBuffer(ac, seconds, type) {
-      const len = Math.floor(ac.sampleRate * seconds);
-      const buf = ac.createBuffer(2, len, ac.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const out = buf.getChannelData(ch);
-        if (type === 'brown') {
-          let last = 0;
-          for (let i = 0; i < len; i++) {
-            const white = Math.random() * 2 - 1;
-            last = (last + 0.02 * white) / 1.02;
-            out[i] = last * 3.2;
-          }
-        } else {
-          // Pink noise (Paul Kellet's filter)
-          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-          for (let i = 0; i < len; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.99886 * b0 + white * 0.0555179;
-            b1 = 0.99332 * b1 + white * 0.0750759;
-            b2 = 0.96900 * b2 + white * 0.1538520;
-            b3 = 0.86650 * b3 + white * 0.3104856;
-            b4 = 0.55000 * b4 + white * 0.5329522;
-            b5 = -0.7616 * b5 - white * 0.0168980;
-            out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.065;
-            b6 = white * 0.115926;
-          }
-        }
-      }
-      return buf;
-    }
-
-    function clearGraph() {
-      currentTimers.forEach(function (id) { clearInterval(id); clearTimeout(id); });
-      currentTimers = [];
-      currentNodes.forEach(function (n) {
-        try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
-        try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
+      audioEl.addEventListener('play', function () {
+        playing = true;
+        updateMediaSession();
+        if (onStateChange) onStateChange();
       });
-      currentNodes = [];
-    }
-
-    function trackNode(n) {
-      currentNodes.push(n);
-      return n;
-    }
-
-    function playWarmChord(ac, dest, freqs, startTime, dur, peakGain) {
-      const lp = ac.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1450, startTime);
-      lp.frequency.exponentialRampToValueAtTime(520, startTime + dur);
-
-      const env = ac.createGain();
-      env.gain.setValueAtTime(0.0001, startTime);
-      env.gain.linearRampToValueAtTime(peakGain, startTime + 0.09);
-      env.gain.exponentialRampToValueAtTime(peakGain * 0.55, startTime + dur * 0.45);
-      env.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
-
-      lp.connect(env);
-      env.connect(dest);
-
-      freqs.forEach(function (f, idx) {
-        const osc = ac.createOscillator();
-        osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(f + (idx - 1.5) * 0.35, startTime);
-        const g = ac.createGain();
-        g.gain.value = 1 / freqs.length;
-        osc.connect(g);
-        g.connect(lp);
-        osc.start(startTime);
-        osc.stop(startTime + dur + 0.08);
+      audioEl.addEventListener('pause', function () {
+        playing = false;
+        updateMediaSession();
+        if (onStateChange) onStateChange();
       });
-    }
-
-    function buildTrack(id) {
-      const ac = ensureCtx();
-      if (!ac) return;
-      clearGraph();
-
-      const bus = trackNode(ac.createGain());
-      bus.gain.value = 1;
-      bus.connect(masterGain);
-
-      if (id === 'lofi') {
-        // Warm Lo-Fi Study Piano (Cmaj9 -> Am9 -> Fmaj9 -> G13) + soft vinyl bed
-        const vinylSrc = trackNode(ac.createBufferSource());
-        vinylSrc.buffer = createNoiseBuffer(ac, 4, 'pink');
-        vinylSrc.loop = true;
-        const vFilter = trackNode(ac.createBiquadFilter());
-        vFilter.type = 'bandpass';
-        vFilter.frequency.value = 1200;
-        vFilter.Q.value = 0.7;
-        const vGain = trackNode(ac.createGain());
-        vGain.gain.value = 0.04;
-        vinylSrc.connect(vFilter);
-        vFilter.connect(vGain);
-        vGain.connect(bus);
-        vinylSrc.start();
-
-        // Subtle warm echo delay
-        const delay = trackNode(ac.createDelay(1.0));
-        delay.delayTime.value = 0.44;
-        const fb = trackNode(ac.createGain());
-        fb.gain.value = 0.28;
-        const dFilter = trackNode(ac.createBiquadFilter());
-        dFilter.type = 'lowpass';
-        dFilter.frequency.value = 1100;
-        const chordBus = trackNode(ac.createGain());
-        chordBus.gain.value = 0.9;
-        chordBus.connect(bus);
-        chordBus.connect(delay);
-        delay.connect(dFilter);
-        dFilter.connect(fb);
-        fb.connect(delay);
-        dFilter.connect(bus);
-
-        const chords = [
-          [130.81, 196.00, 246.94, 293.66, 329.63], // Cmaj9
-          [110.00, 164.81, 196.00, 246.94, 261.63], // Am9
-          [87.31,  174.61, 220.00, 261.63, 329.63], // Fmaj7
-          [98.00,  174.61, 220.00, 246.94, 293.66]  // G13sus
-        ];
-        const pent = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25];
-        let step = 0;
-
-        function scheduleBar() {
-          if (!playing || !ctx) return;
-          const now = ac.currentTime + 0.04;
-          playWarmChord(ac, chordBus, chords[step % chords.length], now, 3.4, 0.26);
-          // Occasional gentle melody droplet
-          if (Math.random() > 0.25) {
-            const note = pent[Math.floor(Math.random() * pent.length)];
-            playWarmChord(ac, chordBus, [note], now + 1.55, 1.4, 0.09);
-          }
-          if (Math.random() > 0.45) {
-            const note2 = pent[Math.floor(Math.random() * pent.length)];
-            playWarmChord(ac, chordBus, [note2], now + 2.45, 1.1, 0.07);
-          }
-          step++;
-        }
-        scheduleBar();
-        currentTimers.push(setInterval(scheduleBar, 3520));
-
-      } else if (id === 'rain') {
-        // Gentle window rain: pink noise bed + soft low rumble + tiny raindrop taps
-        const src = trackNode(ac.createBufferSource());
-        src.buffer = createNoiseBuffer(ac, 6, 'pink');
-        src.loop = true;
-        const lp = trackNode(ac.createBiquadFilter());
-        lp.type = 'lowpass';
-        lp.frequency.value = 1850;
-        const hp = trackNode(ac.createBiquadFilter());
-        hp.type = 'highpass';
-        hp.frequency.value = 180;
-        const g = trackNode(ac.createGain());
-        g.gain.value = 0.48;
-        src.connect(hp);
-        hp.connect(lp);
-        lp.connect(g);
-        g.connect(bus);
-        src.start();
-
-        const bed = trackNode(ac.createBufferSource());
-        bed.buffer = createNoiseBuffer(ac, 5, 'brown');
-        bed.loop = true;
-        const bedLp = trackNode(ac.createBiquadFilter());
-        bedLp.type = 'lowpass';
-        bedLp.frequency.value = 260;
-        const bedG = trackNode(ac.createGain());
-        bedG.gain.value = 0.24;
-        bed.connect(bedLp);
-        bedLp.connect(bedG);
-        bedG.connect(bus);
-        bed.start();
-
-      } else if (id === 'brown') {
-        // Deep smooth Brown Noise for laser focus
-        const src = trackNode(ac.createBufferSource());
-        src.buffer = createNoiseBuffer(ac, 8, 'brown');
-        src.loop = true;
-        const lp = trackNode(ac.createBiquadFilter());
-        lp.type = 'lowpass';
-        lp.frequency.value = 380;
-        const g = trackNode(ac.createGain());
-        g.gain.value = 0.46;
-        src.connect(lp);
-        lp.connect(g);
-        g.connect(bus);
-        src.start();
-
-      } else if (id === 'alpha') {
-        // 10 Hz Alpha Binaural Beat on warm 210/220 Hz carrier + subtle pink air
-        const merger = trackNode(ac.createChannelMerger(2));
-        const oscL = trackNode(ac.createOscillator());
-        const oscR = trackNode(ac.createOscillator());
-        oscL.type = 'sine';
-        oscR.type = 'sine';
-        oscL.frequency.value = 210;
-        oscR.frequency.value = 220;
-        const gL = trackNode(ac.createGain());
-        const gR = trackNode(ac.createGain());
-        gL.gain.value = 0.14;
-        gR.gain.value = 0.14;
-        oscL.connect(gL);
-        oscR.connect(gR);
-        gL.connect(merger, 0, 0);
-        gR.connect(merger, 0, 1);
-        merger.connect(bus);
-        oscL.start();
-        oscR.start();
-
-        // Warm 5th drone (315 Hz) very soft
-        const pad = trackNode(ac.createOscillator());
-        pad.type = 'triangle';
-        pad.frequency.value = 105;
-        const padLp = trackNode(ac.createBiquadFilter());
-        padLp.type = 'lowpass';
-        padLp.frequency.value = 260;
-        const padG = trackNode(ac.createGain());
-        padG.gain.value = 0.12;
-        pad.connect(padLp);
-        padLp.connect(padG);
-        padG.connect(bus);
-        pad.start();
-
-      } else if (id === 'fire') {
-        // Cozy fireplace rumble + random soft crackle pops
-        const rumble = trackNode(ac.createBufferSource());
-        rumble.buffer = createNoiseBuffer(ac, 6, 'brown');
-        rumble.loop = true;
-        const lp = trackNode(ac.createBiquadFilter());
-        lp.type = 'lowpass';
-        lp.frequency.value = 220;
-        const g = trackNode(ac.createGain());
-        g.gain.value = 0.42;
-        rumble.connect(lp);
-        lp.connect(g);
-        g.connect(bus);
-        rumble.start();
-
-        function crackle() {
-          if (!playing || !ctx) return;
-          const now = ac.currentTime;
-          const cSrc = ac.createBufferSource();
-          cSrc.buffer = createNoiseBuffer(ac, 0.04, 'pink');
-          const bp = ac.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = 1800 + Math.random() * 2400;
-          bp.Q.value = 2.5;
-          const cg = ac.createGain();
-          cg.gain.setValueAtTime(0.001, now);
-          cg.gain.linearRampToValueAtTime(0.08 + Math.random() * 0.12, now + 0.004);
-          cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
-          cSrc.connect(bp);
-          bp.connect(cg);
-          cg.connect(bus);
-          cSrc.start(now);
-          cSrc.stop(now + 0.04);
-          currentTimers.push(setTimeout(crackle, 140 + Math.random() * 620));
-        }
-        crackle();
-
-      } else if (id === 'ocean') {
-        // Breathing ocean waves (slow 8s LFO modulating lowpass & gain)
-        const src = trackNode(ac.createBufferSource());
-        src.buffer = createNoiseBuffer(ac, 8, 'pink');
-        src.loop = true;
-        const lp = trackNode(ac.createBiquadFilter());
-        lp.type = 'lowpass';
-        lp.frequency.value = 520;
-        const wg = trackNode(ac.createGain());
-        wg.gain.value = 0.34;
-
-        const lfo = trackNode(ac.createOscillator());
-        lfo.type = 'sine';
-        lfo.frequency.value = 0.12; // ~8.3s wave cycle
-        const lfoFilterGain = trackNode(ac.createGain());
-        lfoFilterGain.gain.value = 320;
-        const lfoAmpGain = trackNode(ac.createGain());
-        lfoAmpGain.gain.value = 0.14;
-        lfo.connect(lfoFilterGain);
-        lfoFilterGain.connect(lp.frequency);
-        lfo.connect(lfoAmpGain);
-        lfoAmpGain.connect(wg.gain);
-
-        src.connect(lp);
-        lp.connect(wg);
-        wg.connect(bus);
-        src.start();
-        lfo.start();
-
-      } else if (id === 'cafe') {
-        // Warm quiet library / cafe room tone + soft slow harmonic pads
-        const room = trackNode(ac.createBufferSource());
-        room.buffer = createNoiseBuffer(ac, 6, 'brown');
-        room.loop = true;
-        const bp = trackNode(ac.createBiquadFilter());
-        bp.type = 'bandpass';
-        bp.frequency.value = 460;
-        bp.Q.value = 0.55;
-        const rg = trackNode(ac.createGain());
-        rg.gain.value = 0.28;
-        room.connect(bp);
-        bp.connect(rg);
-        rg.connect(bus);
-        room.start();
-
-        const chords = [
-          [146.83, 220.00, 261.63, 329.63], // Dm9
-          [130.81, 196.00, 246.94, 329.63]  // Cmaj7
-        ];
-        let idx = 0;
-        function padStep() {
-          if (!playing || !ctx) return;
-          playWarmChord(ac, bus, chords[idx % chords.length], ac.currentTime + 0.05, 5.6, 0.11);
-          idx++;
-        }
-        padStep();
-        currentTimers.push(setInterval(padStep, 5800));
-      }
-    }
-
-    function playChime() {
-      const ac = ensureCtx();
-      if (!ac) return;
-      const now = ac.currentTime + 0.02;
-      [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
-        const osc = ac.createOscillator();
-        const g = ac.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        const t = now + i * 0.14;
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.16, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-        osc.connect(g);
-        g.connect(ac.destination);
-        osc.start(t);
-        osc.stop(t + 1.15);
+      audioEl.addEventListener('error', function () {
+        playing = false;
+        if (onStateChange) onStateChange();
       });
+
+      chimeEl = document.createElement('audio');
+      chimeEl.preload = 'none';
+      chimeEl.setAttribute('playsinline', '');
+      chimeEl.src = './audio/focus/chime.mp3';
+      chimeEl.style.display = 'none';
+      document.body.appendChild(chimeEl);
+
+      bindMediaSession();
+      return audioEl;
+    }
+
+    function bindMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.setActionHandler('play', function () { start(); });
+        navigator.mediaSession.setActionHandler('pause', function () { stop(); });
+        navigator.mediaSession.setActionHandler('previoustrack', function () { select(trackIdx - 1, true); });
+        navigator.mediaSession.setActionHandler('nexttrack', function () { select(trackIdx + 1, true); });
+      } catch (_) {}
     }
 
     function updateMediaSession() {
@@ -428,7 +117,7 @@
         const t = TRACKS[trackIdx];
         navigator.mediaSession.metadata = new MediaMetadata({
           title: t.title,
-          artist: 'AzubiHub Fokus-Musik',
+          artist: 'AzubiHub · Lo-Fi Café',
           album: t.sub
         });
         navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
@@ -436,34 +125,48 @@
     }
 
     function start() {
-      const ac = ensureCtx();
-      if (!ac) return;
-      playing = true;
-      buildTrack(TRACKS[trackIdx].id);
-      const now = ac.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.linearRampToValueAtTime(Math.max(0.001, volume), now + 0.4);
-      updateMediaSession();
+      const el = ensureAudioEl();
+      const targetSrc = TRACKS[trackIdx].src;
+      if (el.getAttribute('data-track-id') !== TRACKS[trackIdx].id) {
+        el.src = targetSrc;
+        el.setAttribute('data-track-id', TRACKS[trackIdx].id);
+        el.load();
+      }
+      el.volume = volume;
+      // Call play() synchronously inside user gesture for iOS Safari reliability
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          playing = true;
+          updateMediaSession();
+          if (onStateChange) onStateChange();
+        }).catch(function () {
+          playing = false;
+          if (onStateChange) onStateChange();
+        });
+      } else {
+        playing = true;
+        updateMediaSession();
+        if (onStateChange) onStateChange();
+      }
     }
 
     function stop() {
       playing = false;
-      if (ctx && masterGain) {
-        const now = ctx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-        masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.3);
-        setTimeout(function () { if (!playing) clearGraph(); }, 340);
-      } else {
-        clearGraph();
+      if (audioEl) {
+        try { audioEl.pause(); } catch (_) {}
       }
       updateMediaSession();
+      if (onStateChange) onStateChange();
     }
 
     function toggle() {
-      if (playing) stop(); else start();
-      return playing;
+      if (playing || (audioEl && !audioEl.paused)) {
+        stop();
+        return false;
+      }
+      start();
+      return true;
     }
 
     function select(index, autoPlay) {
@@ -471,15 +174,27 @@
       try { localStorage.setItem(STORE_TRACK, String(trackIdx)); } catch (_) {}
       if (autoPlay || playing) {
         start();
+      } else if (audioEl) {
+        audioEl.src = TRACKS[trackIdx].src;
+        audioEl.setAttribute('data-track-id', TRACKS[trackIdx].id);
       }
+      if (onStateChange) onStateChange();
     }
 
     function setVolume(v) {
       volume = Math.min(1, Math.max(0, Number(v)));
       try { localStorage.setItem(STORE_VOL, String(volume)); } catch (_) {}
-      if (ctx && masterGain && playing) {
-        masterGain.gain.setTargetAtTime(Math.max(0.001, volume), ctx.currentTime, 0.06);
-      }
+      if (audioEl) audioEl.volume = volume;
+    }
+
+    function playChime() {
+      ensureAudioEl();
+      if (!chimeEl) return;
+      try {
+        chimeEl.currentTime = 0;
+        chimeEl.volume = Math.min(1, Math.max(0.45, volume));
+        chimeEl.play().catch(function () {});
+      } catch (_) {}
     }
 
     return {
@@ -487,6 +202,7 @@
       getIndex: function () { return trackIdx; },
       getTrack: function () { return TRACKS[trackIdx]; },
       getVolume: function () { return volume; },
+      setListener: function (fn) { onStateChange = fn; },
       start: start,
       stop: stop,
       toggle: toggle,
@@ -513,7 +229,6 @@
     if (lm === '0') _linkMusic = false;
   } catch (_) {}
 
-  // Daily study tracker state (100% compatible with existing LearnDB & tb_today_sec)
   let _tbTimer = null;
   let _tbElapsed = 0;
   let _tbNotified = false;
@@ -521,7 +236,6 @@
   let _tbVisitKey = null;
   let _tbInitialized = false;
 
-  // Pomodoro state
   let _pomoPresetMin = 25;
   let _pomoTotalSec = 25 * 60;
   let _pomoRemainSec = 25 * 60;
@@ -534,6 +248,8 @@
   let _dragStartX = 0;
   let _dragStartY = 0;
   let _dragOrigRect = null;
+
+  const RING_CIRC = 87.96;
 
   function localDay(d) {
     if (w.LearnDB && w.LearnDB.berlinDay) return w.LearnDB.berlinDay(d);
@@ -576,7 +292,7 @@
     if (!el || el.style.left === '' || el.style.left === 'auto') return;
     const rect = el.getBoundingClientRect();
     const maxL = Math.max(8, window.innerWidth - (rect.width || 110) - 10);
-    const maxT = Math.max(8, window.innerHeight - (rect.height || 48) - 88);
+    const maxT = Math.max(8, window.innerHeight - (rect.height || 50) - 88);
     const curL = parseFloat(el.style.left);
     const curT = parseFloat(el.style.top);
     if (!isNaN(curL)) el.style.left = Math.min(maxL, Math.max(8, curL)) + 'px';
@@ -634,13 +350,13 @@
         '<div class="fh-presets" id="fhPresets">' + presetBtns + '</div>' +
         '<label class="fh-link-row">' +
           '<input type="checkbox" id="fhLinkMusic"' + (_linkMusic ? ' checked' : '') + '>' +
-          '<span>Fokus-Musik automatisch mit Timer starten/stoppen</span>' +
+          '<span>Lo-Fi Café automatisch mit Timer starten/stoppen</span>' +
         '</label>' +
       '</div>' +
 
       '<div class="fh-section fh-music-box">' +
         '<div class="fh-music-head">' +
-          '<span class="fh-music-lbl">' + SVG.music + '<span>Fokus-Musik · 7 Klänge</span></span>' +
+          '<span class="fh-music-lbl">' + SVG.coffee + '<span>Lo-Fi Café · 6 Instrumentals</span></span>' +
           '<div class="fh-controls">' +
             '<button type="button" class="fh-btn-icon" id="fhPrev" aria-label="Vorheriger Titel">' + SVG.prev + '</button>' +
             '<button type="button" class="fh-btn-play" id="fhPlay" aria-label="Abspielen oder Pause">' + SVG.play + '</button>' +
@@ -665,9 +381,7 @@
       renderAll();
     });
 
-    panel.querySelector('#fhPomoToggle').addEventListener('click', function () {
-      togglePomodoro();
-    });
+    panel.querySelector('#fhPomoToggle').addEventListener('click', togglePomodoro);
 
     panel.querySelector('#fhPomoReset').addEventListener('click', function () {
       _pomoRunning = false;
@@ -763,8 +477,6 @@
     renderAll();
   }
 
-  const RING_CIRC = 87.96; // 2 * PI * 14
-
   function renderAll() {
     const bubble = document.getElementById('timerBubble');
     const timeEl = document.getElementById('tbTime');
@@ -794,7 +506,7 @@
       if (quickAudio) {
         quickAudio.classList.toggle('is-playing', isPlaying);
         quickAudio.setAttribute('aria-pressed', String(isPlaying));
-        quickAudio.title = isPlaying ? ('Pause: ' + FocusAudio.getTrack().title) : 'Fokus-Musik starten';
+        quickAudio.title = isPlaying ? ('Pause: ' + FocusAudio.getTrack().title) : 'Lo-Fi Café starten';
       }
     }
 
@@ -842,7 +554,6 @@
   function tbTick() {
     tbRolloverIfNewDay();
 
-    // Update daily LearnDB elapsed time
     if (w.LearnDB && w.LearnDB.getActiveVisitDurationSec) {
       const live = Number(w.LearnDB.getActiveVisitDurationSec()) || 0;
       const visitKey = (w.LearnDB.getActiveVisitStartedAt && w.LearnDB.getActiveVisitStartedAt()) || 'none';
@@ -858,7 +569,6 @@
       _tbElapsed = Number(localStorage.getItem('tb_today_sec')) || 0;
     }
 
-    // Check daily goal
     const goalSec = _goalMin * 60;
     if (_tbElapsed >= goalSec && !_tbNotified) {
       _tbNotified = true;
@@ -868,7 +578,6 @@
       notifyUser('Tagesziel erreicht! Du hast heute ' + _goalMin + ' Minuten gelernt.');
     }
 
-    // Tick Pomodoro countdown accurately using wall-clock delta
     if (_pomoRunning) {
       const now = Date.now();
       const delta = Math.max(1, Math.round((now - _pomoLastTick) / 1000));
@@ -893,7 +602,8 @@
     if (!el) return;
     _tbInitialized = true;
 
-    // Upgrade inner markup to Cirrel Dynamic Focus Pill (SVG progress ring + 2-line readout + music button)
+    FocusAudio.setListener(renderAll);
+
     el.className = 'timer-bubble collapsed fh-bubble';
     el.innerHTML =
       '<div class="tb-body" id="tbBody">' +
@@ -910,12 +620,11 @@
         '</span>' +
       '</div>' +
       '<span class="tb-sep" aria-hidden="true"></span>' +
-      '<button type="button" class="tb-audio-btn" id="tbQuickAudio" aria-label="Fokus-Musik umschalten" aria-pressed="false">' +
+      '<button type="button" class="tb-audio-btn" id="tbQuickAudio" aria-label="Lo-Fi Café umschalten" aria-pressed="false">' +
         '<span class="tb-audio-ic">' + SVG.music + '</span>' +
         '<span class="tb-eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '</button>';
 
-    // Restore desktop dragged position only (on mobile keep neatly anchored bottom-right!)
     if (window.innerWidth > 960) {
       try {
         const x = localStorage.getItem('tb_x');
@@ -937,7 +646,6 @@
     el.style.display = 'inline-flex';
     if (window.innerWidth > 960) clampBubblePosition(el);
 
-    // Quick music button: 1 tap toggles Focus Music without opening panel
     const quickBtn = el.querySelector('#tbQuickAudio');
     quickBtn.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     quickBtn.addEventListener('click', function (e) {
@@ -946,7 +654,6 @@
       renderAll();
     });
 
-    // Drag handling on the pill (clamped inside viewport)
     el.addEventListener('pointerdown', function (e) {
       if (e.target.closest('#tbQuickAudio')) return;
       _dragActive = true;
@@ -965,10 +672,8 @@
       if (!_dragMoved) return;
       const maxL = Math.max(8, window.innerWidth - _dragOrigRect.width - 8);
       const maxT = Math.max(12, window.innerHeight - _dragOrigRect.height - 84);
-      const nextL = Math.min(maxL, Math.max(8, _dragOrigRect.left + dx));
-      const nextT = Math.min(maxT, Math.max(12, _dragOrigRect.top + dy));
-      el.style.left = nextL + 'px';
-      el.style.top = nextT + 'px';
+      el.style.left = Math.min(maxL, Math.max(8, _dragOrigRect.left + dx)) + 'px';
+      el.style.top = Math.min(maxT, Math.max(12, _dragOrigRect.top + dy)) + 'px';
       el.style.right = 'auto';
       el.style.bottom = 'auto';
     });
@@ -1012,7 +717,6 @@
     tbTick();
   }
 
-  // Boot once logged in (same hook as legacy timerBubble)
   const _poll = setInterval(function () {
     if (!document.getElementById('timerBubble')) return;
     if (w.LearnDB && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) {
