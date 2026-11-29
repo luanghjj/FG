@@ -1,186 +1,395 @@
 /* ============================================================
-   AzubiHub · Deutsch A1-C1 Theme (LiD Parchment & Brass Standard)
-   Đồng bộ giao diện theo chuẩn Leben in Deutschland:
-   (parchment · ivory · amber wax · brass borders · Playfair & Plus Jakarta)
+   AzubiHub · Deutsch A1–C1 · Cirrel Glassmorphic OS Skin (Light & Dark)
+   Font: Urbanist · Cool Icy Canvas · Crisp Surfaces · Apple Blue Accent
+   Neutralizes legacy body.tier-paid / body.tier-super cream overrides!
    ============================================================ */
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap");
 
-:root, html, body, #root {
-  /* LiD Tokens */
-  --bg: #E2D8C2;
-  --surface: #FDFBF6;
-  --ink: #0F172A;
-  --muted: #5A5344;
-  --line: #B5A27C;
-  --accent: #9A4607;
-  --accent-soft: #F7E6CC;
-  --accent-2: #D97706;
-  --warn: #B45309;
-  --warnbg: #FDF3E3;
-  --ok: #3f5c39;
-  --okbg: #eef3ea;
-  --bad: #9A4607;
-  --badbg: #FDF3E3;
+:root,
+:root[data-theme="light"],
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] body.tier-paid,
+html[data-theme="light"] body.tier-super,
+html[data-theme="light"] #root {
+  --bg: #f2f5f9 !important;
+  --surface: #ffffff !important;
+  --surface-2: #f6f8fc !important;
+  --ink: #0b1220 !important;
+  --muted: #4b5567 !important;
+  --line: rgba(15, 25, 45, 0.10) !important;
+  --line-strong: rgba(15, 25, 45, 0.16) !important;
+  --accent: #007aff !important;
+  --accent-text: #005ec4 !important;
+  --accent-soft: rgba(0, 122, 255, 0.11) !important;
+  --accent-border: rgba(0, 122, 255, 0.28) !important;
+  --accent-grad: linear-gradient(180deg, #2185ff 0%, #0062d6 100%) !important;
+  --ok: #18753a !important;
+  --okbg: rgba(52, 199, 89, 0.15) !important;
+  --warn: #975400 !important;
+  --warnbg: rgba(255, 149, 0, 0.14) !important;
+  --bad: #c4261c !important;
+  --badbg: rgba(255, 59, 48, 0.13) !important;
 
-  /* Ánh xạ trực tiếp toàn bộ tokens của app Deutsch sang LiD */
-  --color-ios-bg: #E2D8C2 !important;
-  --color-ios-surface: #FDFBF6 !important;
-  --color-ios-ink: #0F172A !important;
-  --color-ios-muted: #5A5344 !important;
-  --color-ios-secondary: #343D4A !important;
-  --color-ios-line: #B5A27C !important;
-  --color-ios-accent: #9A4607 !important;
-  --color-ios-accent-soft: #F7E6CC !important;
-  --color-ios-ok: #3f5c39 !important;
-  --color-ios-ok-soft: #eef3ea !important;
-  --color-ios-warn: #B45309 !important;
-  --color-ios-warn-soft: #FDF3E3 !important;
-  --color-ios-bad: #9A4607 !important;
-  --color-ios-bad-soft: #F7E9DF !important;
-  --color-ios-indigo: #9A4607 !important;
-  --color-ios-indigo-soft: #F7E6CC !important;
+  --color-ios-bg: #f2f5f9 !important;
+  --color-ios-surface: #ffffff !important;
+  --color-ios-ink: #0b1220 !important;
+  --color-ios-muted: #4b5567 !important;
+  --color-ios-secondary: #283142 !important;
+  --color-ios-line: rgba(15, 25, 45, 0.10) !important;
+  --color-ios-accent: #007aff !important;
+  --color-ios-accent-soft: rgba(0, 122, 255, 0.11) !important;
+  --color-ios-ok: #18753a !important;
+  --color-ios-ok-soft: rgba(52, 199, 89, 0.15) !important;
+  --color-ios-warn: #975400 !important;
+  --color-ios-warn-soft: rgba(255, 149, 0, 0.14) !important;
+  --color-ios-bad: #c4261c !important;
+  --color-ios-bad-soft: rgba(255, 59, 48, 0.13) !important;
+  --color-ios-indigo: #007aff !important;
+  --color-ios-indigo-soft: rgba(0, 122, 255, 0.11) !important;
 
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif !important;
-  --font-display: "Playfair Display", Georgia, serif !important;
+  --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  --font-display: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
 
-body {
-  background-color: #E2D8C2 !important;
-  color: #0F172A !important;
+:root[data-theme="dark"],
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] body.tier-paid,
+html[data-theme="dark"] body.tier-super,
+html[data-theme="dark"] #root {
+  --bg: #0a0f17 !important;
+  --surface: #121824 !important;
+  --surface-2: #182030 !important;
+  --ink: #f2f5fa !important;
+  --muted: #98a3b5 !important;
+  --line: rgba(255, 255, 255, 0.10) !important;
+  --line-strong: rgba(255, 255, 255, 0.18) !important;
+  --accent: #0a84ff !important;
+  --accent-text: #6cb4ff !important;
+  --accent-soft: rgba(10, 132, 255, 0.20) !important;
+  --accent-border: rgba(10, 132, 255, 0.36) !important;
+  --accent-grad: linear-gradient(180deg, #2b8eff 0%, #0663d4 100%) !important;
+  --ok: #4fdc78 !important;
+  --okbg: rgba(48, 209, 88, 0.16) !important;
+  --warn: #ffb340 !important;
+  --warnbg: rgba(255, 179, 64, 0.16) !important;
+  --bad: #ff6f66 !important;
+  --badbg: rgba(255, 105, 97, 0.18) !important;
+
+  --color-ios-bg: #0a0f17 !important;
+  --color-ios-surface: #121824 !important;
+  --color-ios-ink: #f2f5fa !important;
+  --color-ios-muted: #98a3b5 !important;
+  --color-ios-secondary: #ced5e1 !important;
+  --color-ios-line: rgba(255, 255, 255, 0.10) !important;
+  --color-ios-accent: #0a84ff !important;
+  --color-ios-accent-soft: rgba(10, 132, 255, 0.20) !important;
+  --color-ios-ok: #4fdc78 !important;
+  --color-ios-ok-soft: rgba(48, 209, 88, 0.16) !important;
+  --color-ios-warn: #ffb340 !important;
+  --color-ios-warn-soft: rgba(255, 179, 64, 0.16) !important;
+  --color-ios-bad: #ff6f66 !important;
+  --color-ios-bad-soft: rgba(255, 105, 97, 0.18) !important;
+  --color-ios-indigo: #0a84ff !important;
+  --color-ios-indigo-soft: rgba(10, 132, 255, 0.20) !important;
+}
+
+html body,
+html body.tier-paid,
+html body.tier-super {
+  background-color: var(--bg) !important;
+  color: var(--ink) !important;
   font-family: var(--font-sans) !important;
   min-height: 100vh;
 }
 
-/* ===== 1. NATIVE HEADER: FROSTED GLASS PARCHMENT ===== */
-header.sticky {
-  background: rgba(226, 216, 194, 0.92) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1.5px solid #B5A27C !important;
-  box-shadow: 0 1px 8px rgba(27, 31, 42, 0.04) !important;
+/* ===== 1. STICKY HEADER, SUB-NAV & FOOTER (beat body.tier-paid specificity!) ===== */
+html body header,
+html body.tier-paid header,
+html body.tier-super header,
+html body header.sticky,
+html body.tier-paid header.sticky,
+html body.tier-super header.sticky {
+  background: rgba(248, 250, 253, 0.88) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: 0 2px 12px rgba(15, 25, 45, 0.04) !important;
+}
+html[data-theme="dark"] body header,
+html[data-theme="dark"] body.tier-paid header,
+html[data-theme="dark"] body.tier-super header {
+  background: rgba(14, 18, 27, 0.88) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42) !important;
 }
 
+html body footer,
+html body.tier-paid footer,
+html body.tier-super footer {
+  background: var(--surface) !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+}
+
+/* Compact 1-line header buttons so 1440px never wraps or clips */
+header.sticky nav button,
+header.sticky a,
+header.sticky button {
+  white-space: nowrap !important;
+}
 header.sticky .font-display {
   font-family: var(--font-display) !important;
   font-weight: 700 !important;
-  color: #0F172A !important;
+  color: var(--ink) !important;
+  letter-spacing: -0.02em !important;
 }
 
-header.sticky .bg-ios-accent {
-  background: #F7E6CC !important;
-  border: 1px solid #B5A27C !important;
+header.sticky .bg-ios-accent,
+header.sticky .from-amber-500,
+.from-amber-500.to-amber-700 {
+  background: var(--accent-grad) !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px -4px rgba(0, 122, 255, 0.50) !important;
 }
-
-header.sticky .bg-ios-accent svg {
-  color: #9A4607 !important;
+header.sticky .bg-ios-accent svg,
+header.sticky .from-amber-500 svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
 }
 
 /* Segmented Tabs inside Header */
-header.sticky nav {
-  background: #D9CFB6 !important;
-  border: 1.5px solid #B5A27C !important;
+html body header.sticky nav,
+html body.tier-paid header.sticky nav,
+html body.tier-super header.sticky nav {
+  background: rgba(15, 25, 45, 0.06) !important;
+  border: 1px solid var(--line) !important;
   border-radius: 14px !important;
+  padding: 3px !important;
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+}
+html[data-theme="dark"] body header.sticky nav,
+html[data-theme="dark"] body.tier-paid header.sticky nav,
+html[data-theme="dark"] body.tier-super header.sticky nav {
+  background: rgba(255, 255, 255, 0.07) !important;
 }
 
-header.sticky nav button.bg-white {
-  background: #FDFBF6 !important;
-  color: #9A4607 !important;
-  border: 1px solid #B5A27C !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
+html body header.sticky nav button.bg-white,
+html body.tier-paid header.sticky nav button.bg-white,
+html body.tier-super header.sticky nav button.bg-white {
+  background: var(--surface) !important;
+  color: var(--accent-text) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 2px 8px rgba(15, 25, 45, 0.08) !important;
   border-radius: 10px !important;
 }
-
 header.sticky nav button:not(.bg-white) {
-  color: #5A5344 !important;
+  color: var(--muted) !important;
 }
 
-/* Secondary sticky sub-nav */
-div.sticky.top-14, div.sticky.top-16 {
-  background: rgba(226, 216, 194, 0.94) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border-bottom: 1.5px solid #B5A27C !important;
+/* Secondary sticky sub-nav & backdrop-blur-md (beat body.tier-paid .backdrop-blur-md!) */
+html body .backdrop-blur-md,
+html body.tier-paid .backdrop-blur-md,
+html body.tier-super .backdrop-blur-md,
+html body div.sticky.top-14,
+html body div.sticky.top-16,
+html body.tier-paid div.sticky.top-14,
+html body.tier-paid div.sticky.top-16,
+html body.tier-super div.sticky.top-14,
+html body.tier-super div.sticky.top-16 {
+  background: rgba(244, 247, 252, 0.90) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-bottom-color: var(--line) !important;
+}
+html[data-theme="dark"] body .backdrop-blur-md,
+html[data-theme="dark"] body.tier-paid .backdrop-blur-md,
+html[data-theme="dark"] body.tier-super .backdrop-blur-md,
+html[data-theme="dark"] body div.sticky.top-14,
+html[data-theme="dark"] body div.sticky.top-16,
+html[data-theme="dark"] body.tier-paid div.sticky.top-14,
+html[data-theme="dark"] body.tier-paid div.sticky.top-16,
+html[data-theme="dark"] body.tier-super div.sticky.top-14,
+html[data-theme="dark"] body.tier-super div.sticky.top-16 {
+  background: rgba(14, 19, 29, 0.90) !important;
 }
 
-/* ===== 2. CARDS: IVORY PAPER & BRASS BORDERS ===== */
-.bg-white, .bg-ios-surface {
-  background-color: #FDFBF6 !important;
-  border-color: #B5A27C !important;
+/* ===== 2. CARDS, SURFACES & BORDERS (beat body.tier-paid .bg-white & .border-ios-line!) ===== */
+html body .bg-white,
+html body.tier-paid .bg-white,
+html body.tier-super .bg-white,
+html body .bg-ios-surface,
+html body.tier-paid .bg-ios-surface,
+html body.tier-super .bg-ios-surface {
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
 }
 
-/* Thẻ bài học & danh sách */
-div.border-ios-line, article.border-ios-line, .border-ios-line {
-  border-color: #B5A27C !important;
+html body .bg-ios-bg,
+html body.tier-paid .bg-ios-bg,
+html body.tier-super .bg-ios-bg {
+  background-color: var(--bg) !important;
 }
 
-div.rounded-2xl, div.rounded-3xl {
-  border-color: #B5A27C !important;
-  box-shadow: 0 4px 18px -2px rgba(27, 28, 26, 0.06) !important;
+html body .bg-gray-100,
+html body.tier-paid .bg-gray-100,
+html body.tier-super .bg-gray-100 {
+  background-color: var(--surface-2) !important;
+  color: var(--ink) !important;
 }
 
-/* ===== 3. TYPOGRAPHY: PLAYFAIR DISPLAY HEADINGS ===== */
-h1, h2, h3, h4, .font-bold.text-lg, .font-bold.text-xl, .font-bold.text-2xl {
+html body .border-ios-line,
+html body.tier-paid .border-ios-line,
+html body.tier-super .border-ios-line,
+html body div.border-ios-line,
+html body article.border-ios-line,
+html body .border-gray-300,
+html body .border-slate-300 {
+  border-color: var(--line) !important;
+}
+
+html body div.rounded-2xl,
+html body div.rounded-3xl,
+html body.tier-paid div.rounded-2xl,
+html body.tier-paid div.rounded-3xl,
+html body.tier-super div.rounded-2xl,
+html body.tier-super div.rounded-3xl {
+  border-color: var(--line) !important;
+  box-shadow: 0 2px 12px rgba(15, 25, 45, 0.04) !important;
+}
+html[data-theme="dark"] body div.rounded-2xl,
+html[data-theme="dark"] body div.rounded-3xl {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* ===== 3. TYPOGRAPHY ===== */
+h1, h2, h3, h4,
+.font-bold.text-lg,
+.font-bold.text-xl,
+.font-bold.text-2xl,
+.text-slate-900,
+.text-gray-800 {
   font-family: var(--font-display) !important;
-  letter-spacing: -.01em !important;
-  color: #0F172A !important;
+  letter-spacing: -0.015em !important;
+  color: var(--ink) !important;
+}
+.text-gray-700,
+.text-gray-600 {
+  color: var(--muted) !important;
 }
 
-/* ===== 4. BADGES & CHIPS: AMBER WAX ===== */
-.bg-ios-accent-soft {
-  background-color: #F7E6CC !important;
-  color: #9A4607 !important;
-  border: 1px solid #B5A27C !important;
+/* ===== 4. ACCENT, BADGES, PRO PILL & AMBER -> APPLE BLUE ===== */
+html body [style*="#E7D9BE"],
+html body [style*="rgb(231, 217, 190)"],
+html body .bg-ios-accent-soft,
+html body.tier-paid .bg-ios-accent-soft,
+html body.tier-super .bg-ios-accent-soft,
+html body .bg-ios-indigo-soft,
+html body .bg-amber-50,
+html body .bg-amber-100 {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-border) !important;
 }
 
-.text-ios-accent {
-  color: #9A4607 !important;
+.border-amber-200,
+.border-amber-500,
+.border-ios-accent,
+.border-ios-indigo {
+  border-color: var(--accent-border) !important;
 }
 
-.bg-ios-accent {
-  background-color: #9A4607 !important;
-  color: #FFFFFF !important;
+.text-ios-accent,
+.text-ios-indigo,
+.text-amber-500,
+.text-amber-600,
+.text-amber-700,
+.text-amber-800,
+.text-amber-900,
+.text-ios-accent svg,
+a.text-ios-accent {
+  color: var(--accent-text) !important;
 }
 
-/* Nút CTA / Action Gradient */
-button.bg-ios-accent, a.bg-ios-accent {
-  background-image: linear-gradient(135deg, #C2570C, #B45309) !important;
-  border: 1px solid #8A3705 !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 2px 8px rgba(154, 70, 7, 0.25) !important;
+.bg-ios-accent,
+.bg-ios-indigo,
+.bg-amber-500,
+.bg-amber-600 {
+  background: var(--accent-grad) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
 }
 
-/* Links & Arrow Action */
-.text-ios-accent svg, a.text-ios-accent {
-  color: #9A4607 !important;
+button.bg-ios-accent,
+a.bg-ios-accent,
+button.bg-amber-500,
+button.bg-amber-600 {
+  background: var(--accent-grad) !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -6px rgba(0, 122, 255, 0.55) !important;
+}
+button.bg-ios-accent span,
+button.bg-ios-accent svg,
+a.bg-ios-accent span,
+a.bg-ios-accent svg {
+  color: #ffffff !important;
 }
 
-/* Pill back button chuẩn LiD */
+/* Soft cool progress bar tracks & lesson step chips */
+html body [class*="bg-ios-line"],
+html body.tier-paid [class*="bg-ios-line"],
+html body.tier-super [class*="bg-ios-line"] {
+  background-color: var(--surface-2) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+}
+
+/* Dark mode inputs & interactive buttons inside cards */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: var(--surface-2) !important;
+  color: var(--ink) !important;
+  border-color: var(--line-strong) !important;
+}
+html[data-theme="dark"] body.tier-paid button.bg-white,
+html[data-theme="dark"] body.tier-super button.bg-white,
+html[data-theme="dark"] body button.bg-white {
+  background-color: var(--surface-2) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+
+/* ===== 5. BACK PILL BUTTON (← Đổi môn) ===== */
 .lid-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
+  gap: 5px;
+  padding: 5px 11px;
   border-radius: 999px;
-  border: 1.5px solid #B5A27C !important;
-  background: #FDFBF6 !important;
-  color: #0F172A !important;
-  font-size: 0.84rem;
+  border: 1px solid var(--line-strong) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-size: 0.78rem;
   font-weight: 600;
   text-decoration: none;
-  transition: all .15s;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: all 0.16s ease;
+  box-shadow: 0 2px 6px rgba(15, 25, 45, 0.05);
   white-space: nowrap;
+  flex-shrink: 0;
 }
-
 .lid-back-link:hover {
-  background: #F7E6CC !important;
-  border-color: #9A4607 !important;
-  color: #9A4607 !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--accent-text) !important;
   transform: translateY(-1px);
 }
-
 .lid-back-link svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   color: inherit;
 }
