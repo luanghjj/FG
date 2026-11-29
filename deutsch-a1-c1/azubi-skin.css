@@ -1,7 +1,6 @@
 /* ============================================================
    AzubiHub · Deutsch A1–C1 · Cirrel Glassmorphic OS Skin (Light & Dark)
-   Font: Urbanist · Cool Icy Canvas · Crisp Surfaces · Apple Blue Accent
-   Neutralizes legacy body.tier-paid / body.tier-super cream overrides!
+   Clean UX/UI Hierarchy · Zero Clutter · Zero Overflow · Desktop & Mobile
    ============================================================ */
 @import url("https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap");
 
@@ -14,39 +13,39 @@ html[data-theme="light"] body.tier-super,
 html[data-theme="light"] #root {
   --bg: #f2f5f9 !important;
   --surface: #ffffff !important;
-  --surface-2: #f6f8fc !important;
+  --surface-2: #f5f7fb !important;
   --ink: #0b1220 !important;
-  --muted: #4b5567 !important;
-  --line: rgba(15, 25, 45, 0.10) !important;
+  --muted: #526075 !important;
+  --line: rgba(15, 25, 45, 0.09) !important;
   --line-strong: rgba(15, 25, 45, 0.16) !important;
   --accent: #007aff !important;
   --accent-text: #005ec4 !important;
-  --accent-soft: rgba(0, 122, 255, 0.11) !important;
+  --accent-soft: rgba(0, 122, 255, 0.10) !important;
   --accent-border: rgba(0, 122, 255, 0.28) !important;
   --accent-grad: linear-gradient(180deg, #2185ff 0%, #0062d6 100%) !important;
   --ok: #18753a !important;
-  --okbg: rgba(52, 199, 89, 0.15) !important;
+  --okbg: rgba(52, 199, 89, 0.14) !important;
   --warn: #975400 !important;
   --warnbg: rgba(255, 149, 0, 0.14) !important;
   --bad: #c4261c !important;
-  --badbg: rgba(255, 59, 48, 0.13) !important;
+  --badbg: rgba(255, 59, 48, 0.12) !important;
 
   --color-ios-bg: #f2f5f9 !important;
   --color-ios-surface: #ffffff !important;
   --color-ios-ink: #0b1220 !important;
-  --color-ios-muted: #4b5567 !important;
+  --color-ios-muted: #526075 !important;
   --color-ios-secondary: #283142 !important;
-  --color-ios-line: rgba(15, 25, 45, 0.10) !important;
+  --color-ios-line: rgba(15, 25, 45, 0.09) !important;
   --color-ios-accent: #007aff !important;
-  --color-ios-accent-soft: rgba(0, 122, 255, 0.11) !important;
+  --color-ios-accent-soft: rgba(0, 122, 255, 0.10) !important;
   --color-ios-ok: #18753a !important;
-  --color-ios-ok-soft: rgba(52, 199, 89, 0.15) !important;
+  --color-ios-ok-soft: rgba(52, 199, 89, 0.14) !important;
   --color-ios-warn: #975400 !important;
   --color-ios-warn-soft: rgba(255, 149, 0, 0.14) !important;
   --color-ios-bad: #c4261c !important;
-  --color-ios-bad-soft: rgba(255, 59, 48, 0.13) !important;
+  --color-ios-bad-soft: rgba(255, 59, 48, 0.12) !important;
   --color-ios-indigo: #007aff !important;
-  --color-ios-indigo-soft: rgba(0, 122, 255, 0.11) !important;
+  --color-ios-indigo-soft: rgba(0, 122, 255, 0.10) !important;
 
   --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
   --font-display: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif !important;
@@ -63,8 +62,8 @@ html[data-theme="dark"] #root {
   --surface-2: #182030 !important;
   --ink: #f2f5fa !important;
   --muted: #98a3b5 !important;
-  --line: rgba(255, 255, 255, 0.10) !important;
-  --line-strong: rgba(255, 255, 255, 0.18) !important;
+  --line: rgba(255, 255, 255, 0.09) !important;
+  --line-strong: rgba(255, 255, 255, 0.17) !important;
   --accent: #0a84ff !important;
   --accent-text: #6cb4ff !important;
   --accent-soft: rgba(10, 132, 255, 0.20) !important;
@@ -82,7 +81,7 @@ html[data-theme="dark"] #root {
   --color-ios-ink: #f2f5fa !important;
   --color-ios-muted: #98a3b5 !important;
   --color-ios-secondary: #ced5e1 !important;
-  --color-ios-line: rgba(255, 255, 255, 0.10) !important;
+  --color-ios-line: rgba(255, 255, 255, 0.09) !important;
   --color-ios-accent: #0a84ff !important;
   --color-ios-accent-soft: rgba(10, 132, 255, 0.20) !important;
   --color-ios-ok: #4fdc78 !important;
@@ -95,6 +94,9 @@ html[data-theme="dark"] #root {
   --color-ios-indigo-soft: rgba(10, 132, 255, 0.20) !important;
 }
 
+html, body {
+  overflow-x: hidden;
+}
 html body,
 html body.tier-paid,
 html body.tier-super {
@@ -103,40 +105,40 @@ html body.tier-super {
   font-family: var(--font-sans) !important;
   min-height: 100vh;
 }
+main {
+  padding-bottom: 84px !important;
+}
 
-/* ===== 1. STICKY HEADER, SUB-NAV & FOOTER (beat body.tier-paid specificity!) ===== */
+/* ===== 1. CLEAN SINGLE-ROW HEADER & SUB-NAV (ZERO CLIPPING, ZERO DUPLICATES) ===== */
 html body header,
 html body.tier-paid header,
 html body.tier-super header,
 html body header.sticky,
 html body.tier-paid header.sticky,
 html body.tier-super header.sticky {
-  background: rgba(248, 250, 253, 0.88) !important;
+  background: rgba(248, 250, 253, 0.90) !important;
   backdrop-filter: blur(22px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
   border-bottom: 1px solid var(--line) !important;
-  box-shadow: 0 2px 12px rgba(15, 25, 45, 0.04) !important;
+  box-shadow: 0 2px 10px rgba(15, 25, 45, 0.04) !important;
 }
 html[data-theme="dark"] body header,
 html[data-theme="dark"] body.tier-paid header,
 html[data-theme="dark"] body.tier-super header {
-  background: rgba(14, 18, 27, 0.88) !important;
+  background: rgba(14, 18, 27, 0.90) !important;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.42) !important;
 }
 
-html body footer,
-html body.tier-paid footer,
-html body.tier-super footer {
-  background: var(--surface) !important;
-  border-top: 1px solid var(--line) !important;
-  color: var(--muted) !important;
+/* Keep header content compact and never overflowing viewport */
+header.sticky > div {
+  gap: 8px !important;
+  max-width: 1280px !important;
 }
-
-/* Compact 1-line header buttons so 1440px never wraps or clips */
 header.sticky nav button,
 header.sticky a,
 header.sticky button {
   white-space: nowrap !important;
+  font-size: 12.5px !important;
 }
 header.sticky .font-display {
   font-family: var(--font-display) !important;
@@ -163,12 +165,13 @@ header.sticky .from-amber-500 svg {
 html body header.sticky nav,
 html body.tier-paid header.sticky nav,
 html body.tier-super header.sticky nav {
-  background: rgba(15, 25, 45, 0.06) !important;
+  background: rgba(15, 25, 45, 0.055) !important;
   border: 1px solid var(--line) !important;
   border-radius: 14px !important;
   padding: 3px !important;
   display: inline-flex !important;
   flex-wrap: nowrap !important;
+  gap: 3px !important;
 }
 html[data-theme="dark"] body header.sticky nav,
 html[data-theme="dark"] body.tier-paid header.sticky nav,
@@ -189,7 +192,7 @@ header.sticky nav button:not(.bg-white) {
   color: var(--muted) !important;
 }
 
-/* Secondary sticky sub-nav & backdrop-blur-md (beat body.tier-paid .backdrop-blur-md!) */
+/* Secondary sticky sub-nav: hide static clutter label & allow clean horizontal scroll */
 html body .backdrop-blur-md,
 html body.tier-paid .backdrop-blur-md,
 html body.tier-super .backdrop-blur-md,
@@ -199,7 +202,7 @@ html body.tier-paid div.sticky.top-14,
 html body.tier-paid div.sticky.top-16,
 html body.tier-super div.sticky.top-14,
 html body.tier-super div.sticky.top-16 {
-  background: rgba(244, 247, 252, 0.90) !important;
+  background: rgba(244, 247, 252, 0.92) !important;
   backdrop-filter: blur(20px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
   border-bottom-color: var(--line) !important;
@@ -213,10 +216,52 @@ html[data-theme="dark"] body.tier-paid div.sticky.top-14,
 html[data-theme="dark"] body.tier-paid div.sticky.top-16,
 html[data-theme="dark"] body.tier-super div.sticky.top-14,
 html[data-theme="dark"] body.tier-super div.sticky.top-16 {
-  background: rgba(14, 19, 29, 0.90) !important;
+  background: rgba(14, 19, 29, 0.92) !important;
 }
 
-/* ===== 2. CARDS, SURFACES & BORDERS (beat body.tier-paid .bg-white & .border-ios-line!) ===== */
+/* Hide redundant static label "Phân hệ Học Tiếng Đức" so all 4 real nav tabs breathe cleanly! */
+div.sticky.top-14 > div > span:first-child,
+div.sticky.top-16 > div > span:first-child {
+  display: none !important;
+}
+div.sticky.top-14 > div,
+div.sticky.top-16 > div {
+  justify-content: center !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  gap: 8px !important;
+}
+div.sticky.top-14 > div::-webkit-scrollbar,
+div.sticky.top-16 > div::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide duplicate Home link inside #cirrelFloatBar (header already has "← Về AzubiHub"), keep compact Theme toggle! */
+#cirrelFloatBar > a.cirrel-float-btn {
+  display: none !important;
+}
+#cirrelFloatBar {
+  padding: 4px !important;
+  right: 14px !important;
+  bottom: 14px !important;
+}
+
+/* Prevent mode-switch bars inside Vocab/Flashcard from clipping buttons on right edge */
+main .overflow-x-auto,
+main [class*="flex"][class*="bg-ios-bg"] {
+  flex-wrap: wrap !important;
+  row-gap: 6px !important;
+}
+
+html body footer,
+html body.tier-paid footer,
+html body.tier-super footer {
+  background: var(--surface) !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+}
+
+/* ===== 2. CARDS, SURFACES & HIERARCHY (BREATHABLE, NO HEAVY DOUBLE BORDERS) ===== */
 html body .bg-white,
 html body.tier-paid .bg-white,
 html body.tier-super .bg-white,
@@ -258,11 +303,25 @@ html body.tier-paid div.rounded-3xl,
 html body.tier-super div.rounded-2xl,
 html body.tier-super div.rounded-3xl {
   border-color: var(--line) !important;
-  box-shadow: 0 2px 12px rgba(15, 25, 45, 0.04) !important;
+  box-shadow: 0 2px 10px rgba(15, 25, 45, 0.035) !important;
 }
 html[data-theme="dark"] body div.rounded-2xl,
 html[data-theme="dark"] body div.rounded-3xl {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Tactile hover on clickable lesson & shortcut cards */
+main button.rounded-2xl,
+main div.cursor-pointer.rounded-2xl,
+main article.cursor-pointer {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+main button.rounded-2xl:hover,
+main div.cursor-pointer.rounded-2xl:hover,
+main article.cursor-pointer:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border) !important;
+  box-shadow: 0 10px 24px -10px rgba(0, 122, 255, 0.22) !important;
 }
 
 /* ===== 3. TYPOGRAPHY ===== */
@@ -281,7 +340,7 @@ h1, h2, h3, h4,
   color: var(--muted) !important;
 }
 
-/* ===== 4. ACCENT, BADGES, PRO PILL & AMBER -> APPLE BLUE ===== */
+/* ===== 4. ACCENT, BADGES, PRO PILL & HARMONIZED SEMANTIC PILLS (LIGHT + DARK) ===== */
 html body [style*="#E7D9BE"],
 html body [style*="rgb(231, 217, 190)"],
 html body .bg-ios-accent-soft,
@@ -289,7 +348,12 @@ html body.tier-paid .bg-ios-accent-soft,
 html body.tier-super .bg-ios-accent-soft,
 html body .bg-ios-indigo-soft,
 html body .bg-amber-50,
-html body .bg-amber-100 {
+html body .bg-amber-100,
+html body .bg-sky-50,
+html body .bg-violet-50,
+html body .bg-purple-50,
+html body .bg-purple-100,
+html body .bg-purple-200 {
   background-color: var(--accent-soft) !important;
   color: var(--accent-text) !important;
   border-color: var(--accent-border) !important;
@@ -298,7 +362,12 @@ html body .bg-amber-100 {
 .border-amber-200,
 .border-amber-500,
 .border-ios-accent,
-.border-ios-indigo {
+.border-ios-indigo,
+.border-purple-100,
+.border-purple-200,
+.border-purple-300,
+.border-violet-200,
+.border-sky-200 {
   border-color: var(--accent-border) !important;
 }
 
@@ -309,33 +378,69 @@ html body .bg-amber-100 {
 .text-amber-700,
 .text-amber-800,
 .text-amber-900,
+.text-purple-600,
+.text-purple-700,
+.text-purple-800,
+.text-purple-900,
+.text-purple-950,
+.text-violet-700,
+.text-sky-700,
 .text-ios-accent svg,
 a.text-ios-accent {
   color: var(--accent-text) !important;
 }
 
+/* Harmonized Semantic Green (Good / Mastered) & Red (Mistakes) in BOTH Light & Dark Mode! */
+html body .bg-emerald-50,
+html body .bg-emerald-100,
+html body .bg-green-50 {
+  background-color: var(--okbg) !important;
+  color: var(--ok) !important;
+  border-color: rgba(24, 117, 58, 0.28) !important;
+}
+html body .text-emerald-700,
+html body .text-emerald-800,
+html body .text-emerald-900 {
+  color: var(--ok) !important;
+}
+
+html body .bg-rose-50,
+html body .bg-rose-100,
+html body .bg-red-50 {
+  background-color: var(--badbg) !important;
+  color: var(--bad) !important;
+  border-color: rgba(196, 38, 28, 0.28) !important;
+}
+html body .text-rose-700,
+html body .text-rose-800,
+html body .text-rose-900,
+html body .text-red-600 {
+  color: var(--bad) !important;
+}
+
+/* Primary Action Buttons */
 .bg-ios-accent,
 .bg-ios-indigo,
 .bg-amber-500,
-.bg-amber-600 {
+.bg-amber-600,
+.bg-purple-600 {
   background: var(--accent-grad) !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
-
 button.bg-ios-accent,
 a.bg-ios-accent,
 button.bg-amber-500,
-button.bg-amber-600 {
+button.bg-amber-600,
+button.bg-purple-600 {
   background: var(--accent-grad) !important;
   border: 1px solid transparent !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 18px -6px rgba(0, 122, 255, 0.55) !important;
+  box-shadow: 0 8px 18px -6px rgba(0, 122, 255, 0.50) !important;
 }
-button.bg-ios-accent span,
-button.bg-ios-accent svg,
-a.bg-ios-accent span,
-a.bg-ios-accent svg {
+button.bg-ios-accent *,
+a.bg-ios-accent *,
+button.bg-purple-600 * {
   color: #ffffff !important;
 }
 
@@ -364,32 +469,35 @@ html[data-theme="dark"] body button.bg-white {
   border-color: var(--line) !important;
 }
 
-/* ===== 5. BACK PILL BUTTON (← Đổi môn) ===== */
-.lid-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong) !important;
-  background: var(--surface) !important;
-  color: var(--ink) !important;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.16s ease;
-  box-shadow: 0 2px 6px rgba(15, 25, 45, 0.05);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.lid-back-link:hover {
-  background: var(--accent-soft) !important;
-  border-color: var(--accent-border) !important;
-  color: var(--accent-text) !important;
-  transform: translateY(-1px);
-}
-.lid-back-link svg {
-  width: 14px;
-  height: 14px;
-  color: inherit;
+/* Mobile ergonomics (<= 768px): clean 2-row header so NO button ever clips off right edge! */
+@media (max-width: 768px) {
+  header.sticky > div {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    row-gap: 7px !important;
+  }
+  header.sticky nav {
+    order: 3 !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  header.sticky nav button {
+    flex: 1 1 0 !important;
+    justify-content: center !important;
+    font-size: 11.5px !important;
+    padding: 6px 8px !important;
+    min-height: 36px !important;
+  }
+  div.sticky.top-14,
+  div.sticky.top-16 {
+    position: relative !important;
+    top: 0 !important;
+  }
+  div.sticky.top-14 > div,
+  div.sticky.top-16 > div {
+    justify-content: flex-start !important;
+  }
 }
