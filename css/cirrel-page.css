@@ -1,0 +1,81 @@
+/* AzubiHub · Cirrel tokens cho trang độc lập (đề thi, Klassenarbeit)
+   Chỉ đổi biến màu/font — layout của từng trang giữ nguyên.
+   Dark mode áp dụng khi <html data-theme="dark"> (key azubi_cirrel_theme). */
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap');
+
+:root,
+html:root[data-theme="light"],
+html:root[data-theme="light"] body {
+  --font: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font);
+  --font-head: var(--font);
+  --font-ui: var(--font);
+
+  --bg: #e7ecf3;
+  --surface: #ffffff;
+  --surface-2: #f3f6fa;
+  --surface-card: #ffffff;
+  --ink: #0b1220;
+  --muted: #4b5567;
+  --line: rgba(15, 25, 45, 0.12);
+  --accent: #007aff;
+  --accent2: #0062d6;
+  --accent-2: #0062d6;
+  --accent-text: #005ec4;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --soft: rgba(0, 122, 255, 0.08);
+  --ok: #18753a;
+  --okbg: rgba(52, 199, 89, 0.16);
+  --warn: #975400;
+  --warnbg: rgba(255, 149, 0, 0.14);
+  --bad: #c4261c;
+  --badbg: rgba(255, 59, 48, 0.13);
+  --shadow: 0 1px 1px rgba(15, 30, 60, 0.04), 0 18px 40px -22px rgba(15, 30, 60, 0.32);
+}
+
+html:root[data-theme="dark"],
+html:root[data-theme="dark"] body {
+  --bg: #04070d;
+  --surface: #121721;
+  --surface-2: #1a2130;
+  --surface-card: #121721;
+  --ink: #f2f5fa;
+  --muted: #98a3b5;
+  --line: rgba(255, 255, 255, 0.10);
+  --accent: #0a84ff;
+  --accent2: #369bff;
+  --accent-2: #6cb4ff;
+  --accent-text: #6cb4ff;
+  --accent-soft: rgba(10, 132, 255, 0.20);
+  --soft: rgba(10, 132, 255, 0.14);
+  --ok: #4fdc78;
+  --okbg: rgba(48, 209, 88, 0.16);
+  --warn: #ffb340;
+  --warnbg: rgba(255, 179, 64, 0.16);
+  --bad: #ff6f66;
+  --badbg: rgba(255, 105, 97, 0.18);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.36), 0 20px 44px -22px rgba(0, 0, 0, 0.78);
+  color-scheme: dark;
+}
+
+html body {
+  font-family: var(--font) !important;
+  background-color: var(--bg) !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+/* Font/nền cứng trong từng trang (Playfair, nav màu giấy) → Cirrel */
+html body .header h1,
+html body .hero h1,
+html body .a-num { font-family: var(--font) !important; }
+html body .top-nav {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+html body .formula { background: var(--soft) !important; }
+html body .toggle-sol-btn { background: var(--accent); color: #fff; }
+html body .toggle-sol-btn:hover { background: var(--accent-2); }
+html body .home-link { background: var(--surface); color: var(--ink); border-color: var(--line); }
