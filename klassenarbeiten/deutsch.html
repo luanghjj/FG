@@ -582,12 +582,12 @@ button.stw.open{box-shadow:0 0 0 2px #007AFF}
           <div class="mm-g">
             <div class="mm-b r">
               <h4>Rechte Hirnhälfte
-                <button class="vi-btn" data-vi="Bán cầu não phải" style="color:#C4342B">?</button>
+                <button class="vi-btn" data-vi="Bán cầu não phải" style="color:var(--bad)">?</button>
               </h4>
               <div class="vi-pop"></div>
               <ul>
                 <li>arbeitet <b>analog</b></li>
-                <li><button class="vi-btn" data-vi="nhìn tổng thể, nắm mối liên hệ" style="color:#3C3C43">ganzheitlich · Zusammenhänge</button><div class="vi-pop"></div></li>
+                <li><button class="vi-btn" data-vi="nhìn tổng thể, nắm mối liên hệ" style="color:var(--muted)">ganzheitlich · Zusammenhänge</button><div class="vi-pop"></div></li>
                 <li>fasst Teile zusammen (nicht einzeln)</li>
                 <li>denkt in <b>Bildern</b></li>
                 <li>Personen · Gefühle · Erlebtes · Schauplätze</li>
@@ -1624,7 +1624,7 @@ function buildTU(tu, i){
   }[tu.form] || '';
   const formAns = `<div class="answer" id="${tu.id}-form-ans">
     <div class="form-badge">${tu.formIco} ${tu.formLabel}</div>
-    <div style="font-size:.84em;color:#3C3C43;margin-top:6px">${formWhy}</div>
+    <div style="font-size:.84em;color:var(--muted);margin-top:6px">${formWhy}</div>
   </div>`;
 
   // Step 5: Zeichnen tips + optional mindmap muster
