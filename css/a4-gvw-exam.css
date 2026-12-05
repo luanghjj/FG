@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap');
 /* ============================================================================
    a4-gvw-exam.css — Giao diện trang giấy A4 chuẩn đề thi FA 531/1
    "Gasterlebnis, Verkaufsförderung und Warenlagerung" (Baden-Württemberg)
@@ -6,20 +7,39 @@
    ============================================================================ */
 
 :root {
-  --desk-bg: #E2DCD0;
+  --desk-bg: #e7ecf3;
+  --ui-font: 'Urbanist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ui-bar: rgba(255, 255, 255, 0.86);
+  --ui-bar-2: rgba(244, 247, 251, 0.92);
+  --ui-ink: #0f1722;
+  --ui-muted: #5b6676;
+  --ui-line: rgba(15, 23, 34, 0.1);
+  --ui-hover: rgba(0, 122, 255, 0.08);
+  --ui-accent: #007aff;
   --a4-paper: #FFFDF9;
   --a4-ink: #141413;
   --a4-muted: #4A4843;
   --a4-border: #222220;
   --a4-grid: #444440;
   --a4-bar: #D6D3CD;
-  --wax: #7A2E2E;
-  --brass: #9C7A3C;
+  --wax: #007aff;
+  --brass: #007aff;
   --vi-color: #2B4C6F;
   --vi-bg: #F2F6FA;
   --sol-bg: #EDF7ED;
   --sol-border: #2E6B36;
   --sol-ink: #15421B;
+}
+
+html[data-theme="dark"] {
+  --desk-bg: #04070d;
+  --ui-bar: rgba(12, 17, 26, 0.86);
+  --ui-bar-2: rgba(17, 23, 34, 0.92);
+  --ui-ink: #eef3fb;
+  --ui-muted: #9aa6b8;
+  --ui-line: rgba(255, 255, 255, 0.1);
+  --ui-hover: rgba(10, 132, 255, 0.14);
+  --ui-accent: #0a84ff;
 }
 
 * {
@@ -34,8 +54,6 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--desk-bg);
-  background-image: radial-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 0);
-  background-size: 16px 16px;
   color: var(--a4-ink);
   font-family: Arial, Helvetica, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14.5px;
@@ -47,15 +65,19 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #1B1F2A;
-  color: #F1ECDE;
+  background: var(--ui-bar);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: var(--ui-ink);
+  font-family: var(--ui-font);
+  border-bottom: 1px solid var(--ui-line);
   padding: 8px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 6px 18px rgba(15, 23, 34, 0.06);
   font-size: 13px;
 }
 
@@ -67,12 +89,12 @@ body {
 }
 
 .gvw-back {
-  color: #F1ECDE;
+  color: var(--ui-ink);
   text-decoration: none;
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--ui-line);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -80,8 +102,8 @@ body {
 }
 
 .gvw-back:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #EFC9A0;
+  background: var(--ui-hover);
+  color: var(--ui-accent);
 }
 
 .gvw-exam-switcher {
@@ -91,26 +113,26 @@ body {
 }
 
 .gvw-switch-link {
-  color: #D8CFB8;
+  color: var(--ui-muted);
   text-decoration: none;
   font-size: 12px;
   font-weight: 600;
   padding: 5px 10px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   border: 1px solid transparent;
   transition: all 0.15s;
 }
 
 .gvw-switch-link:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: var(--ui-hover);
+  color: var(--ui-ink);
 }
 
 .gvw-switch-link.active {
-  background: #9C7A3C;
+  background: var(--ui-accent);
   color: #fff;
-  border-color: #EFC9A0;
+  border-color: var(--ui-accent);
 }
 
 .gvw-topbar-right {
@@ -121,14 +143,15 @@ body {
 }
 
 .gvw-timer-pill {
-  font-family: "Courier New", Courier, monospace;
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: 15px;
-  color: #EFC9A0;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ui-accent);
+  background: var(--ui-hover);
   padding: 4px 10px;
   border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--ui-line);
 }
 
 .gvw-btn {
@@ -138,28 +161,29 @@ body {
   font-weight: 700;
   padding: 6px 11px;
   border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
-  color: #F1ECDE;
+  border: 1px solid var(--ui-line);
+  background: transparent;
+  color: var(--ui-ink);
   transition: all 0.15s;
 }
 
 .gvw-btn:hover {
-  background: #7A2E2E;
-  border-color: #7A2E2E;
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
   color: #fff;
 }
 
 .gvw-btn.sol-active {
-  background: #2E6B36;
-  border-color: #52A45C;
+  background: #248a3d;
+  border-color: #248a3d;
   color: #fff;
 }
 
 /* ── Thanh nhảy nhanh giữa các tờ giấy A4 (Quick Sheet Nav) ── */
 .gvw-subnav {
-  background: #2A2F3D;
-  color: #EAE3D0;
+  background: var(--ui-bar-2);
+  color: var(--ui-muted);
+  font-family: var(--ui-font);
   padding: 6px 16px;
   display: flex;
   align-items: center;
@@ -167,11 +191,11 @@ body {
   overflow-x: auto;
   white-space: nowrap;
   font-size: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--ui-line);
 }
 
 .gvw-subnav a {
-  color: #EAE3D0;
+  color: var(--ui-muted);
   text-decoration: none;
   padding: 3px 9px;
   border-radius: 4px;
@@ -180,8 +204,8 @@ body {
 
 .gvw-subnav a:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.12);
-  color: #EFC9A0;
+  background: var(--ui-hover);
+  color: var(--ui-accent);
 }
 
 /* ── Khung chứa các tờ giấy A4 (A4 Document Stack) ── */
