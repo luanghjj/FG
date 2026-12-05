@@ -355,10 +355,10 @@ html body button.from-green-600 * { color: #ffffff !important; }
 
 /* Kết quả thi: Đạt (xanh lá) / Trượt (đỏ) */
 html body div.bg-gradient-to-br.from-green-600 {
-  background-image: linear-gradient(160deg, #22a447 0%, #18753a 100%) !important;
+  background-image: linear-gradient(160deg, #178a3c 0%, #11632b 100%) !important;
 }
 html body div.bg-gradient-to-br.from-red-600 {
-  background-image: linear-gradient(160deg, #e0281e 0%, #a51f17 100%) !important;
+  background-image: linear-gradient(160deg, #c4261c 0%, #8f1c15 100%) !important;
 }
 html body .bg-gradient-to-r.from-green-600:not(button),
 html body .bg-gradient-to-r.from-green-700:not(button):not(header) {
@@ -372,6 +372,14 @@ html body footer.bg-gray-900 {
   color: var(--muted) !important;
 }
 html body footer.bg-gray-900 .text-gray-300 { color: var(--ink) !important; }
+
+/* Ô số liệu kết quả thi + chip lọc "Đã từng làm sai": chữ trắng đủ tương phản */
+html body div.bg-gradient-to-br .bg-white\/15 { background-color: rgba(0, 0, 0, 0.18) !important; }
+html body div.bg-gradient-to-br .text-white\/80 { color: #ffffff !important; }
+html body div.bg-gradient-to-br.text-white h2 { color: #ffffff !important; }
+html body div.bg-gradient-to-br.text-white button.bg-white { background-color: #ffffff !important; color: #0b1220 !important; }
+html body button.bg-orange-600.text-white { background-color: #b3261e !important; color: #ffffff !important; }
+html body button.bg-orange-600 .bg-white\/30 { background-color: rgba(0, 0, 0, 0.25) !important; color: #ffffff !important; }
 
 /* ===== 7. INPUT ===== */
 html body input,
