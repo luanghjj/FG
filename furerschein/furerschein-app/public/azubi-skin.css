@@ -312,7 +312,7 @@ html body div.rounded-3xl:has(h1) button:first-of-type svg { color: #ffffff !imp
 
 /* ===== 5. THẺ & BỀ MẶT ===== */
 html body .bg-white,
-html body [class*="bg-white/"]:not(header *):not(.rounded-3xl:has(h1) *) {
+html body [class*="bg-white/"]:not(header *):not(.rounded-3xl:has(h1) *):not(.text-white):not([class*="bg-gradient-to"] *) {
   background-color: var(--surface) !important;
 }
 html body .rounded-2xl.bg-white,
