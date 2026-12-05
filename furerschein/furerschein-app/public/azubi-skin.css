@@ -365,6 +365,14 @@ html body .bg-gradient-to-r.from-green-700:not(button):not(header) {
   background-image: var(--accent-grad) !important;
 }
 
+/* Footer: bề mặt Cirrel thay cho nền gray-900 (bị đảo sáng ở dark mode) */
+html body footer.bg-gray-900 {
+  background-color: var(--surface) !important;
+  border-top: 1px solid var(--line) !important;
+  color: var(--muted) !important;
+}
+html body footer.bg-gray-900 .text-gray-300 { color: var(--ink) !important; }
+
 /* ===== 7. INPUT ===== */
 html body input,
 html body textarea,
