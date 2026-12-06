@@ -2733,7 +2733,49 @@
           questionDe: 'Im Wirtschaftsdienst reinigen Sie den Gastraum mit einem Spiritus-Allzweckreiniger (GHS-Symbol „Ausrufezeichen“, Mischungsverhältnis 1:200).\n' +
             'a) Erklären Sie die vier Faktoren des Sinner’schen Kreises.\n' +
             'b) Berechnen Sie, wie viel Milliliter (ml) Reinigungskonzentrat Sie für einen Eimer mit 5 Litern Wasser benötigen.\n' +
-            'c) Welche Schutzmaßnahmen beachten Sie beim Umgang mit diesem Reiniger?'
+            'c) Welche Schutzmaßnahmen beachten Sie beim Umgang mit diesem Reiniger?',
+          questionVi: 'Trong bộ phận tạp vụ, bạn vệ sinh phòng khách bằng chất tẩy rửa đa năng Spiritus (biểu tượng GHS „Dấu chấm than“, tỷ lệ pha 1:200).\n' +
+            'a) Giải thích 4 yếu tố của vòng tròn Sinner.\n' +
+            'b) Tính số ml dung dịch đậm đặc cần cho xô 5 lít nước.\n' +
+            'c) Nêu các biện pháp bảo hộ khi dùng chất tẩy rửa này.',
+          placeholderDe: 'a) 4 Faktoren Sinner’scher Kreis: ...\nb) Dosierung 1:200 bei 5 l = ...\nc) Schutzmaßnahmen: ...',
+          hintDe: 'a) Chemie, Mechanik, Temperatur, Zeit. b) 5 l = 5.000 ml; 5.000 : 200. c) Sicherheitsdatenblatt lesen, Schutzhandschuhe, nicht mischen, gut lüften.',
+          hintVi: 'a) Hóa chất, Cơ học, Nhiệt độ, Thời gian. b) Đổi 5 lít = 5.000 ml rồi chia cho 200. c) Đọc Sicherheitsdatenblatt, đeo găng tay, không trộn với chất tẩy khác, thông gió tốt.',
+          keywords: [
+            { term: 'Chemie', points: 1, vi: 'Yếu tố Hóa chất tẩy rửa (Chemie)', alt: ['Reinigungsmittel'] },
+            { term: 'Mechanik', points: 1, vi: 'Yếu tố Tác động cơ học/chà cọ (Mechanik)', alt: ['Schrubben', 'Wischen'] },
+            { term: 'Temperatur', points: 1, vi: 'Yếu tố Nhiệt độ nước (Temperatur)', alt: ['Wärme'] },
+            { term: 'Zeit', points: 1, vi: 'Yếu tố Thời gian ngâm/tác dụng (Einwirkzeit)', alt: ['Einwirkzeit'] },
+            { term: '25 ml', points: 3, vi: '5.000 ml ÷ 200 = 25 ml dung dịch đậm đặc', alt: ['25ml', '0,025 l'] },
+            { term: 'Schutzhandschuhe', points: 1, vi: 'Đeo găng tay bảo hộ khi dùng chất tẩy rửa', alt: ['Handschuhe'] },
+            { term: 'Sicherheitsdatenblatt', points: 1, vi: 'Đọc Sicherheitsdatenblatt và nhãn, tuân thủ liều lượng 1:200', alt: ['Etikett'] },
+            { term: 'nicht mischen', points: 1, vi: 'Không trộn với chất tẩy rửa khác, thông gió tốt (lüften)', alt: ['lüften', 'gut lüften'] }
+          ],
+          musterloesungDe:
+            'a) Vier Faktoren des Sinner’schen Kreises:\n' +
+            '1. Chemie (Reinigungsmittel & Konzentration)\n' +
+            '2. Mechanik (Reiben, Bürsten, Wasserdruck)\n' +
+            '3. Temperatur (Wassertemperatur)\n' +
+            '4. Zeit (Einwirkzeit des Reinigers)\n' +
+            'Wird ein Faktor verringert, müssen die anderen Faktoren entsprechend erhöht werden.\n\n' +
+            'b) Dosierungsberechnung (Mischungsverhältnis 1:200):\n' +
+            '5 Liter Wasser = 5.000 ml\n' +
+            '5.000 ml ÷ 200 = 25 ml Reinigungskonzentrat.\n\n' +
+            'c) Schutzmaßnahmen beim Umgang mit dem Spiritus-Allzweckreiniger:\n' +
+            '- Sicherheitsdatenblatt und Etikett lesen, Dosierangabe 1:200 genau einhalten (nicht überdosieren).\n' +
+            '- Schutzhandschuhe tragen; Spritzer in die Augen vermeiden, ggf. Schutzbrille tragen.\n' +
+            '- Nicht mit anderen Reinigern mischen.\n' +
+            '- Gut lüften; von Zündquellen fernhalten, nicht rauchen (Spiritus ist entzündlich).\n' +
+            '- Für Kinder unzugänglich aufbewahren; nicht in Getränkeflaschen umfüllen, im Originalgebinde lagern.',
+          musterloesungVi:
+            'a) 4 yếu tố vòng tròn Sinner: Chemie (Hóa chất), Mechanik (Cơ học), Temperatur (Nhiệt độ), Zeit (Thời gian tác dụng). Giảm một yếu tố thì phải tăng các yếu tố khác bù lại.\n' +
+            'b) Tính liều lượng 1:200 cho 5 lít: 5.000 ml ÷ 200 = 25 ml dung dịch đậm đặc.\n' +
+            'c) Biện pháp bảo hộ khi dùng chất tẩy rửa Spiritus: Đọc Sicherheitsdatenblatt và nhãn, pha đúng tỷ lệ 1:200 (không pha quá liều); đeo găng tay bảo hộ, tránh bắn vào mắt, có thể đeo kính bảo hộ; không trộn với chất tẩy rửa khác; thông gió tốt, tránh xa nguồn lửa, không hút thuốc (Spiritus dễ cháy); cất nơi trẻ em không với tới, không sang chiết vào chai nước uống, giữ trong bao bì gốc.',
+          explanation: {
+            whyCorrect: 'Vận dụng đúng lý thuyết Sinner’scher Kreis, tính liều lượng 1:200 và biện pháp bảo hộ khi dùng chất tẩy rửa có GHS-Symbol „Ausrufezeichen“.',
+            whyWrong: 'Quên đổi 5 lít ra 5.000 ml, hoặc bỏ qua biện pháp bảo hộ (găng tay, đọc Sicherheitsdatenblatt, không trộn chất tẩy).',
+            keyTakeaway: '1 lít = 1.000 ml; tỷ lệ 1:200 → mỗi lít nước cần 5 ml hóa chất (5 l × 5 ml = 25 ml). Spiritus dễ cháy: tránh nguồn lửa, thông gió tốt.'
+          }
         }),
         cloneBankQuestion('lf3-q5', 2, {
           id: 's25-q2',
@@ -2742,7 +2784,39 @@
             '-Lieferant A bietet 1 kg für 32,00 € frei Haus mit 5 % Rabatt an.\n' +
             '-Lieferant B bietet 1 kg für 29,50 € ab Lager zuzüglich 15,00 € Lieferpauschale (ohne Rabatt) an.\n' +
             'a) Berechnen Sie beide Endpreise und begründen Sie Ihre Kaufentscheidung.\n' +
-            'b) Aus 1.200 g Lammrücken (25 % Garverlust) schneiden Sie Portionen à 180 g. Wie viele Portionen erhalten Sie?'
+            'b) Aus 1.200 g Lammrücken (25 % Garverlust) schneiden Sie Portionen à 180 g. Wie viele Portionen erhalten Sie?',
+          questionVi: 'Cho dịp cuối tuần, bạn cần mua 9 kg thăn cừu đã lọc xương.\n' +
+            '-Nhà cung cấp A bán 32,00 €/kg giao tận nơi (frei Haus) kèm chiết khấu 5 %.\n' +
+            '-Nhà cung cấp B bán 29,50 €/kg tại kho (ab Lager) cộng phí giao hàng 15,00 €.\n' +
+            'a) Tính tổng tiền 2 bên và giải thích quyết định mua hàng của bạn.\n' +
+            'b) Từ 1.200 g thăn cừu (hao hụt nhiệt 25 %), bạn cắt suất ăn mỗi suất 180 g. Được bao nhiêu suất?',
+          placeholderDe: 'a) Lieferant A vs. Lieferant B...\nb) Lammrücken: 1.200 g - 25% = ... : 180 g = ...',
+          hintDe: 'a) A: 9 × 32 × 0,95; B: (9 × 29,50) + 15. b) 1.200 g × 0,75 = 900 g ÷ 180 g.',
+          hintVi: 'a) A: 9 × 32 × 0,95; B: (9 × 29,50) + 15. b) 1.200 g × 0,75 = 900 g ÷ 180 g.',
+          keywords: [
+            { term: '273,60', points: 2, vi: 'Nhà cung cấp A: 9 kg × 32,00 € = 288,00 € - 5 % (14,40 €) = 273,60 €', alt: ['273,6 €', '288'] },
+            { term: '280,50', points: 2, vi: 'Nhà cung cấp B: (9 kg × 29,50 € = 265,50 €) + 15,00 € Versand = 280,50 € → Chọn A rẻ hơn 6,90 €', alt: ['265,50', 'Lieferant A'] },
+            { term: '900 g', points: 2, vi: 'Trọng lượng cừu sau khi nướng: 1.200 g - 25 % (300 g) = 900 g', alt: ['300 g'] },
+            { term: '5 Portionen', points: 2, vi: 'Số khẩu phần cừu: 900 g ÷ 180 g = 5 Portionen', alt: ['5'] },
+            { term: '6,90', points: 2, vi: 'Chênh lệch: 280,50 € - 273,60 € = 6,90 € → chọn Lieferant A', alt: ['6,9 €'] }
+          ],
+          musterloesungDe:
+            'a) Angebotsvergleich für 9 kg Lammrücken:\n' +
+            '-Lieferant A: 9 kg × 32,00 € = 288,00 €; abzüglich 5 % Rabatt (14,40 €) = 273,60 € (frei Haus, 0 € Versand).\n' +
+            '-Lieferant B: 9 kg × 29,50 € = 265,50 €; zuzüglich 15,00 € Lieferpauschale = 280,50 €.\n' +
+            '-Entscheidung: Lieferant A ist trotz höherem Kilopreis durch Rabatt und Lieferung frei Haus um 6,90 € günstiger.\n\n' +
+            'b) Berechnung Lammrücken-Portionen:\n' +
+            '-Garverlust (25 % von 1.200 g): 1.200 g × 0,25 = 300 g.\n' +
+            '-Fertiges Bratgewicht (75 %): 1.200 g - 300 g = 900 g.\n' +
+            '-Anzahl Portionen: 900 g ÷ 180 g = 5 Portionen.',
+          musterloesungVi:
+            'a) So sánh báo giá 9 kg thăn cừu: Nhà cung cấp A = 9 × 32,00 € = 288,00 €, trừ 5 % chiết khấu (14,40 €) = 273,60 € (frei Haus, 0 € phí ship); Nhà cung cấp B = (9 × 29,50 € = 265,50 €) + 15,00 € phí giao = 280,50 €. Chọn Nhà cung cấp A vì rẻ hơn 6,90 € dù giá mỗi kg cao hơn.\n' +
+            'b) Thăn cừu: Trọng lượng chín = 1.200 g × 75 % = 900 g → Số suất = 900 g ÷ 180 g = 5 suất.',
+          explanation: {
+            whyCorrect: 'So sánh báo giá và tính khẩu phần từ đề IHK Sommer 2025 (Angebotsvergleich) và Sommer 2024 (Garverlust).',
+            whyWrong: 'Quên trừ chiết khấu 5 % ở nhà cung cấp A, hoặc quên cộng phí giao 15 € ở nhà cung cấp B; tính Garverlust trên 900 g thay vì 1.200 g.',
+            keyTakeaway: 'Luôn so sánh Endpreis (giá cuối sau chiết khấu + phí ship), không so sánh Kilopreis.'
+          }
         }),
         cloneBankQuestion('lf3-q4', 3, {
           id: 's25-q3',
