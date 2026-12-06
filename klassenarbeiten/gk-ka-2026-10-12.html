@@ -98,16 +98,16 @@ body{
   margin:10px 0 14px; font-size:0.88rem; line-height:1.6;
 }
 table.k-table{
-  width:100%; border-collapse:collapse; margin:12px 0; font-size:0.88rem; background:#fff;
+  width:100%; border-collapse:collapse; margin:12px 0; font-size:0.88rem; background:var(--surface);
   border-radius:8px; overflow:hidden; border:1px solid var(--line);
 }
 table.k-table th, table.k-table td{
   border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top;
 }
-table.k-table th{background:var(--ink); color:#fff; font-size:0.78rem; text-transform:uppercase; letter-spacing:.04em;}
+table.k-table th{background:var(--surface-2); color:var(--ink); font-size:0.78rem; text-transform:uppercase; letter-spacing:.04em;}
 table.k-table tr:nth-child(even) td{background:color-mix(in srgb, var(--surface) 60%, var(--bg));}
 details.sol{
-  background:#fff; border:1.5px solid var(--line); border-radius:12px;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:12px;
   margin-top:14px; overflow:hidden;
 }
 details.sol summary{
@@ -135,6 +135,9 @@ details.sol .sol-vi::before{content:"Dịch nghĩa: "; font-weight:700; color:va
   details.sol summary{display:none;}
 }
 </style>
+<meta name="theme-color" content="#007aff">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('azubi_cirrel_theme')==='dark'?'dark':'light')}catch(_){}</script>
+<link rel="stylesheet" href="../css/cirrel-page.css?v=1">
 </head>
 <body>
 <div class="page">

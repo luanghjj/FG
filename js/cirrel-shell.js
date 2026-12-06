@@ -111,7 +111,7 @@
       items: [
         { id: 'abschluss', label: 'Abschluss · GVW', icon: 'award', hash: '#/abschluss', badge: 'IHK' },
         { id: 'zwischen', label: 'Zwischenprüfung', icon: 'clock', hash: '#/zwischen' },
-        { id: 'plan', label: 'Prüfungsplan', icon: 'calendar', hash: '#/plan' },
+        { id: 'plan', label: 'Prüfungsplan', icon: 'calendar', hash: '#/plan', adminOnly: true },
         { id: 'training', label: 'Klassenarbeiten', icon: 'target', hash: '#/on-thi' },
         { id: 'arena', label: 'Prüfungs-Arena', icon: 'pen', href: 'arena.html' }
       ]
@@ -241,7 +241,7 @@
             IC[it.icon] + '<span class="csnav__label">' + it.label + '</span>' +
             (it.badge ? '<span class="csnav__badge">' + it.badge + '</span>' : '') + '</a>';
         } else {
-          navHtml += '<button type="button" class="csnav__item" data-cnav="' + it.id + '" data-hash="' + it.hash + '" title="' + it.label + '">' +
+          navHtml += '<button type="button" class="csnav__item' + (it.adminOnly ? ' admin-only' : '') + '" data-cnav="' + it.id + '" data-hash="' + it.hash + '" title="' + it.label + '">' +
             IC[it.icon] + '<span class="csnav__label">' + it.label + '</span>' +
             (it.badge ? '<span class="csnav__badge">' + it.badge + '</span>' : '') + '</button>';
         }

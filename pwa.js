@@ -36,25 +36,53 @@
     s.id = 'pwa-style';
     s.textContent = `
 #pwaBanner{position:fixed;left:12px;right:12px;bottom:12px;z-index:300;display:none;
-  background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 14px 12px;
-  box-shadow:0 16px 40px rgba(15,23,42,.18);font-family:Inter,system-ui,sans-serif;color:#0f172a;
+  background:#fff;border:1px solid rgba(15,23,34,.1);border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 16px 40px rgba(15,23,34,.16);font-family:Urbanist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#0f1722;
   animation:pwaIn .35s ease}
 #pwaBanner.show{display:block}
 @keyframes pwaIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #pwaBanner .row{display:flex;gap:12px;align-items:flex-start}
-#pwaBanner .ico{width:42px;height:42px;border-radius:999px;background:#B45309;
-  color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2em;flex-shrink:0}
+#pwaBanner .ico{width:42px;height:42px;border-radius:999px;background:rgba(0,122,255,.1);
+  color:#007aff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#pwaBanner .ico svg{width:22px;height:22px}
+#pwaBanner .share{width:14px;height:14px;vertical-align:-2px}
 #pwaBanner h3{font-size:.95em;margin:0 0 4px;font-weight:600}
-#pwaBanner p{margin:0;font-size:.82em;color:#6b6b6b;line-height:1.4}
+#pwaBanner p{margin:0;font-size:.82em;color:#5b6676;line-height:1.4}
 #pwaBanner .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #pwaBanner button{border:none;border-radius:11px;padding:10px 14px;font:inherit;font-weight:500;font-size:.85em;cursor:pointer}
-#pwaBanner .yes{background:#B45309;color:#fff;flex:1;min-width:120px}
-#pwaBanner .no{background:#FDF8EE;color:#B45309}
-#pwaBanner .ios{background:#FDF8EE;border:1px solid #D8CFB8;border-radius:12px;padding:10px;margin-top:10px;font-size:.8em;color:#B45309;line-height:1.45;display:none}
+#pwaBanner .yes{background:#007aff;color:#fff;flex:1;min-width:120px}
+#pwaBanner .no{background:rgba(0,122,255,.1);color:#007aff}
+#pwaBanner .ios{background:rgba(0,122,255,.08);border:1px solid rgba(0,122,255,.2);border-radius:12px;padding:10px;margin-top:10px;font-size:.8em;color:#0f1722;line-height:1.45;display:none}
 #pwaBanner .ios.show{display:block}
 @media(min-width:720px){#pwaBanner{left:auto;right:18px;width:360px;bottom:18px}}
+html[data-theme="dark"] #pwaBanner{background:#111722;border-color:rgba(255,255,255,.1);color:#eef3fb;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+html[data-theme="dark"] #pwaBanner p{color:#9aa6b8}
+html[data-theme="dark"] #pwaBanner .ico,html[data-theme="dark"] #pwaBanner .no{background:rgba(10,132,255,.16);color:#0a84ff}
+html[data-theme="dark"] #pwaBanner .yes{background:#0a84ff}
+html[data-theme="dark"] #pwaBanner .ios{color:#eef3fb;border-color:rgba(10,132,255,.3)}
 `;
     document.head.appendChild(s);
+  }
+
+  // Login-, Welcome- und Track-Gate zuerst abschließen lassen, Banner danach zeigen
+  const GATE_IDS = ['loginGate', 'welcomeGate', 'trackGate'];
+  let waitTimer = null;
+
+  function gateOpen() {
+    return GATE_IDS.some((id) => {
+      const g = document.getElementById(id);
+      return g && !g.classList.contains('hidden') && g.getClientRects().length > 0;
+    });
+  }
+
+  function showWhenClear(mode) {
+    clearTimeout(waitTimer);
+    if (isStandalone() || dismissed()) return;
+    if (gateOpen()) {
+      waitTimer = setTimeout(() => showWhenClear(mode), 1000);
+      return;
+    }
+    showBanner(mode);
   }
 
   function showBanner(mode) {
@@ -66,12 +94,12 @@
       el.id = 'pwaBanner';
       el.innerHTML = `
         <div class="row">
-          <div class="ico">📱</div>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
           <div style="flex:1;min-width:0">
             <h3>App auf dem Handy installieren?</h3>
             <p>Schneller Zugriff vom Homescreen – auch offline nutzbar.</p>
             <div class="ios" id="pwaIosHint">
-              <b>iPhone / iPad:</b> Tippe auf <b>Teilen</b> <span aria-hidden="true">⬆︎</span> und dann
+              <b>iPhone / iPad:</b> Tippe auf <b>Teilen</b> <svg class="share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> und dann
               <b>„Zum Home-Bildschirm“</b>.
             </div>
             <div class="actions">
@@ -152,7 +180,7 @@
     setTimeout(() => {
       if (isStandalone() || dismissed()) return;
       // On iOS show tip; on Android wait for beforeinstallprompt or learn-ready-install
-      if (isIOS()) showBanner('ios');
+      if (isIOS()) showWhenClear('ios');
     }, 2500);
   });
 
@@ -164,9 +192,7 @@
   // Show after successful nickname login (app ready)
   window.addEventListener('learn-ready-install', () => {
     if (isStandalone() || dismissed()) return;
-    if (isIOS()) showBanner('ios');
-    else if (deferredPrompt) showBanner('android');
-    else if (!isIOS()) showBanner('android'); // menu fallback tip
+    showWhenClear(isIOS() ? 'ios' : 'android');
   });
 
   window.addEventListener('appinstalled', () => {

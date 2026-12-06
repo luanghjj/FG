@@ -402,6 +402,7 @@ h3.sub{font-size:1em;color:var(--ink);margin:14px 0 6px;font-weight:600}
 @keyframes flash{0%,100%{box-shadow:none}18%{box-shadow:0 0 0 4px var(--accent-soft),0 0 0 6px var(--accent)}}
 
 .footer{text-align:center;color:var(--muted);font-size:.82em;padding:24px 14px 0}
+.footer-ico{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 
 /* ===== Login gate (LiD Parchment & Slate Card) ===== */
 #loginGate{position:fixed;inset:0;z-index:200;background:var(--bg);
@@ -1599,7 +1600,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 }
 
 </style>
-<script src="./pwa.js?v=205" defer></script>
+<script src="./pwa.js?v=206" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1607,7 +1608,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 <link rel="stylesheet" href="./css/elite-theme.css?v=207">
 <link rel="stylesheet" href="./css/cirrel-theme.css?v=11">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-<script defer src="./js/cirrel-shell.js?v=4"></script>
+<script defer src="./js/cirrel-shell.js?v=5"></script>
 <script defer src="./js/focus-hub.js?v=4"></script>
 </head>
 <body>
@@ -5264,7 +5265,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
       <div class="hint" style="margin-bottom:12px">Chia làm 2 phần trọng điểm: <b>Phần A · GVW (30%)</b> và <b>Phần B · Produktion &amp; Service (60%)</b>. Học xong bấm nút Back sẽ quay thẳng lại đúng danh sách đang xem.</div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-        <button type="button" class="btn ghost" onclick="go('#/plan')" style="font-size:.86em;padding:7px 12px;display:inline-flex;align-items:center;gap:6px">
+        <button type="button" class="btn ghost admin-only" onclick="go('#/plan')" style="font-size:.86em;padding:7px 12px;display:inline-flex;align-items:center;gap:6px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Lịch ôn Prüfungsplan
         </button>
@@ -5673,7 +5674,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   <div id="deutschHubBody" class="hub-body"></div>
 </div>
 
-<div class="footer">🍀 AzubiHub · Fachkraft für Gastronomie · Viel Erfolg! 🍀</div>
+<div class="footer"><svg class="footer-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg> AzubiHub · Fachkraft für Gastronomie · Viel Erfolg!</div>
 <input type="file" id="backupImportFile" accept=".json,application/json" tabindex="-1" aria-hidden="true" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" onchange="handleBackupFileSelect(this)">
 </div>
 

@@ -3,119 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🛡️ Zwischenprüfung – Fachkraft für Gastronomie</title>
+<title>Zwischenprüfung – Fachkraft für Gastronomie</title>
+<meta name="theme-color" content="#007aff">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('azubi_cirrel_theme')==='dark'?'dark':'light')}catch(_){}</script>
+<link rel="stylesheet" href="css/cirrel-page.css?v=1">
 <style>
-  :root {
-    --accent: #1d4ed8;
-    --accent-soft: #dbeafe;
-    --ink: #0f172a;
-    --muted: #64748b;
-    --surface: #f8fafc;
-    --line: #e2e8f0;
-    --green: #16a34a;
-    --red: #dc2626;
-  }
-
+  :root { --green: var(--ok); --red: var(--bad); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: var(--surface);
-    color: var(--ink);
-    line-height: 1.6;
-    font-size: 15px;
-  }
+  body { line-height: 1.6; font-size: 15px; }
 
   .site-header {
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-    color: #fff;
-    padding: 24px 20px;
-    text-align: center;
+    max-width: 1100px;
+    margin: 16px auto 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    padding: 22px 24px;
+    text-align: left;
   }
-  .site-header h1 { font-size: 1.6em; margin-bottom: 6px; }
-  .site-header p  { font-size: .9em; opacity: .85; }
+  .site-header h1 { font-size: 1.5em; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; }
+  .site-header p  { font-size: .9em; color: var(--muted); }
+  .site-header .zw-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: .72em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 6px; }
+  .site-header .zw-kicker svg { width: 14px; height: 14px; }
 
+  .translate-notice, .tabs, .panel { max-width: 1100px; margin-left: auto; margin-right: auto; }
   .translate-notice {
-    background: #fef3c7;
-    border: 1px solid #fcd34d;
-    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
     padding: 10px 16px;
-    margin: 14px 16px;
+    margin-top: 14px;
+    margin-bottom: 0;
     font-size: .87em;
-    color: #78350f;
+    color: var(--ink);
   }
+  @media (max-width: 1132px) { .site-header, .translate-notice { margin-left: 16px; margin-right: 16px; } }
 
-  .tabs {
-    display: flex;
-    gap: 6px;
-    padding: 14px 16px 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  .tabs { display: flex; gap: 6px; padding: 14px 16px 0; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
     flex-shrink: 0;
     padding: 8px 14px;
-    border-radius: 10px 10px 0 0;
-    background: #e2e8f0;
+    border-radius: 999px;
+    background: var(--surface);
     color: var(--muted);
     font-size: .82em;
     font-weight: 600;
     cursor: pointer;
-    border: 2px solid transparent;
-    border-bottom: none;
-    transition: all .2s;
+    border: 1px solid var(--line);
+    transition: background .2s, color .2s;
     user-select: none;
   }
-  .tab.active {
-    background: #fff;
-    color: var(--accent);
-    border-color: var(--line);
-  }
-
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .panel { display: none; padding: 14px 16px 30px; }
   .panel.active { display: block; }
-
   .card {
-    background: #fff;
-    border-radius: 14px;
+    background: var(--surface);
+    border-radius: 18px;
     padding: 18px;
     margin-bottom: 14px;
     border: 1px solid var(--line);
-    box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    box-shadow: var(--shadow);
   }
   .card > h2 {
     font-size: 1.05em;
-    color: var(--accent);
+    color: var(--ink);
     margin-bottom: 10px;
     padding-bottom: 8px;
-    border-bottom: 2px solid var(--accent-soft);
+    border-bottom: 1px solid var(--line);
   }
-  .card h3.sub {
-    font-size: .95em;
-    color: var(--ink);
-    margin: 14px 0 8px;
-    font-weight: 700;
-  }
-
+  .card h3.sub { font-size: .95em; color: var(--ink); margin: 14px 0 8px; font-weight: 700; }
   /* Translation */
   .de-trigger {
     display: inline-block;
-    background: #eff6ff;
-    border: 1px dashed #93c5fd;
-    border-radius: 5px;
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: 6px;
     padding: 1px 6px;
     cursor: pointer;
     font-weight: 600;
-    color: #1e40af;
+    color: var(--accent-text);
     font-size: .9em;
     transition: background .15s;
     user-select: none;
     position: relative;
   }
-  .de-trigger:hover { background: #dbeafe; }
-  .de-trigger::after { content: ' 🔍'; font-size: .75em; }
-
+  .de-trigger:hover { background: var(--soft); }
+  .de-trigger::after { content: '?'; font-size: .7em; margin-left: 4px; opacity: .7; }
   .vi-tip {
     display: none;
     position: absolute;
@@ -123,9 +100,9 @@
     left: 0; top: calc(100% + 4px);
     min-width: 200px;
     max-width: 320px;
-    background: #1e293b;
-    color: #f1f5f9;
-    border-radius: 10px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 12px;
     padding: 10px 12px;
     font-size: .82em;
     line-height: 1.55;
@@ -134,56 +111,49 @@
     font-weight: 400;
   }
   .de-trigger.open .vi-tip { display: block; }
-
   .formula {
-    background: #eff6ff;
+    background: var(--soft);
     border-left: 4px solid var(--accent);
-    border-radius: 0 10px 10px 0;
+    border-radius: 0 12px 12px 0;
     padding: 12px 14px;
     font-size: .9em;
     margin: 10px 0;
     line-height: 1.9;
   }
-
   .note {
-    background: #fef9c3;
-    border-left: 4px solid #eab308;
-    border-radius: 0 10px 10px 0;
+    background: var(--warnbg);
+    border-left: 4px solid var(--warn);
+    border-radius: 0 12px 12px 0;
     padding: 10px 14px;
     font-size: .9em;
     margin: 10px 0;
   }
-  .note.danger {
-    background: #fee2e2;
-    border-left-color: #dc2626;
-    color: #7f1d1d;
-  }
-
+  .note.danger { background: var(--badbg); border-left-color: var(--bad); color: var(--ink); }
   table { width: 100%; border-collapse: collapse; font-size: .88em; margin: 10px 0; }
-  th { background: var(--accent); color: #fff; padding: 8px 10px; text-align: left; font-size: .83em; }
+  th { background: var(--surface-2); color: var(--ink); padding: 8px 10px; text-align: left; font-size: .83em; border-bottom: 1px solid var(--line); }
   td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tr:nth-child(even) td { background: #f8fafc; }
-
+  tr:nth-child(even) td { background: var(--surface-2); }
+  @media (max-width: 600px) { table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; } }
+  @media (max-width: 600px) { td .vi-tip { position: static; min-width: 0; max-width: none; margin-top: 4px; white-space: normal; } }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
   @media (max-width: 540px) { .grid2 { grid-template-columns: 1fr; } }
   .mini {
-    background: #f8fafc;
+    background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 12px;
     border-left: 3px solid var(--accent);
   }
-  .mini h4 { font-size: .88em; margin-bottom: 6px; color: var(--accent); }
+  .mini h4 { font-size: .88em; margin-bottom: 6px; color: var(--accent-text); }
   .mini p, .mini ul { font-size: .86em; }
   .mini ul { padding-left: 16px; }
   .mini li { margin-bottom: 4px; }
-
   /* Flashcards */
   #fc-card {
     min-height: 160px;
-    background: #fff;
+    background: var(--surface);
     border: 2px solid var(--accent);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -194,34 +164,31 @@
     transition: background .3s;
     margin: 14px 0;
   }
-  #fc-card.flipped { background: #eff6ff; border-color: #1e40af; }
-  #fc-topic { font-size: .75em; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  #fc-card.flipped { background: var(--soft); border-color: var(--accent-2); }
+  #fc-topic { font-size: .75em; font-weight: 800; color: var(--accent-text); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
   #fc-q { font-size: 1em; font-weight: 600; line-height: 1.5; }
   #fc-hint { font-size: .8em; color: var(--muted); margin-top: 10px; }
-  #fc-counter { background: var(--accent-soft); color: var(--accent); padding: 5px 12px; border-radius: 20px; font-size: .82em; font-weight: 700; }
+  #fc-counter { background: var(--accent-soft); color: var(--accent-text); padding: 5px 12px; border-radius: 20px; font-size: .82em; font-weight: 700; }
   .fc-btns { display: flex; gap: 8px; margin-top: 6px; }
-  .fc-btns button { flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:.9em; cursor:pointer; border:1px solid var(--line); background:var(--surface); }
+  .fc-btns button { flex:1; padding:10px; border-radius:12px; font: inherit; font-weight:700; font-size:.9em; cursor:pointer; border:1px solid var(--line); background:var(--surface-2); color: var(--ink); }
   .fc-btns .btn-next { background:var(--accent); color:#fff; border-color:var(--accent); }
-
   /* Exam */
-  .q-block { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-  .q-label { font-weight:700; color:var(--accent); font-size:.9em; margin-bottom:6px; }
-  .q-situation { background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:12px; margin-bottom:12px; font-size:.88em; color:#14532d; }
+  .q-block { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .q-label { font-weight:700; color:var(--accent-text); font-size:.9em; margin-bottom:6px; }
+  .q-situation { background:var(--okbg); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; font-size:.88em; color:var(--ink); }
   .q-text { font-size:.92em; margin-bottom:8px; }
   .opts { list-style:none; padding:0; margin:0 0 8px; }
-  .opts li { padding:7px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:5px; font-size:.87em; cursor:pointer; }
-  .opts li:hover { background:#f0f9ff; }
-  .opts li.correct { background:#dcfce7; border-color:#86efac; color:#14532d; font-weight:700; }
-  .opts li.wrong   { background:#fee2e2; border-color:#fca5a5; color:#7f1d1d; }
-  .q-ans { display:none; background:#eff6ff; border-left:4px solid var(--accent); border-radius:0 10px 10px 0; padding:10px 12px; font-size:.87em; margin-top:6px; }
+  .opts li { padding:7px 10px; border:1px solid var(--line); border-radius:10px; margin-bottom:5px; font-size:.87em; cursor:pointer; }
+  .opts li:hover { background:var(--soft); }
+  .opts li.correct { background:var(--okbg); border-color:var(--ok); color:var(--ok); font-weight:700; }
+  .opts li.wrong   { background:var(--badbg); border-color:var(--bad); color:var(--bad); }
+  .q-ans { display:none; background:var(--soft); border-left:4px solid var(--accent); border-radius:0 12px 12px 0; padding:10px 12px; font-size:.87em; margin-top:6px; }
   .q-ans.visible { display:block; }
-  .show-btn { background:none; border:1px solid var(--accent); color:var(--accent); border-radius:8px; padding:5px 12px; font-size:.82em; cursor:pointer; font-weight:600; margin-top:4px; }
+  .show-btn { background:none; border:1px solid var(--accent); color:var(--accent-text); border-radius:999px; padding:5px 12px; font: inherit; font-size:.82em; cursor:pointer; font-weight:600; margin-top:4px; }
   .show-btn:hover { background:var(--accent-soft); }
-
   ul.styled { padding-left:18px; margin:8px 0; }
   ul.styled li { margin-bottom:5px; font-size:.9em; }
-
-  #scroll-top { position:fixed; bottom:20px; right:16px; background:var(--accent); color:#fff; border:none; border-radius:50%; width:42px; height:42px; font-size:1.1em; cursor:pointer; display:none; box-shadow:0 4px 12px rgba(29,78,216,.4); z-index:100; align-items:center; justify-content:center; }
+  #scroll-top { position:fixed; bottom:20px; right:16px; background:var(--accent); color:#fff; border:none; border-radius:50%; width:42px; height:42px; font-size:1.1em; cursor:pointer; display:none; box-shadow:var(--shadow); z-index:100; align-items:center; justify-content:center; }
   #scroll-top.visible { display:flex; }
 </style>
 <script src="./js/anti-theft.js?v=1"></script>
@@ -229,28 +196,29 @@
 <body>
 
 <header class="site-header">
-  <h1>🛡️ Zwischenprüfung – Fachkraft für Gastronomie</h1>
+  <div class="zw-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>AzubiHub · Fachkraft</div>
+  <h1>Zwischenprüfung – Fachkraft für Gastronomie</h1>
   <p>Prüfungsbereich: <strong>Wirtschaftsdienst</strong> · AO 2022 · Vollständig auf Deutsch</p>
 </header>
 
 <div class="translate-notice">
-  💡 Auf den blauen <span style="background:#eff6ff;border:1px dashed #93c5fd;border-radius:4px;padding:1px 5px;font-weight:700;color:#1e40af;">Begriff 🔍</span> klicken → Vietnamesische Übersetzung erscheint sofort!
+  Auf den blauen <span class="de-trigger">Begriff</span> klicken → Vietnamesische Übersetzung erscheint sofort!
 </div>
 
 <div class="tabs">
-  <div class="tab active" onclick="showTab('t1',this)">📋 1. Überblick</div>
-  <div class="tab" onclick="showTab('t2',this)">🧹 2. Hygiene &amp; Reinigung</div>
-  <div class="tab" onclick="showTab('t3',this)">📦 3. Lagerung &amp; Abfall</div>
-  <div class="tab" onclick="showTab('t4',this)">🍽️ 4. Service &amp; Tisch</div>
-  <div class="tab" onclick="showTab('t5',this)">🃏 5. Lernkarten</div>
-  <div class="tab" onclick="showTab('t6',this)">📝 6. Prüfungsaufgaben</div>
-  <div class="tab" onclick="showTab('t7',this)">🎯 7. Praktische Prüfung</div>
+  <div class="tab active" onclick="showTab('t1',this)">1. Überblick</div>
+  <div class="tab" onclick="showTab('t2',this)">2. Hygiene &amp; Reinigung</div>
+  <div class="tab" onclick="showTab('t3',this)">3. Lagerung &amp; Abfall</div>
+  <div class="tab" onclick="showTab('t4',this)">4. Service &amp; Tisch</div>
+  <div class="tab" onclick="showTab('t5',this)">5. Lernkarten</div>
+  <div class="tab" onclick="showTab('t6',this)">6. Prüfungsaufgaben</div>
+  <div class="tab" onclick="showTab('t7',this)">7. Praktische Prüfung</div>
 </div>
 
 <!-- ===== TAB 1 ===== -->
 <div class="panel active" id="t1">
   <div class="card">
-    <h2>📌 Was ist die Zwischenprüfung?</h2>
+    <h2>Was ist die Zwischenprüfung?</h2>
     <p>Die <strong>Zwischenprüfung</strong> ist eine Leistungsprüfung im
     <span class="de-trigger" onclick="toggleTip(this)">3. Ausbildungshalbjahr<span class="vi-tip">học kỳ thứ 3 của đào tạo nghề</span></span>.
     Sie prüft Kenntnisse und Fähigkeiten des
@@ -261,7 +229,7 @@
   </div>
 
   <div class="card">
-    <h2>⚖️ Prüfungsstruktur – Prüfungsbereich: WIRTSCHAFTSDIENST</h2>
+    <h2>Prüfungsstruktur – Prüfungsbereich: WIRTSCHAFTSDIENST</h2>
     <table>
       <thead><tr><th>Prüfungsteil</th><th>Form</th><th>Dauer</th><th>Lernfelder</th></tr></thead>
       <tbody>
@@ -277,7 +245,7 @@
           <td><strong>60 Min.</strong></td>
           <td>LF 3, LF 6, Service</td>
         </tr>
-        <tr style="background:#fef3c7;font-weight:600;">
+        <tr style="background:var(--warnbg);font-weight:600;">
           <td>GESAMT</td><td>Theorie + Praxis</td><td><strong>120 Min.</strong></td><td>Berufliche Handlungskompetenz</td>
         </tr>
       </tbody>
@@ -285,28 +253,28 @@
   </div>
 
   <div class="card">
-    <h2>🗺️ Lernfeld-Übersicht (BfK-1)</h2>
+    <h2>Lernfeld-Übersicht (BfK-1)</h2>
     <div class="grid2">
       <div class="mini">
-        <h4>📦 LF 2 – Beschaffung &amp; Lagerung</h4>
+        <h4>LF 2 – Beschaffung &amp; Lagerung</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Warenannahme<span class="vi-tip">tiếp nhận hàng hóa, kiểm tra hàng đến</span></span>,
         <span class="de-trigger" onclick="toggleTip(this)">Kühlkette<span class="vi-tip">chuỗi lạnh (bảo quản nhiệt độ lạnh liên tục)</span></span>,
         MHD vs. <span class="de-trigger" onclick="toggleTip(this)">Verbrauchsdatum<span class="vi-tip">hạn dùng bắt buộc (thực phẩm tươi sống)</span></span>,
         <span class="de-trigger" onclick="toggleTip(this)">FIFO-Prinzip<span class="vi-tip">First In – First Out: hàng nhập trước → dùng trước</span></span></p>
       </div>
       <div class="mini">
-        <h4>🍳 LF 3 – Küche &amp; Hygiene</h4>
+        <h4>LF 3 – Küche &amp; Hygiene</h4>
         <p>3 Hygienebereiche, HACCP,
         <span class="de-trigger" onclick="toggleTip(this)">Sinnerscher Kreis<span class="vi-tip">Vòng tròn Sinner: 4 yếu tố vệ sinh (Chemie, Mechanik, Temperatur, Zeit)</span></span>,
         pH-Skala, Tisch eindecken</p>
       </div>
       <div class="mini">
-        <h4>🍽️ LF 6 – Service &amp; Menüs</h4>
+        <h4>LF 6 – Service &amp; Menüs</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Gedeckarten<span class="vi-tip">Các kiểu bày bàn (Grundgedeck, Menügedeck, Bankettgedeck...)</span></span>,
         14 <span class="de-trigger" onclick="toggleTip(this)">Allergene<span class="vi-tip">Chất gây dị ứng (14 loại bắt buộc công bố theo LMIV)</span></span></p>
       </div>
       <div class="mini">
-        <h4>🛎️ LF 9 – Gäste &amp; Reklamation</h4>
+        <h4>LF 9 – Gäste &amp; Reklamation</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Servierarten<span class="vi-tip">Hình thức phục vụ: Amerikanisch, Französisch, Englisch, Russisch</span></span>,
         <span class="de-trigger" onclick="toggleTip(this)">Reklamation<span class="vi-tip">Xử lý khiếu nại khách hàng</span></span> nach L-A-S-T,
         <span class="de-trigger" onclick="toggleTip(this)">Mülltrennung<span class="vi-tip">Phân loại rác thải</span></span></p>
@@ -354,7 +322,7 @@
     <h2>② Die 3 Hygienebereiche (LF 3)</h2>
     <div class="grid2">
       <div class="mini">
-        <h4>🧑‍🍳 1. Personalhygiene</h4>
+        <h4>1. Personalhygiene</h4>
         <ul>
           <li><span class="de-trigger" onclick="toggleTip(this)">Händewaschen in 6 Schritten<span class="vi-tip">Rửa tay đúng kỹ thuật 6 bước với xà phòng diệt khuẩn</span></span></li>
           <li>Kein Schmuck, keine Ringe! <span class="de-trigger" onclick="toggleTip(this)">(Keimherde)<span class="vi-tip">Ổ vi khuẩn tích tụ</span></span></li>
@@ -363,7 +331,7 @@
         </ul>
       </div>
       <div class="mini">
-        <h4>🏢 2. Betriebshygiene</h4>
+        <h4>2. Betriebshygiene</h4>
         <ul>
           <li><span class="de-trigger" onclick="toggleTip(this)">Reine &amp; Unreine Seite trennen<span class="vi-tip">Phân tách nghiêm ngặt khu sạch và khu bẩn</span></span></li>
           <li><span class="de-trigger" onclick="toggleTip(this)">Schädlingsbekämpfung<span class="vi-tip">Kiểm soát và diệt côn trùng, loài gặm nhấm định kỳ</span></span></li>
@@ -371,7 +339,7 @@
         </ul>
       </div>
       <div class="mini" style="grid-column:1/-1;">
-        <h4>🥩 3. Produkthygiene</h4>
+        <h4>3. Produkthygiene</h4>
         <ul>
           <li><span class="de-trigger" onclick="toggleTip(this)">Kreuzkontamination vermeiden<span class="vi-tip">Tránh nhiễm khuẩn chéo → thớt theo màu: Đỏ=thịt, Vàng=gia cầm, Xanh=rau, Xanh dương=cá</span></span></li>
           <li><span class="de-trigger" onclick="toggleTip(this)">Auftauen im Kühlhaus auf Abtropfgitter<span class="vi-tip">Rã đông trong ngăn mát tủ lạnh trên khay lưới hứng nước rã đông</span></span></li>
@@ -432,19 +400,19 @@
     <h3 class="sub">Der 4-Farben-Code</h3>
     <div class="grid2">
       <div class="mini" style="border-left-color:#dc2626;">
-        <h4 style="color:#b91c1c;">🔴 ROT</h4>
+        <h4 style="color:#b91c1c;">ROT</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">WC-Becken &amp; Urinale<span class="vi-tip">Bồn cầu và bệ tiểu nam – khu cực bẩn</span></span></p>
       </div>
       <div class="mini" style="border-left-color:#ca8a04;">
-        <h4 style="color:#92400e;">🟡 GELB</h4>
+        <h4 style="color:#92400e;">GELB</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Waschbecken, Spiegel, Armaturen<span class="vi-tip">Bồn rửa tay, gương, vòi nước khu vệ sinh</span></span></p>
       </div>
       <div class="mini" style="border-left-color:#1d4ed8;">
-        <h4 style="color:#1e40af;">🔵 BLAU</h4>
+        <h4 style="color:#1e40af;">BLAU</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Gastraum &amp; Bürobereiche<span class="vi-tip">Bàn ăn, ghế, cửa kính khu phục vụ khách</span></span></p>
       </div>
       <div class="mini" style="border-left-color:#16a34a;">
-        <h4 style="color:#15803d;">🟢 GRÜN</h4>
+        <h4 style="color:#15803d;">GRÜN</h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Küche &amp; Lebensmittelbereich<span class="vi-tip">Bàn sơ chế thực phẩm, quầy ra đồ bếp</span></span></p>
       </div>
     </div>
@@ -458,22 +426,22 @@
     <h2>④ Arbeitssicherheit – DGUV Regel 110-001</h2>
     <div class="grid2">
       <div class="mini">
-        <h4>🚷 <span class="de-trigger" onclick="toggleTip(this)">Rutschgefahr<span class="vi-tip">Nguy cơ trượt ngã trên sàn ướt</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Rutschgefahr<span class="vi-tip">Nguy cơ trượt ngã trên sàn ướt</span></span></h4>
         <p>Bei nassem Boden sofort <span class="de-trigger" onclick="toggleTip(this)">Warnschild aufstellen<span class="vi-tip">Dựng biển cảnh báo màu vàng "Achtung Rutschgefahr!"</span></span>. Schuhe SRC tragen.</p>
       </div>
       <div class="mini">
-        <h4>🔪 <span class="de-trigger" onclick="toggleTip(this)">Messersicherheit<span class="vi-tip">An toàn khi dùng dao bếp</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Messersicherheit<span class="vi-tip">An toàn khi dùng dao bếp</span></span></h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Krallengriff beim Schneiden<span class="vi-tip">Kỹ thuật móng vuốt: gập ngón tay tròn khi thái</span></span>.
         <span class="de-trigger" onclick="toggleTip(this)">Niemals ein fallendes Messer auffangen!<span class="vi-tip">TUYỆT ĐỐI KHÔNG chụp dao rơi! Hãy bước lui!</span></span></p>
       </div>
       <div class="mini">
-        <h4>🔥 <span class="de-trigger" onclick="toggleTip(this)">Brandklasse F<span class="vi-tip">Cháy dầu mỡ bếp – loại F</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Brandklasse F<span class="vi-tip">Cháy dầu mỡ bếp – loại F</span></span></h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Fettbrandlöscher oder Löschdecke<span class="vi-tip">Bình chữa cháy chuyên dụng loại F hoặc chăn dập lửa</span></span>.
         <strong>⛔ KEIN WASSER!</strong>
         <span class="de-trigger" onclick="toggleTip(this)">(→ Fettbrandexplosion!)<span class="vi-tip">Nước + dầu sôi = nổ hơi dầu cực kỳ nguy hiểm!</span></span></p>
       </div>
       <div class="mini">
-        <h4>🧤 PSA &amp; <span class="de-trigger" onclick="toggleTip(this)">Ergonomie<span class="vi-tip">Khoa học tư thế và an toàn lao động</span></span></h4>
+        <h4>PSA &amp; <span class="de-trigger" onclick="toggleTip(this)">Ergonomie<span class="vi-tip">Khoa học tư thế và an toàn lao động</span></span></h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Nitrile-Handschuhe beim Umgang mit starken Reinigern<span class="vi-tip">Đeo găng tay Nitrile khi pha/dùng hóa chất mạnh</span></span>.
         <span class="de-trigger" onclick="toggleTip(this)">Schwere Lasten aus den Knien heben<span class="vi-tip">Nâng vật nặng: lưng thẳng, gập đầu gối, nâng bằng lực chân</span></span>.</p>
       </div>
@@ -499,11 +467,11 @@
     <h3 class="sub">MHD vs. Verbrauchsdatum</h3>
     <div class="grid2">
       <div class="mini">
-        <h4>📅 <span class="de-trigger" onclick="toggleTip(this)">Mindesthaltbarkeitsdatum (MHD)<span class="vi-tip">Hạn sử dụng tối thiểu. Quá hạn KHÔNG tự động hỏng → kiểm tra cảm quan → có thể còn dùng được!</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Mindesthaltbarkeitsdatum (MHD)<span class="vi-tip">Hạn sử dụng tối thiểu. Quá hạn KHÔNG tự động hỏng → kiểm tra cảm quan → có thể còn dùng được!</span></span></h4>
         <p>Z.B. Nudeln, Mehl → nach Ablauf sensorisch prüfen</p>
       </div>
       <div class="mini">
-        <h4>🛑 <span class="de-trigger" onclick="toggleTip(this)">Verbrauchsdatum<span class="vi-tip">Hạn dùng bắt buộc (thịt tươi, cá tươi). Quá hạn → TIÊU HỦY NGAY! Cấm chế biến!</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Verbrauchsdatum<span class="vi-tip">Hạn dùng bắt buộc (thịt tươi, cá tươi). Quá hạn → TIÊU HỦY NGAY! Cấm chế biến!</span></span></h4>
         <p>Z.B. Hackfleisch, frischer Fisch →
         <span class="de-trigger" onclick="toggleTip(this)">sofort entsorgen!<span class="vi-tip">Bắt buộc tiêu hủy ngay khi quá hạn!</span></span></p>
       </div>
@@ -604,19 +572,19 @@
     <h2>② Geschirr – Besteck – Gläser</h2>
     <div class="grid2">
       <div class="mini">
-        <h4>🍽️ <span class="de-trigger" onclick="toggleTip(this)">Platzteller (Ø ~32 cm)<span class="vi-tip">Đĩa lót trang trí lớn nhất – show plate. Để suốt bữa cho đến trước tráng miệng</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Platzteller (Ø ~32 cm)<span class="vi-tip">Đĩa lót trang trí lớn nhất – show plate. Để suốt bữa cho đến trước tráng miệng</span></span></h4>
         <p>Stets am Platz des Gastes, bis vor dem Dessert.</p>
       </div>
       <div class="mini">
-        <h4>🥩 <span class="de-trigger" onclick="toggleTip(this)">Speiseteller (Ø ~26–28 cm)<span class="vi-tip">Đĩa ăn món chính (nóng)</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Speiseteller (Ø ~26–28 cm)<span class="vi-tip">Đĩa ăn món chính (nóng)</span></span></h4>
         <p>Für warme Hauptspeisen.</p>
       </div>
       <div class="mini">
-        <h4>🥖 <span class="de-trigger" onclick="toggleTip(this)">Brotteller (Ø ~15–17 cm)<span class="vi-tip">Đĩa bánh mì – luôn đặt bên tay TRÁI của khách</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Brotteller (Ø ~15–17 cm)<span class="vi-tip">Đĩa bánh mì – luôn đặt bên tay TRÁI của khách</span></span></h4>
         <p>Immer <strong>links</strong> vom Gast.</p>
       </div>
       <div class="mini">
-        <h4>🍾 <span class="de-trigger" onclick="toggleTip(this)">Sektflöte (Champagner)<span class="vi-tip">Ly sâm panh hình ống thon: bọt khí tăm sủi đẹp và lâu tan</span></span></h4>
+        <h4><span class="de-trigger" onclick="toggleTip(this)">Sektflöte (Champagner)<span class="vi-tip">Ly sâm panh hình ống thon: bọt khí tăm sủi đẹp và lâu tan</span></span></h4>
         <p><span class="de-trigger" onclick="toggleTip(this)">Röhrenform → Perlage bleibt erhalten<span class="vi-tip">Hình ống thon → bọt khí sủi lâu tan hơn</span></span></p>
       </div>
     </div>
@@ -716,7 +684,7 @@
 <!-- ===== TAB 5: LERNKARTEN ===== -->
 <div class="panel" id="t5">
   <div class="card">
-    <h2>🃏 Lernkarten – Schnellwiederholung</h2>
+    <h2>Lernkarten – Schnellwiederholung</h2>
     <p style="font-size:.88em;color:var(--muted);">Klicken Sie auf die Karte um die Antwort zu sehen (Deutsch + Vietnamesisch).</p>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0;">
       <span id="fc-counter">1 / 15</span>
@@ -737,7 +705,7 @@
 <!-- ===== TAB 6: PRÜFUNGSAUFGABEN ===== -->
 <div class="panel" id="t6">
   <div class="card">
-    <h2>📝 Zwischenprüfung Herbst 2023 – Wirtschaftsdienst</h2>
+    <h2>Zwischenprüfung Herbst 2023 – Wirtschaftsdienst</h2>
     <p style="font-size:.88em;color:var(--muted);">Prüfungszeit: <strong>60 Minuten</strong> · Klicken Sie eine Antwort an oder nutzen Sie „Lösung zeigen".</p>
   </div>
 
@@ -755,7 +723,7 @@
       <li onclick="selectOpt(this,false)">Die Notausgänge sind mit dem grünen Schild gekennzeichnet.</li>
     </ol>
     <div class="q-ans" id="ans1">✅ <strong>Antwort 3.</strong> <span class="de-trigger" onclick="toggleTip(this)">Notausgänge müssen immer frei zugänglich sein – nie versperren!<span class="vi-tip">Cửa thoát hiểm luôn phải thông thoáng! Bị chặn = vi phạm PCCC nghiêm trọng!</span></span></div>
-    <button class="show-btn" onclick="showAns('ans1')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('ans1')">Lösung zeigen</button>
   </div>
 
   <!-- Q2 -->
@@ -770,7 +738,7 @@
       <li onclick="selectOpt(this,false)"><span class="de-trigger" onclick="toggleTip(this)">Tische abwischen<span class="vi-tip">Lau bàn</span></span></li>
     </ol>
     <div class="q-ans" id="ans2">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Teppich shampoonieren = Grundreinigung (nicht vor jeder Veranstaltung – Teppich wäre nass!)<span class="vi-tip">Giặt thảm = tổng vệ sinh định kỳ. Không làm trước buổi tiệc vì thảm ẩm ướt!</span></span></div>
-    <button class="show-btn" onclick="showAns('ans2')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('ans2')">Lösung zeigen</button>
   </div>
 
   <!-- Q6 -->
@@ -800,7 +768,7 @@
       <li onclick="selectOpt(this,false)">Chemische Reinigung und Trockner erlaubt.</li>
     </ol>
     <div class="q-ans" id="ans10">✅ <strong>Antwort 4.</strong> Kreis P = <span class="de-trigger" onclick="toggleTip(this)">chemische Reinigung erlaubt<span class="vi-tip">Giặt khô chuyên nghiệp được phép</span></span>; 3 Punkte = <span class="de-trigger" onclick="toggleTip(this)">Bügeln bis 200°C<span class="vi-tip">Được ủi đến 200°C (Stufe 3)</span></span>.</div>
-    <button class="show-btn" onclick="showAns('ans10')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('ans10')">Lösung zeigen</button>
   </div>
 
   <div class="q-situation" style="margin-top:16px;">🦺 <strong>Situation (Aufgaben 13–18):</strong> Sie helfen dem <span class="de-trigger" onclick="toggleTip(this)">Sicherheitsbeauftragten<span class="vi-tip">cán bộ an toàn lao động</span></span> und dem <span class="de-trigger" onclick="toggleTip(this)">Umweltschutzbeauftragten<span class="vi-tip">cán bộ bảo vệ môi trường</span></span>.</div>
@@ -817,7 +785,7 @@
       <li onclick="selectOpt(this,false)">Verschlusskappe bei Anlieferung entfernen.</li>
     </ol>
     <div class="q-ans" id="ans13">✅ <strong>Antwort 4.</strong> <span class="de-trigger" onclick="toggleTip(this)">Druckgasflaschen müssen immer stehend und gesichert gelagert werden!<span class="vi-tip">Bình khí nén áp suất cao bắt buộc đặt đứng và chống đổ!</span></span></div>
-    <button class="show-btn" onclick="showAns('ans13')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('ans13')">Lösung zeigen</button>
   </div>
 
   <!-- Q14 -->
@@ -832,14 +800,14 @@
       <li onclick="selectOpt(this,false)"><span class="de-trigger" onclick="toggleTip(this)">Nicht benötigte Messer wegräumen<span class="vi-tip">Cất dao không cần dùng → ĐÚNG ✓</span></span></li>
     </ol>
     <div class="q-ans" id="ans14">✅ <strong>Antwort 4 ist FALSCH.</strong> <span class="de-trigger" onclick="toggleTip(this)">Niemals ein fallendes Messer auffangen! Immer zurücktreten und fallen lassen.<span class="vi-tip">TUYỆT ĐỐI KHÔNG chụp dao rơi! Hãy bước lùi và để dao rơi tự do!</span></span></div>
-    <button class="show-btn" onclick="showAns('ans14')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('ans14')">Lösung zeigen</button>
   </div>
 </div>
 
 <!-- ===== TAB 7: PRAKTISCHE PRÜFUNG (3 TEILE) ===== -->
 <div class="panel" id="t7">
   <div class="card">
-    <h2>🎯 Praktische Zwischenprüfung – 3 Teile</h2>
+    <h2>Praktische Zwischenprüfung – 3 Teile</h2>
     <p style="font-size:.88em;color:var(--muted);">Nach deinem Prüfungsblatt „<em>NỘI DUNG THI THỰC HÀNH</em>". Jede Aufgabe ist zum <strong>Antippen &amp; Prüfen</strong> — klicke eine Antwort an oder nutze „Lösung zeigen".</p>
   </div>
 
@@ -848,7 +816,7 @@
 
   <!-- T1-Menü -->
   <div class="card">
-    <h3 style="margin-top:0;">📜 Das Menü (Verlobungsfeier)</h3>
+    <h3 style="margin-top:0;">Das Menü (Verlobungsfeier)</h3>
     <table>
       <tr><th>Gang</th><th>Speise / Getränk</th></tr>
       <tr><td><span class="de-trigger" onclick="toggleTip(this)">Aperitif / Wein 1<span class="vi-tip">Rượu khai vị / vang 1</span></span></td><td><span class="de-trigger" onclick="toggleTip(this)">Müller-Thurgau trocken<span class="vi-tip">Vang trắng khô Müller-Thurgau</span></span></td></tr>
@@ -870,7 +838,7 @@
       <li onclick="selectOpt(this,false)">Den <span class="de-trigger" onclick="toggleTip(this)">Platzteller<span class="vi-tip">đĩa lót/đĩa trang trí</span></span></li>
     </ol>
     <div class="q-ans" id="t7a1">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Reihenfolge: Molton → Tischdecke → Platzteller → Besteck → Gläser → Serviette → Tischschmuck.<span class="vi-tip">Thứ tự: lớp lót Molton → khăn bàn → đĩa lót → dao nĩa → ly → khăn ăn → trang trí bàn.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a1')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a1')">Lösung zeigen</button>
   </div>
 
   <!-- T1-Q2: Besteck-Regel -->
@@ -884,7 +852,7 @@
       <li onclick="selectOpt(this,false)">Messer mit der Schneide nach außen.</li>
     </ol>
     <div class="q-ans" id="t7a2">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Messer (Schneide nach innen) und Löffel rechts, Gabeln links, Dessertbesteck oben quer. Von außen nach innen.<span class="vi-tip">Dao (lưỡi quay vào trong) &amp; thìa bên phải, nĩa bên trái, bộ tráng miệng đặt ngang phía trên. Ăn từ ngoài vào.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a2')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a2')">Lösung zeigen</button>
   </div>
 
   <!-- T1-Q3: Gläser -->
@@ -898,7 +866,7 @@
       <li onclick="selectOpt(this,false)">Egal, Hauptsache dekorativ.</li>
     </ol>
     <div class="q-ans" id="t7a3">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Gläser rechts über der Messerspitze: Wasserkelch links, dahinter diagonal Weißwein-, dann Rotweinglas.<span class="vi-tip">Ly đặt bên phải trên mũi dao: ly nước bên trái, chéo phía sau là ly vang trắng rồi ly vang đỏ.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a3')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a3')">Lösung zeigen</button>
   </div>
 
   <!-- T1-Q4: Materialliste 30 P -->
@@ -928,7 +896,7 @@
       <li onclick="selectOpt(this,false)">Angenehmen Duft verbreiten.</li>
     </ol>
     <div class="q-ans" id="t7a5">✅ <strong>Antwort 3.</strong> <span class="de-trigger" onclick="toggleTip(this)">Reinigen = Schmutz weg · Pflegen = schützen · Desinfizieren = Keime abtöten.<span class="vi-tip">Tẩy rửa = sạch bẩn · Bảo dưỡng = bảo vệ · Khử trùng = diệt khuẩn.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a5')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a5')">Lösung zeigen</button>
   </div>
 
   <!-- T2-Q2: Fensterreinigung -->
@@ -942,7 +910,7 @@
       <li onclick="selectOpt(this,false)"><span class="de-trigger" onclick="toggleTip(this)">Allzwecktuch + Fettlöser<span class="vi-tip">Khăn đa năng + chất tẩy dầu mỡ</span></span></li>
     </ol>
     <div class="q-ans" id="t7a6">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Glas: Mikrofasertuch + Glasreiniger, streifenfrei nachpolieren. Poliertuch = für Besteck/Gläser polieren, Geschirrtuch = abtrocknen, Allzwecktuch = allgemein.<span class="vi-tip">Kính: khăn microfiber + nước lau kính, lau khô không để vệt. Khăn đánh bóng = đánh bóng dao nĩa/ly, khăn lau bát = lau khô, khăn đa năng = việc chung.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a6')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a6')">Lösung zeigen</button>
   </div>
 
   <!-- T2-Q3: Obst/Gemüse/Kräuter -->
@@ -956,7 +924,7 @@
       <li onclick="selectOpt(this,false)"><span class="de-trigger" onclick="toggleTip(this)">Zitrone = Gemüse<span class="vi-tip">Chanh = rau củ → sai, là Obst</span></span></li>
     </ol>
     <div class="q-ans" id="t7a7">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Obst = süß/Frucht (Apfel), Gemüse = Pflanzenteile (Möhre), Kräuter = würzen/garnieren (Dill, Petersilie, Schnittlauch).<span class="vi-tip">Obst = trái cây ngọt (táo), Gemüse = rau củ (cà rốt), Kräuter = rau thơm nêm/trang trí (thì là, ngò tây, hẹ).</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a7')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a7')">Lösung zeigen</button>
   </div>
 
   <!-- T2-Q4: Wäschesymbole -->
@@ -970,7 +938,7 @@
       <li onclick="selectOpt(this,false)">Nicht chemisch reinigen.</li>
     </ol>
     <div class="q-ans" id="t7a8">✅ <strong>Antwort 3.</strong> <span class="de-trigger" onclick="toggleTip(this)">Bottich = Waschen · Dreieck = Bleichen · Quadrat = Trocknen · Bügeleisen = Bügeln · Kreis = chemische Reinigung. Durchgestrichen = verboten.<span class="vi-tip">Chậu = giặt · Tam giác = tẩy trắng · Hình vuông = sấy · Bàn ủi = ủi · Hình tròn = giặt khô. Gạch chéo = cấm.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a8')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a8')">Lösung zeigen</button>
   </div>
 
   <!-- ============ TEIL 3 ============ -->
@@ -987,7 +955,7 @@
       <li onclick="selectOpt(this,false)">Sektglas + Dessertlöffel.</li>
     </ol>
     <div class="q-ans" id="t7a9">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Tasse + Untertasse rechts, Kaffeelöffel auf der Untertasse rechts, Messer rechts, Gabel links, Frühstücksteller Mitte.<span class="vi-tip">Tách + đĩa lót bên phải, thìa cà phê đặt trên đĩa lót, dao bên phải, nĩa bên trái, đĩa ăn sáng ở giữa.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a9')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a9')">Lösung zeigen</button>
   </div>
 
   <!-- T3-Q2: Fehler finden -->
@@ -1001,7 +969,7 @@
       <li onclick="selectOpt(this,false)">Die Serviette liegt sauber gefaltet auf dem Teller.</li>
     </ol>
     <div class="q-ans" id="t7a10">✅ <strong>Antwort 3.</strong> <span class="de-trigger" onclick="toggleTip(this)">Typische Fehler: Messerschneide nach außen, schmutziges/fleckiges Geschirr, falsche Besteckreihenfolge, Glas am falschen Platz, Henkel/Löffel falsch, fehlende Serviette.<span class="vi-tip">Lỗi hay gặp: lưỡi dao quay ra ngoài, bát đĩa bẩn/ố, sai thứ tự dao nĩa, ly sai chỗ, quai tách/thìa sai hướng, thiếu khăn ăn.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a10')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a10')">Lösung zeigen</button>
   </div>
 
   <!-- T3-Q3: Teller zu Menü -->
@@ -1015,7 +983,7 @@
       <li onclick="selectOpt(this,false)">Dessert → Suppenteller.</li>
     </ol>
     <div class="q-ans" id="t7a11">✅ <strong>Antwort 2.</strong> <span class="de-trigger" onclick="toggleTip(this)">Größe/Form richtet sich nach Gang: tief für Suppe, groß-flach für Hauptgang, klein für Dessert/Vorspeise, Schale für Salat.<span class="vi-tip">Kích cỡ/hình dạng đĩa theo món: đĩa sâu cho súp, đĩa phẳng lớn cho món chính, đĩa nhỏ cho tráng miệng/khai vị, tô cho salad.</span></span></div>
-    <button class="show-btn" onclick="showAns('t7a11')">🔍 Lösung zeigen</button>
+    <button class="show-btn" onclick="showAns('t7a11')">Lösung zeigen</button>
   </div>
 
   <div class="note" style="margin-top:16px;">✅ <span class="de-trigger" onclick="toggleTip(this)">Tipp für die Praxis: sauber &amp; ruhig arbeiten, immer von rechts eindecken (außer Gabel/Brot von links), Besteck nur am Griff anfassen, Gläser am Stiel.<span class="vi-tip">Mẹo thi thực hành: làm sạch sẽ &amp; bình tĩnh, bày bàn từ bên phải (trừ nĩa/bánh mì từ trái), chỉ cầm dao nĩa ở cán, cầm ly ở chân ly.</span></span></div>

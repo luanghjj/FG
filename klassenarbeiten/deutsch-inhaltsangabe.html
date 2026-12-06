@@ -264,6 +264,32 @@ footer .vi{border:none; padding:0; margin-top:4px;}
   section.chapter{page-break-inside:auto;}
 }
 </style>
+<meta name="theme-color" content="#007aff">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('azubi_cirrel_theme')==='dark'?'dark':'light')}catch(_){}</script>
+<link rel="stylesheet" href="../css/cirrel-page.css?v=1">
+<style>
+/* Cirrel: token giấy/sáp/đồng của trang → token chung */
+:root{
+  --paper:var(--surface); --paper2:var(--surface-2); --wax:var(--accent-text); --wine:var(--accent-text);
+  --brass:var(--accent); --slate:var(--muted); --slateline:var(--line);
+  --green:var(--ok); --greenbg:var(--okbg);
+}
+html body :is(header.cover h1,.chapter-num,.chapter-title-de,h3.sub){font-family:var(--font) !important;}
+.top-bar{background:color-mix(in srgb,var(--surface) 86%,transparent);}
+header.cover{background:var(--surface);border-bottom:1px solid var(--line);}
+nav.spine{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none;}
+nav.spine a{color:var(--muted);border-right-color:var(--line);opacity:1;}
+nav.spine a:hover,nav.spine a.exam{color:var(--accent-text);background:var(--soft);}
+.toggle-btn,#score{background:var(--accent);color:#fff;}
+.toggle-btn:hover{background:var(--accent-2);}
+.lf-tag{background:var(--accent-soft);color:var(--accent-text);}
+th{background:var(--surface-2);color:var(--ink);}
+table,details.q,.mc{background:var(--surface);}
+.de{background:var(--soft);}
+.warn,.mc .opts button.wrong{background:var(--badbg);}
+.vi b,.vi strong,.example .tag,.mc .opts button.right{color:inherit;}
+details.q[open] summary{background:var(--soft);}
+</style>
 </head>
 <body>
 <div class="top-bar">
