@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#007aff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AzubiNotes">
+  <title>AzubiNotes · Sổ tay ghi chú AzubiHub</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/cirrel-theme.css?v=11">
+  <link rel="stylesheet" href="./css/azubinotes.css?v=8">
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="./js/cirrel-shell.js?v=5"></script>
+</head>
+<body>
+
+<!-- ===== TOPBAR (SHELF VIEW) ===== -->
+<header class="an-topbar">
+  <div class="an-topbar__inner">
+    <a class="an-brand" href="./index.html" title="Quay lại AzubiHub">
+      <span class="an-brand__mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </span>
+      <span>
+        AzubiNotes
+        <span class="an-brand__sub">AzubiHub · Sổ tay theo Fach</span>
+      </span>
+    </a>
+
+    <div class="an-topbar__spacer"></div>
+
+    <div class="an-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input id="anSearchInput" type="search" placeholder="Tìm sổ ghi chú, môn học..." autocomplete="off">
+    </div>
+
+    <button type="button" class="an-btn an-btn--icon" id="anThemeToggle" title="Chuyển chế độ sáng / tối" aria-label="Chuyển chế độ sáng tối">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+
+    <a class="an-btn" href="./index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span>Về AzubiHub</span>
+    </a>
+  </div>
+</header>
+
+<!-- ===== SHELF CONTENT (CLEAN GOODNOTES-STYLE HOME) ===== -->
+<main class="an-shell">
+  <!-- Year tabs -->
+  <nav class="an-year-bar" id="anYearBar" aria-label="Chọn năm học"></nav>
+
+  <!-- Dynamic Fach Grid / Notebook Grid -->
+  <section id="anShelfContent"></section>
+</main>
+
+<!-- Off-screen file inputs (separated for iOS Safari: Photos vs Files/PDF) -->
+<input type="file" id="anFileInputBook" accept="application/pdf,.pdf,image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+<input type="file" id="anFileInputImg" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+<input type="file" id="anFileInputPdf" accept="application/pdf,.pdf" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+
+<!-- ===== FULLSCREEN GOODNOTES 6 EDITOR ===== -->
+<div class="an-editor" id="anEditor" role="dialog" aria-label="Trình ghi chú AzubiNotes">
+  <!-- Tier 1: GoodNotes Document Tab Strip -->
+  <div class="an-gn-tabs">
+    <button type="button" class="an-gn-home" id="anEdBack" title="Quay lại Tủ sổ AzubiNotes" aria-label="Tủ sổ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+    </button>
+    <div class="an-gn-doctab">
+      <button type="button" class="an-ed-title" id="anEdTitle" title="Bấm để đổi tên cuốn sổ">Ghi chú mới</button>
+      <span class="an-ed-badge" id="anEdBadge">1. Lehrjahr · BfK-1</span>
+    </div>
+    <span class="an-ed-save" id="anSaveStatus">Đã lưu</span>
+  </div>
+
+  <!-- Tier 2: GoodNotes Iconic Center Bar -->
+  <div class="an-gn-bar">
+    <!-- Left utilities -->
+    <div class="an-gn-group">
+      <button type="button" class="an-gn-icon" id="anOpenTplGallery" title="Kho mẫu giấy & mẫu học tập">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anUndoBtn" title="Hoàn tác (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anRedoBtn" title="Làm lại (Ctrl+Shift+Z)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      </button>
+    </div>
+
+    <!-- Center iconic tools (GoodNotes 6 layout) -->
+    <div class="an-gn-group">
+      <button type="button" class="an-gn-icon" data-tool="pan" title="Cuộn / Chọn trang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2"/><path d="M17 4h2a1 1 0 0 1 1 1v2"/><path d="M20 17v2a1 1 0 0 1-1 1h-2"/><path d="M7 20H5a1 1 0 0 1-1-1v-2"/><path d="m11 11 7 3-3 1-1 3-3-7Z"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon is-active" data-tool="pen" title="Viết tay (W)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" data-tool="highlighter" title="Bút dạ quang (Highlight)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" data-tool="eraser" title="Tẩy (E)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" data-tool="text" title="Chèn chữ (T)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6"/><path d="M12 9v6"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anImportBgBtn" title="Chèn Hình ảnh vào trang">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anImportPdfBtn" title="Nhập file PDF (tự tạo trang mới)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" data-tool="shape" title="Hình vẽ tự động (S)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 4 11h9L8.5 3.5Z"/><rect x="13" y="13" width="7" height="7" rx="1"/><circle cx="7.5" cy="16.5" r="3.5"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" data-tool="sticky" title="Ghi chú dính (N)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><line x1="7" y1="10" x2="12" y2="10"/><line x1="7" y1="14" x2="16" y2="14"/></svg>
+      </button>
+      <span class="an-gn-sep"></span>
+      <button type="button" class="an-gn-icon" id="anToggleTranslate" title="Dịch nhanh DE ↔ VI">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anToggleCalc" title="Máy tính nổi · Fachrechnen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/><line x1="8" y1="19" x2="12" y2="19"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anToggleAcc" title="Phụ kiện (Thước, Dịch, Máy tính, Xóa trang)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+      </button>
+    </div>
+
+    <!-- Right utilities -->
+    <div class="an-gn-group">
+      <button type="button" class="an-gn-icon" id="anExportPng" title="Xuất trang PNG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button type="button" class="an-gn-icon" id="anClearPage" title="Xóa trắng trang này">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Paper Workspace (with GoodNotes Floating Contextual Pill hovering at top) -->
+  <div class="an-stage" id="anStage">
+    <!-- Floating Contextual Pills -->
+    <div class="an-pill-dock">
+      <!-- 1. Pen Pill -->
+      <div class="an-pill is-show" id="anPillPen">
+        <button type="button" class="an-pill-btn is-active" data-nib="fountain" title="Bút máy (Füller)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-nib="ballpen" title="Bút bi (Ballpen)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-nib="brush" title="Bút lông (Brush)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-nib="pencil" title="Bút chì (Pencil)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        </button>
+        <span class="an-pill-sep"></span>
+        <button type="button" class="an-pill-btn" data-size-preset="2" title="Nét mảnh (2px)"><span class="an-stroke-line" style="height:1.5px"></span></button>
+        <button type="button" class="an-pill-btn is-active" data-size-preset="3.5" title="Nét vừa (3.5px)"><span class="an-stroke-line" style="height:3px"></span></button>
+        <button type="button" class="an-pill-btn" data-size-preset="7" title="Nét đậm (7px)"><span class="an-stroke-line" style="height:5.5px"></span></button>
+        <span class="an-pill-sep"></span>
+        <button type="button" class="an-swatch" data-color="#DC2626" style="background:#DC2626" title="Đỏ"></button>
+        <button type="button" class="an-swatch" data-color="#2563EB" style="background:#2563EB" title="Xanh dương"></button>
+        <button type="button" class="an-swatch is-active" data-color="#1E293B" style="background:#1E293B" title="Đen mực"></button>
+        <button type="button" class="an-swatch" data-color="#15803D" style="background:#15803D" title="Xanh lá"></button>
+        <input type="color" id="anCustomColor" class="an-color-picker" value="#1E293B" title="Thêm màu tự chọn">
+        <span class="an-pill-sep"></span>
+        <button type="button" class="an-pill-btn" id="anTogglePenStudio" title="Tùy chỉnh sâu (Độ mượt, lực nhấn, opacity)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+      </div>
+
+      <!-- 2. Highlighter Pill -->
+      <div class="an-pill" id="anPillHighlight">
+        <button type="button" class="an-pill-btn" data-size-preset="3.5" title="Mảnh"><span class="an-stroke-line" style="height:3px"></span></button>
+        <button type="button" class="an-pill-btn is-active" data-size-preset="5" title="Vừa"><span class="an-stroke-line" style="height:5px"></span></button>
+        <button type="button" class="an-pill-btn" data-size-preset="8" title="Rộng"><span class="an-stroke-line" style="height:8px"></span></button>
+        <span class="an-pill-sep"></span>
+        <button type="button" class="an-swatch" data-color="#FACC15" style="background:#FACC15" title="Vàng dạ quang"></button>
+        <button type="button" class="an-swatch" data-color="#4ADE80" style="background:#4ADE80" title="Xanh lá"></button>
+        <button type="button" class="an-swatch" data-color="#60A5FA" style="background:#60A5FA" title="Xanh dương"></button>
+        <button type="button" class="an-swatch" data-color="#F472B6" style="background:#F472B6" title="Hồng"></button>
+        <button type="button" class="an-swatch" data-color="#FB923C" style="background:#FB923C" title="Cam"></button>
+      </div>
+
+      <!-- 3. Eraser Pill -->
+      <div class="an-pill" id="anPillEraser">
+        <span class="an-pill-btn is-active" style="pointer-events:none">Xóa nét</span>
+        <span class="an-pill-sep"></span>
+        <button type="button" class="an-pill-btn" data-eraser-size="10" title="Tẩy nhỏ"><span class="an-eraser-dot" style="width:12px;height:12px"></span></button>
+        <button type="button" class="an-pill-btn is-active" data-eraser-size="20" title="Tẩy vừa"><span class="an-eraser-dot" style="width:18px;height:18px"></span></button>
+        <button type="button" class="an-pill-btn" data-eraser-size="36" title="Tẩy lớn"><span class="an-eraser-dot" style="width:24px;height:24px"></span></button>
+      </div>
+
+      <!-- 4. Text Pill (GoodNotes Style) -->
+      <div class="an-pill" id="anPillText">
+        <input type="color" id="anTextColor" class="an-color-picker" value="#0F172A" title="Màu chữ">
+        <select id="anFontSize" class="an-select" style="height:28px;border-radius:999px">
+          <option value="14">14</option>
+          <option value="18" selected>18</option>
+          <option value="24">24</option>
+          <option value="30">30</option>
+          <option value="38">38</option>
+        </select>
+        <select id="anFontSelect" class="an-select" style="height:28px;border-radius:999px">
+          <option value="ui">Hiện đại</option>
+          <option value="serif">Cổ điển</option>
+          <option value="hand">Viết tay</option>
+          <option value="mono">Monospace</option>
+        </select>
+        <button type="button" class="an-pill-btn" id="anFontBold" title="In đậm"><strong>B</strong></button>
+        <button type="button" class="an-pill-btn" id="anFontItalic" title="In nghiêng"><em>I</em></button>
+      </div>
+
+      <!-- 5. Shapes Pill (GoodNotes Auto-Shapes) -->
+      <div class="an-pill" id="anPillShape">
+        <button type="button" class="an-pill-btn is-active" data-shape="line" title="Đường thẳng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-shape="arrow" title="Mũi tên">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-shape="rect" title="Hình chữ nhật">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-shape="circle" title="Hình tròn / Elip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>
+        </button>
+        <button type="button" class="an-pill-btn" data-shape="triangle" title="Hình tam giác">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 3 19h18L12 4Z"/></svg>
+        </button>
+        <span class="an-pill-sep"></span>
+        <button type="button" class="an-swatch" data-color="#DC2626" style="background:#DC2626" title="Đỏ"></button>
+        <button type="button" class="an-swatch" data-color="#2563EB" style="background:#2563EB" title="Xanh"></button>
+        <button type="button" class="an-swatch" data-color="#1E293B" style="background:#1E293B" title="Đen"></button>
+      </div>
+
+      <!-- 6. Sticky Notes Pill (GoodNotes Pastel Palette) -->
+      <div class="an-pill" id="anPillSticky">
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#FECACA" style="background:#FECACA" title="Hồng nhạt"></button>
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#FED7AA" style="background:#FED7AA" title="Cam nhạt"></button>
+        <button type="button" class="an-sticky-swatch is-active" data-sticky-color="#FEF08A" style="background:#FEF08A" title="Vàng ghi chú"></button>
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#BBF7D0" style="background:#BBF7D0" title="Xanh lá nhạt"></button>
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#A5F3FC" style="background:#A5F3FC" title="Xanh ngọc"></button>
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#BFDBFE" style="background:#BFDBFE" title="Xanh dương nhạt"></button>
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#E9D5FF" style="background:#E9D5FF" title="Tím nhạt"></button>
+        <button type="button" class="an-sticky-swatch" data-sticky-color="#FFFFFF" style="background:#FFFFFF" title="Trắng"></button>
+        <span style="font-size:.74rem;color:var(--muted);padding:0 4px">Chạm giấy để dán</span>
+      </div>
+    </div>
+
+    <div class="an-page-wrap" id="anPageWrap" data-paper="lined">
+      <div class="an-tpl-layer" id="anTplLayer" aria-hidden="true"></div>
+      <img class="an-bg-img" id="anBgImg" alt="" style="display:none">
+      <canvas class="an-canvas" id="anCanvas"></canvas>
+      <div class="an-text-layer" id="anTextLayer"></div>
+    </div>
+  </div>
+
+  <!-- Accessories Dropdown Menu (Phụ kiện) -->
+  <div class="an-acc-menu" id="anAccMenu" role="menu">
+    <div class="an-acc-title">Phụ Kiện</div>
+    <button type="button" class="an-acc-item" id="anAccTranslate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Dịch nhanh DE ↔ VI</span>
+    </button>
+    <button type="button" class="an-acc-item" id="anAccCalc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+      <span>Máy tính · Fachrechnen</span>
+    </button>
+    <button type="button" class="an-acc-item" id="anAccRuler">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/></svg>
+      <span id="anAccRulerLbl">Thước kẻ (Bật vẽ thẳng)</span>
+    </button>
+    <button type="button" class="an-acc-item" id="anAccTpl">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      <span>Đổi mẫu giấy (<span id="anActivePaperLbl">Kẻ ngang</span>)</span>
+    </button>
+    <button type="button" class="an-acc-item" id="anAccGestures">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.8-5.9-2.2L3.3 16a2 2 0 0 1 2.8-2.8L8 15"/></svg>
+      <span>Cử chỉ ngón tay (iPad/iPhone)</span>
+    </button>
+  </div>
+
+  <!-- Bottom Page & Zoom Bar -->
+  <div class="an-ed-foot">
+    <div class="an-page-nav">
+      <button type="button" class="an-btn an-btn--icon" id="anPrevPage" title="Trang trước">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="anPageInfo">Trang 1 / 1</span>
+      <button type="button" class="an-btn an-btn--icon" id="anNextPage" title="Trang sau">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button type="button" class="an-btn" id="anAddPage" style="padding:6px 11px;font-size:.8rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Thêm trang</span>
+      </button>
+      <button type="button" class="an-btn an-btn--icon an-btn--danger" id="anDelPage" title="Xóa trang hiện tại">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+      </button>
+    </div>
+
+    <div class="an-page-nav">
+      <button type="button" class="an-btn an-btn--icon" id="anZoomOut" title="Thu nhỏ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" class="an-btn" id="anZoomFit" style="padding:5px 10px;font-size:.78rem" title="Vừa chiều rộng màn hình"><span id="anZoomLbl">100%</span></button>
+      <button type="button" class="an-btn an-btn--icon" id="anZoomIn" title="Phóng to">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLOATING WIDGET: PEN STUDIO (NIB SETTINGS) ===== -->
+<aside class="an-widget" id="anPenPopover" aria-label="Cài đặt ngòi bút">
+  <div class="an-widget__head">
+    <span class="an-widget__title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Cài đặt Ngòi bút</span>
+    </span>
+    <button type="button" class="an-btn an-btn--icon an-btn--ghost" id="anPenClose" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="an-widget__body">
+    <div class="an-pen-preview-wrap">
+      <canvas id="anPenPreview" width="288" height="58"></canvas>
+    </div>
+
+    <div class="an-nib-grid" id="anNibGrid">
+      <button type="button" class="an-nib-btn is-active" data-nib="fountain">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        <span>Bút máy (Füller)</span>
+      </button>
+      <button type="button" class="an-nib-btn" data-nib="ballpen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Bút bi (Ballpen)</span>
+      </button>
+      <button type="button" class="an-nib-btn" data-nib="brush">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+        <span>Bút lông (Brush)</span>
+      </button>
+      <button type="button" class="an-nib-btn" data-nib="pencil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        <span>Bút chì (Pencil)</span>
+      </button>
+    </div>
+
+    <div class="an-preset-row">
+      <button type="button" class="an-preset-btn" data-size-preset="2">Mảnh 2px</button>
+      <button type="button" class="an-preset-btn is-active" data-size-preset="3.5">Vừa 3.5px</button>
+      <button type="button" class="an-preset-btn" data-size-preset="7">Đậm 7px</button>
+      <button type="button" class="an-preset-btn" data-size-preset="12">Lớn 12px</button>
+    </div>
+
+    <div class="an-slider-row">
+      <div class="an-slider-row__head"><span>Độ dày ngòi</span><span id="anValSize">3.5 px</span></div>
+      <input id="anStudioSize" type="range" min="1" max="18" step="0.5" value="3.5">
+    </div>
+
+    <div class="an-slider-row">
+      <div class="an-slider-row__head"><span>Độ mượt nét (Chống run tay)</span><span id="anValSmooth">55%</span></div>
+      <input id="anStudioSmooth" type="range" min="0" max="100" step="5" value="55">
+    </div>
+
+    <div class="an-slider-row">
+      <div class="an-slider-row__head"><span>Độ thanh đậm / Lực nhấn</span><span id="anValPress">65%</span></div>
+      <input id="anStudioPress" type="range" min="0" max="100" step="5" value="65">
+    </div>
+
+    <div class="an-slider-row">
+      <div class="an-slider-row__head"><span>Độ đậm nhạt (Opacity)</span><span id="anValOpacity">100%</span></div>
+      <input id="anStudioOpacity" type="range" min="20" max="100" step="5" value="100">
+    </div>
+
+    <label class="an-check-row">
+      <span>Vẽ đường thẳng (Thước kẻ)</span>
+      <input type="checkbox" id="anStraightLine">
+    </label>
+  </div>
+</aside>
+
+<!-- ===== FLOATING WIDGET: QUICK TRANSLATE (DE <-> VI) ===== -->
+<aside class="an-widget" id="anTranslateWidget" aria-label="Dịch nhanh Đức Việt">
+  <div class="an-widget__head">
+    <span class="an-widget__title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span>Dịch nhanh DE ↔ VI</span>
+    </span>
+    <button type="button" class="an-btn an-btn--icon an-btn--ghost" id="anTrClose" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="an-widget__body">
+    <div class="an-tr-dir">
+      <span id="anTrDirLbl">Deutsch → Tiếng Việt</span>
+      <button type="button" class="an-btn" id="anTrSwap" style="padding:4px 9px;font-size:.74rem">Đổi chiều</button>
+    </div>
+    <textarea id="anTrInput" class="an-tr-input" placeholder="Nhập từ hoặc câu cần dịch... (Enter để dịch)"></textarea>
+    <div class="an-tr-chips">
+      <button type="button" class="an-tr-chip">Warenannahme</button>
+      <button type="button" class="an-tr-chip">Wareneinsatz</button>
+      <button type="button" class="an-tr-chip">Mise en place</button>
+      <button type="button" class="an-tr-chip">Umsatzsteuer</button>
+    </div>
+    <div class="an-tr-out" id="anTrOut">Nhập từ hoặc câu tiếng Đức / tiếng Việt để dịch nhanh...</div>
+    <div class="an-tr-meta" id="anTrMeta"></div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="an-btn an-btn--primary" id="anTrGo" style="flex:1">Dịch ngay</button>
+      <button type="button" class="an-btn" id="anTrInsert">Chèn vào Note</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== FLOATING WIDGET: MINI CALCULATOR ===== -->
+<aside class="an-widget" id="anCalcWidget" aria-label="Máy tính nổi">
+  <div class="an-widget__head">
+    <span class="an-widget__title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+      <span>Máy tính · Fachrechnen</span>
+    </span>
+    <button type="button" class="an-btn an-btn--icon an-btn--ghost" id="anCalcClose" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="an-widget__body">
+    <div class="an-calc-disp">
+      <div class="an-calc-expr" id="anCalcExpr"></div>
+      <div class="an-calc-val" id="anCalcVal">0</div>
+    </div>
+    <div class="an-calc-vat">
+      <button type="button" data-calc="VAT7" title="Cộng 7% MwSt (Speisen)">+7% MwSt</button>
+      <button type="button" data-calc="VAT19" title="Cộng 19% MwSt (Getränke)">+19% MwSt</button>
+      <button type="button" data-calc="NET19" title="Bóc tách Netto từ Brutto 19%">Netto 19%</button>
+    </div>
+    <div class="an-calc-grid">
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="C">C</button>
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="BS">DEL</button>
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="%">%</button>
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="÷">÷</button>
+
+      <button type="button" class="an-calc-key" data-calc="7">7</button>
+      <button type="button" class="an-calc-key" data-calc="8">8</button>
+      <button type="button" class="an-calc-key" data-calc="9">9</button>
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="×">×</button>
+
+      <button type="button" class="an-calc-key" data-calc="4">4</button>
+      <button type="button" class="an-calc-key" data-calc="5">5</button>
+      <button type="button" class="an-calc-key" data-calc="6">6</button>
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="-">−</button>
+
+      <button type="button" class="an-calc-key" data-calc="1">1</button>
+      <button type="button" class="an-calc-key" data-calc="2">2</button>
+      <button type="button" class="an-calc-key" data-calc="3">3</button>
+      <button type="button" class="an-calc-key an-calc-key--op" data-calc="+">+</button>
+
+      <button type="button" class="an-calc-key" data-calc="0" style="grid-column:span 2">0</button>
+      <button type="button" class="an-calc-key" data-calc=".">.</button>
+      <button type="button" class="an-calc-key an-calc-key--eq" data-calc="=">=</button>
+    </div>
+    <button type="button" class="an-btn" id="anCalcInsert" style="width:100%">Chèn kết quả vào Note</button>
+  </div>
+</aside>
+
+<!-- ===== MODAL ===== -->
+<div class="an-modal" id="anModal" role="dialog" aria-modal="true">
+  <div class="an-modal__card" id="anModalCard">
+    <div class="an-modal__head">
+      <h3 id="anModalTitle">Thêm mới</h3>
+      <button type="button" class="an-btn an-btn--icon an-btn--ghost" id="anModalClose" aria-label="Đóng">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="anModalBody"></div>
+    <div class="an-modal__foot">
+      <button type="button" class="an-btn" id="anModalCancel">Hủy</button>
+      <button type="button" class="an-btn an-btn--primary" id="anModalOk">Tạo ngay</button>
+    </div>
+  </div>
+</div>
+
+<div id="anToast" role="status" aria-live="polite"></div>
+
+<!-- PDF.js for importing PDF worksheets directly into notebook pages -->
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" defer></script>
+<script src="./js/azubinotes.js?v=10" defer></script>
+</body>
+</html>

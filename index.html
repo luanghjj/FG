@@ -1607,7 +1607,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 <link rel="stylesheet" href="./css/elite-theme.css?v=207">
 <link rel="stylesheet" href="./css/cirrel-theme.css?v=11">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-<script defer src="./js/cirrel-shell.js?v=4"></script>
+<script defer src="./js/cirrel-shell.js?v=5"></script>
 <script defer src="./js/focus-hub.js?v=4"></script>
 </head>
 <body>
@@ -1760,6 +1760,10 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         Prüfungs-Arena ↗
       </a>
+      <a class="btn ghost" href="notes.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        AzubiNotes ↗
+      </a>
     </div>
   </div>
 
@@ -1829,6 +1833,16 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
       <div class="home-today-body">
         <b>Prüfungs-Arena · Schriftliches Training</b>
         <span>Echte IHK- &amp; Lernfeld-Aufgaben mit Musterlösung üben</span>
+      </div>
+      <span class="home-today-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+    </div>
+    <div class="today-card home-today-card" id="tcNotes" onclick="location.href='notes.html'">
+      <div class="home-today-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </div>
+      <div class="home-today-body">
+        <b>AzubiNotes · Sổ tay viết tay theo Fach</b>
+        <span>Chia theo từng năm &amp; môn học · Viết tay, dịch nhanh DE↔VI &amp; máy tính nổi</span>
       </div>
       <span class="home-today-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
     </div>
@@ -5706,6 +5720,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   <button type="button" data-nav="#/" class="active"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span>Start</button>
   <button type="button" data-nav="#/on-thi"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>Training</button>
   <button type="button" class="nav-center" id="fachNavBtn" data-nav="#faecher"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-1.8-1.3-4-2-6.5-2-1 0-1.5.1-1.5.1v13s.5-.1 1.5-.1c2.5 0 4.7.7 6.5 2 1.8-1.3 4-2 6.5-2 1 0 1.5.1 1.5.1v-13s-.5-.1-1.5-.1c-2.5 0-4.7.7-6.5 2Z"/><path d="M12 6.5V20.5"/></svg></span>Fächer</button>
+  <button type="button" data-nav="notes.html" aria-label="AzubiNotes"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>Notes</button>
   <button type="button" data-nav="#profile"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>Profil</button>
 </nav>
 

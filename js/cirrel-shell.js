@@ -103,7 +103,8 @@
         { id: 'bfk2', label: 'BfK-2 (Service·Waren)', icon: 'layers', hash: '#/bfk/2' },
         { id: 'wiko', label: 'WiKO · Recht', icon: 'scale', hash: '#/fach/wiko' },
         { id: 'gk', label: 'GK · Politik', icon: 'globe', hash: '#/fach/gk' },
-        { id: 'symbole', label: 'Symbole & Servietten', icon: 'shield', hash: '#/fach/symbole' }
+        { id: 'symbole', label: 'Symbole & Servietten', icon: 'shield', hash: '#/fach/symbole' },
+        { id: 'notes', label: 'AzubiNotes', icon: 'pen', href: 'notes.html', badge: 'NEU' }
       ]
     },
     {
