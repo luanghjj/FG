@@ -6,6 +6,9 @@
 
   const state = {
     tab: 'overview',
+    todayFilter: 'today',
+    autoRefresh: false,
+    autoTimer: null,
     userFilter: 'all',
     userSearch: '',
     mxTab: 'all',
@@ -38,6 +41,12 @@
       kpiToday: 'Aktiv heute',
       kpiPro: 'Pro-Nutzer',
       kpiFb: 'Offenes Feedback',
+      onlineNowTitle: 'Gerade online',
+      onlineNowSub: 'Aktiv in den letzten 5 Minuten · Klicken für Details',
+      todayTblTitle: 'Heute im App · Anwesenheit & Aktivität',
+      colDoing: 'Macht gerade / Letzte Aktion',
+      colTodayTime: 'Lernzeit heute',
+      colTodayQuiz: 'Quizze heute',
       chartTitle: 'Aktivität der letzten 7 Tage',
       chartSub: 'Besuche pro Tag',
       feedTitle: 'Letzte Aktivitäten',
@@ -103,6 +112,12 @@
       kpiToday: 'Học hôm nay',
       kpiPro: 'Tài khoản Pro',
       kpiFb: 'Góp ý mới',
+      onlineNowTitle: 'Đang online lúc này',
+      onlineNowSub: 'Hoạt động trong 5 phút qua · Bấm để xem chi tiết',
+      todayTblTitle: 'Điểm danh & Hoạt động hôm nay',
+      colDoing: 'Đang học / Hoạt động gần nhất',
+      colTodayTime: 'Học hôm nay',
+      colTodayQuiz: 'Bài KT hôm nay',
       chartTitle: 'Hoạt động 7 ngày gần nhất',
       chartSub: 'Lượt truy cập mỗi ngày',
       feedTitle: 'Hoạt động gần đây',
@@ -345,6 +360,8 @@
           quizAttempts: 0,
           totalSec: 0,
           todaySec: 0,
+          todayQuizzes: [],
+          currentActivity: '',
           lastSeen: '',
           isOnline: false,
           activeToday: false,
@@ -379,10 +396,11 @@
       u.quizAttempts = Number(p.quiz_attempts) || 0;
       u.totalSec = Number(p.total_duration_sec) || 0;
       u.todaySec = (p.daily_day === todayB ? (Number(p.daily_duration_sec) || 0) : 0);
+      if (p.current_activity) u.currentActivity = p.current_activity;
       if (p.last_seen && (!u.lastSeen || String(p.last_seen) > String(u.lastSeen))) u.lastSeen = p.last_seen;
       u.themes = p.themes || {};
       const lsMs = u.lastSeen ? new Date(u.lastSeen).getTime() : 0;
-      u.isOnline = !!(lsMs && (nowMs - lsMs) < 10 * 60 * 1000);
+      u.isOnline = !!(lsMs && (nowMs - lsMs) < 5 * 60 * 1000);
       u.activeToday = u.todaySec > 0 || (u.lastSeen && String(u.lastSeen).slice(0, 10) === todayB);
     });
 
@@ -391,7 +409,10 @@
       const u = ensure(q.player);
       if (!u) return;
       u.quizzes.push(q);
-      if (String(q.at || '').slice(0, 10) === todayB) u.activeToday = true;
+      if (String(q.at || q.updated_at || '').slice(0, 10) === todayB) {
+        u.activeToday = true;
+        u.todayQuizzes.push(q);
+      }
     });
 
     // 4. Deutsch stats per user
@@ -447,6 +468,34 @@
       fbBadge.style.display = openFb > 0 ? '' : 'none';
     }
 
+    // Live Online Now Strip
+    const onlineUsers = state.users.filter(function (u) { return u.isOnline; });
+    const onCntEl = document.getElementById('admOnlineCountLbl');
+    if (onCntEl) onCntEl.textContent = '(' + onlineUsers.length + ')';
+    const stripHost = document.getElementById('admOnlineStrip');
+    if (stripHost) {
+      if (!onlineUsers.length) {
+        stripHost.innerHTML = '<div style="color:var(--muted);font-size:.82rem">' + L('Momentan ist niemand online (letzte 5 Min.).', 'Hiện chưa có học viên nào online trong 5 phút qua.') + '</div>';
+      } else {
+        stripHost.innerHTML = onlineUsers.map(function (u) {
+          const av = u.avatar
+            ? '<img src="' + esc(u.avatar) + '" alt="">'
+            : esc(String(u.displayName || 'AZ').slice(0, 2).toUpperCase());
+          const act = u.currentActivity || (u.todayQuizzes[0] ? ('Quiz · ' + (u.todayQuizzes[0].subject || '')) : L('Im App aktiv', 'Đang mở app'));
+          return '<button type="button" class="adm-online-chip" data-on-user="' + esc(u.slug) + '">'
+            + '<span class="adm-av">' + av + '</span>'
+            + '<span style="text-align:left"><b>' + esc(u.displayName) + '</b><small>' + esc(act) + ' · ' + fmtDur(u.todaySec) + '</small></span>'
+            + '</button>';
+        }).join('');
+        stripHost.querySelectorAll('[data-on-user]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openDrawer(btn.getAttribute('data-on-user')); });
+        });
+      }
+    }
+
+    // Today Attendance & Activity Table
+    renderTodayAttendance();
+
     // 7-day visits bar chart
     const barsHost = document.getElementById('admDayBars');
     if (barsHost) {
@@ -485,6 +534,76 @@
       });
       feedHost.innerHTML = items.length ? items.join('') : '<div style="color:var(--muted);font-size:.84rem;text-align:center;padding:24px">' + L('Noch keine Aktivitäten.', 'Chưa có hoạt động nào.') + '</div>';
     }
+  }
+
+  function describeUserAction(u) {
+    if (u.isOnline && u.currentActivity) {
+      return '<span class="adm-tag adm-tag--ok">' + L('Lernt', 'Đang mở') + ': ' + esc(u.currentActivity) + '</span>';
+    }
+    if (u.todayQuizzes && u.todayQuizzes.length) {
+      const q = u.todayQuizzes[0];
+      return '<span class="adm-tag adm-tag--pro">Quiz: ' + esc(q.subject || '') + ' (' + Number(q.pct || 0) + '%)</span>';
+    }
+    if (u.currentActivity && u.activeToday) {
+      return '<span class="adm-tag">' + esc(u.currentActivity) + '</span>';
+    }
+    if (u.activeToday) {
+      return '<span class="adm-tag">' + L('Im App gewesen', 'Đã vào học') + '</span>';
+    }
+    return '<span style="color:var(--muted);font-size:.78rem">' + L('Heute noch nicht angemeldet', 'Hôm nay chưa vào') + '</span>';
+  }
+
+  function renderTodayAttendance() {
+    const goalSec = Math.max(300, Number(state.stats && state.stats.goal_sec) || 1800);
+    const goalMin = Math.round(goalSec / 60);
+    const goalSub = document.getElementById('admTodayGoalSub');
+    if (goalSub) goalSub.textContent = L('Tagesziel: ' + goalMin + ' Min.', 'Mục tiêu hôm nay: ' + goalMin + ' phút');
+
+    const onlineList = state.users.filter(function (u) { return u.isOnline; });
+    const todayList = state.users.filter(function (u) { return u.activeToday; });
+    const absentList = state.users.filter(function (u) { return !u.activeToday; });
+
+    const bOn = document.getElementById('tfBtnOnline');
+    const bTd = document.getElementById('tfBtnToday');
+    const bAb = document.getElementById('tfBtnAbsent');
+    if (bOn) bOn.textContent = 'Online (' + onlineList.length + ')';
+    if (bTd) bTd.textContent = L('Heute aktiv', 'Đã vào hôm nay') + ' (' + todayList.length + ')';
+    if (bAb) bAb.textContent = L('Noch nicht da', 'Chưa vào hôm nay') + ' (' + absentList.length + ')';
+
+    const list = state.todayFilter === 'online'
+      ? onlineList
+      : (state.todayFilter === 'absent' ? absentList : todayList);
+
+    const tbody = document.getElementById('admTodayTbody');
+    if (!tbody) return;
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:22px">'
+        + (state.todayFilter === 'online'
+          ? L('Niemand gerade online.', 'Hiện chưa có ai online.')
+          : (state.todayFilter === 'absent'
+            ? L('Alle Benutzer waren heute schon aktiv!', 'Tuyệt vời — hôm nay cả lớp đều đã vào học!')
+            : L('Heute war noch niemand im App.', 'Hôm nay chưa có học viên nào vào app.')))
+        + '</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (u) {
+      const av = u.avatar
+        ? '<img src="' + esc(u.avatar) + '" alt="">'
+        : esc(String(u.displayName || 'AZ').slice(0, 2).toUpperCase());
+      const pct = Math.min(100, Math.round((u.todaySec / goalSec) * 100));
+      return '<tr data-td-user="' + esc(u.slug) + '">'
+        + '<td><div class="adm-user-cell"><span class="adm-av">' + av + '</span><div><b>' + esc(u.displayName) + '</b><div style="font-size:.72rem;color:var(--muted)"><span class="adm-dot ' + (u.isOnline ? 'adm-dot--on' : '') + '"></span>@' + esc(u.username) + '</div></div></div></td>'
+        + '<td>' + describeUserAction(u) + '</td>'
+        + '<td><div class="adm-prog"><div class="adm-prog__track"><div class="adm-prog__fill' + (pct >= 100 ? ' adm-prog__fill--ok' : '') + '" style="width:' + pct + '%"></div></div><b style="font-size:.78rem;white-space:nowrap">' + fmtDur(u.todaySec) + '</b></div></td>'
+        + '<td><b>' + (u.todayQuizzes ? u.todayQuizzes.length : 0) + '</b></td>'
+        + '<td>' + fmtDate(u.lastSeen) + '</td>'
+        + '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('[data-td-user]').forEach(function (tr) {
+      tr.addEventListener('click', function () { openDrawer(tr.getAttribute('data-td-user')); });
+    });
   }
 
   /* ===== Tab 2: Users Directory ===== */
@@ -945,6 +1064,33 @@
     });
 
     document.getElementById('admRefreshBtn').addEventListener('click', loadAllData);
+
+    // Auto-refresh 30s toggle
+    const autoBtn = document.getElementById('admAutoRefreshBtn');
+    const autoDot = document.getElementById('admAutoDot');
+    if (autoBtn) autoBtn.addEventListener('click', function () {
+      state.autoRefresh = !state.autoRefresh;
+      autoBtn.classList.toggle('adm-btn--primary', state.autoRefresh);
+      if (autoDot) autoDot.classList.toggle('adm-dot--on', state.autoRefresh);
+      if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+      if (state.autoRefresh) {
+        state.autoTimer = setInterval(loadAllData, 30000);
+        toast(L('Auto-Aktualisierung (30s) aktiviert', 'Đã bật tự động cập nhật mỗi 30 giây'));
+      } else {
+        toast(L('Auto-Aktualisierung deaktiviert', 'Đã tắt tự động cập nhật'));
+      }
+    });
+
+    // Today attendance filter pills
+    document.querySelectorAll('#todayFilterPills [data-tfilter]').forEach(function (p) {
+      p.addEventListener('click', function () {
+        state.todayFilter = p.getAttribute('data-tfilter') || 'today';
+        document.querySelectorAll('#todayFilterPills [data-tfilter]').forEach(function (x) {
+          x.classList.toggle('is-active', x.getAttribute('data-tfilter') === state.todayFilter);
+        });
+        renderTodayAttendance();
+      });
+    });
 
     // Mobile sidebar drawer
     const mobBtn = document.getElementById('admMobMenuBtn');

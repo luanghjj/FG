@@ -561,10 +561,41 @@ function clean(s) {
       profile.last_session_sec = sec;
       profile.last_visit_key = visit.key;
       profile.last_seen = endIso;
+      profile.current_activity = detectCurrentActivity();
       await upsertConfig(pk, profile);
     } catch (_) {}
 
     return value;
+  }
+
+  function detectCurrentActivity() {
+    try {
+      const path = String((global.location && global.location.pathname) || '').toLowerCase();
+      const hash = String((global.location && global.location.hash) || '').toLowerCase();
+      if (path.includes('notes.html')) return 'AzubiNotes';
+      if (path.includes('berichtsheft.html')) return 'Berichtsheft';
+      if (path.includes('arena.html')) return 'Prüfungs-Arena';
+      if (path.includes('admin.html')) return 'Admin';
+      if (path.includes('deutsch')) return 'Deutsch A1–C1';
+      if (path.includes('lid')) return 'LiD · Einbürgerung';
+      if (path.includes('fuererschein') || path.includes('furerschein')) return 'Führerschein';
+      if (path.includes('klassenarbeiten')) return 'Klassenarbeiten';
+      if (hash.startsWith('#/bfk/1') || hash.startsWith('#/fach/bfk1')) {
+        const sub = hash.split('/').filter(Boolean)[2];
+        return sub ? ('BfK-1 · ' + decodeURIComponent(sub).slice(0, 26)) : 'BfK-1';
+      }
+      if (hash.startsWith('#/bfk/2') || hash.startsWith('#/fach/bfk2')) return 'BfK-2';
+      if (hash.startsWith('#/fach/wiko')) return 'WiKO · Recht';
+      if (hash.startsWith('#/fach/gk') || hash.startsWith('#/exam/gk')) return 'GK · Politik';
+      if (hash.startsWith('#/fach/symbole')) return 'Symbole & Servietten';
+      if (hash.startsWith('#/abschluss')) return 'Abschlussprüfung';
+      if (hash.startsWith('#/zwischen')) return 'Zwischenprüfung';
+      if (hash.startsWith('#/on-thi') || hash.startsWith('#/exam/')) return 'Klassenarbeiten';
+      if (hash.startsWith('#/plan')) return 'Prüfungsplan';
+      return 'Startseite';
+    } catch (_) {
+      return 'Startseite';
+    }
   }
 
   function getActiveVisitDurationSec() {
@@ -852,6 +883,7 @@ function clean(s) {
         daily_day: v.last_day || '',
         created_at: v.created_at || '',
         last_seen: v.last_seen || '',
+        current_activity: v.current_activity || '',
         quizzes: v.quizzes || {},
         themes: v.themes || {},
       }))
