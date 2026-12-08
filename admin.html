@@ -1,2560 +1,379 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="de" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#9A4607">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./images/icons/apple-touch-icon.png">
-<title>Quản trị Hệ thống · AzubiHub</title>
-<style>
-:root,
-html[data-theme="light"]{
-  --bg:#F2F5F9;
-  --surface:#FFFFFF;
-  --surface-card:#FFFFFF;
-  --surface-soft:#F6F8FC;
-  --sidebar:#F8FAFD;
-  --sidebar-active:#EBF2FE;
-  --ink:#0B1220;
-  --muted:#4B5567;
-  --line:rgba(15,25,45,0.10);
-  --line-light:rgba(15,25,45,0.06);
-  --accent:#007AFF;
-  --accent-soft:rgba(0,122,255,0.11);
-  --accent-border:rgba(0,122,255,0.28);
-  --accent-hover:#0062D6;
-  --ok:#18753A;
-  --okbg:rgba(52,199,89,0.14);
-  --bad:#C4261C;
-  --badbg:rgba(255,59,48,0.12);
-  --warn:#975400;
-  --warnbg:rgba(255,149,0,0.14);
-  --radius:16px;
-  --radius-sm:10px;
-  --shadow:0 2px 10px rgba(15,25,45,0.05);
-  --safe-bottom:env(safe-bottom,env(safe-area-inset-bottom,0px));
-  --font-ui:"Urbanist",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  --font-head:"Urbanist",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-}
-html[data-theme="dark"]{
-  --bg:#0A0F17;
-  --surface:#121824;
-  --surface-card:#121824;
-  --surface-soft:#182030;
-  --sidebar:#0E1420;
-  --sidebar-active:rgba(10,132,255,0.18);
-  --ink:#F2F5FA;
-  --muted:#98A3B5;
-  --line:rgba(255,255,255,0.10);
-  --line-light:rgba(255,255,255,0.06);
-  --accent:#0A84FF;
-  --accent-soft:rgba(10,132,255,0.20);
-  --accent-border:rgba(10,132,255,0.38);
-  --accent-hover:#369BFF;
-  --ok:#4FDC78;
-  --okbg:rgba(48,209,88,0.16);
-  --bad:#FF6F66;
-  --badbg:rgba(255,105,97,0.18);
-  --warn:#FFB340;
-  --warnbg:rgba(255,179,64,0.16);
-  --shadow:0 6px 20px rgba(0,0,0,0.35);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}
-body{
-  font-family:var(--font-ui);
-  background:var(--bg);
-  color:var(--ink);
-  line-height:1.5;
-  min-height:100vh;
-  overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
-
-/* App Shell Layout */
-.app-shell{
-  display:flex;
-  min-height:100vh;
-}
-.sidebar-overlay{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:rgba(15,23,42,0.4);
-  backdrop-filter:blur(2px);
-  z-index:29;
-}
-.sidebar{
-  width:260px;
-  background:var(--sidebar);
-  border-right:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-  flex-shrink:0;
-  position:sticky;
-  top:0;
-  height:100vh;
-  overflow-y:auto;
-  z-index:30;
-  transition:transform 0.25s cubic-bezier(0.2,0,0,1);
-}
-.sidebar-header{
-  padding:16px 18px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-.brand{
-  font-family:var(--font-head);
-  font-weight:700;
-  font-size:1.12em;
-  color:var(--ink);
-  display:flex;
-  align-items:center;
-  gap:8px;
-  text-decoration:none;
-}
-.brand-live{
-  display:inline-block;
-  width:8px;
-  height:8px;
-  border-radius:999px;
-  background:var(--ok);
-  box-shadow:0 0 0 3px rgba(63,92,57,0.2);
-}
-.nav-group-title{
-  font-size:0.7em;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:0.06em;
-  color:var(--muted);
-  padding:14px 18px 6px;
-}
-.sidebar-nav{
-  display:flex;
-  flex-direction:column;
-  gap:3px;
-  padding:0 10px;
-}
-.nav-item{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:9px 12px;
-  border-radius:var(--radius-sm);
-  font-size:0.86em;
-  font-weight:500;
-  color:var(--muted);
-  background:transparent;
-  border:none;
-  cursor:pointer;
-  text-align:left;
-  width:100%;
-  transition:all 0.15s ease;
-}
-.nav-item:hover{
-  background:var(--sidebar-active);
-  color:var(--ink);
-}
-.nav-item.active{
-  background:var(--accent);
-  color:#fff;
-  font-weight:600;
-}
-.nav-item svg{
-  width:18px;
-  height:18px;
-  flex-shrink:0;
-}
-.nav-badge{
-  margin-left:auto;
-  background:var(--accent);
-  color:#fff;
-  font-size:0.72em;
-  padding:1px 7px;
-  border-radius:999px;
-  font-weight:700;
-}
-.nav-item.active .nav-badge{
-  background:#fff;
-  color:var(--accent);
-}
-.sidebar-footer{
-  margin-top:auto;
-  padding:14px 16px;
-  border-top:1px solid var(--line);
-  font-size:0.78em;
-  color:var(--muted);
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:10px;
-}
-.sidebar-footer-row{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-.sidebar-footer a{
-  color:var(--accent);
-  text-decoration:none;
-  font-weight:600;
-  white-space:nowrap;
-}
-
-/* Main Area */
-.main-content{
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  padding:20px 24px calc(48px + var(--safe-bottom));
-}
-.top-bar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:20px;
-  padding-bottom:14px;
-  border-bottom:1px solid var(--line);
-}
-.top-left{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.btn-menu{
-  display:none;
-  background:transparent;
-  border:1px solid var(--line);
-  padding:8px;
-  border-radius:var(--radius-sm);
-  color:var(--ink);
-  cursor:pointer;
-}
-.page-titles h1{
-  font-family:var(--font-head);
-  font-size:1.45em;
-  font-weight:700;
-  color:var(--ink);
-  letter-spacing:-0.01em;
-}
-.page-titles p{
-  font-size:0.84em;
-  color:var(--muted);
-  margin-top:2px;
-}
-.top-actions{
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.online-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:var(--okbg);
-  border:1px solid #B7C9B1;
-  color:var(--ok);
-  padding:5px 12px;
-  border-radius:999px;
-  font-size:0.78em;
-  font-weight:600;
-}
-.online-pulse{
-  width:7px;
-  height:7px;
-  border-radius:999px;
-  background:var(--ok);
-  display:inline-block;
-  box-shadow:0 0 0 2px rgba(63,92,57,0.25);
-  animation:pulse 2s infinite;
-}
-@keyframes pulse{
-  0%{transform:scale(0.95);box-shadow:0 0 0 0 rgba(63,92,57,0.5)}
-  70%{transform:scale(1);box-shadow:0 0 0 6px rgba(63,92,57,0)}
-  100%{transform:scale(0.95);box-shadow:0 0 0 0 rgba(63,92,57,0)}
-}
-
-/* Cards & UI Elements */
-.card{
-  background:var(--surface-card);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:18px 20px;
-  margin-bottom:16px;
-  box-shadow:var(--shadow);
-}
-.card-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:12px;
-  flex-wrap:wrap;
-}
-.card-title{
-  font-family:var(--font-head);
-  font-size:1.06em;
-  font-weight:700;
-  color:var(--ink);
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.card-title svg{
-  width:18px;
-  height:18px;
-  color:var(--accent);
-}
-.card-sub{
-  font-size:0.82em;
-  color:var(--muted);
-  margin-top:2px;
-}
-
-/* TailAdmin Metric Cards (KPI) */
-.kpi-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:12px;
-  margin-bottom:16px;
-}
-.kpi-stat{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:16px 18px;
-  box-shadow:var(--shadow);
-  display:flex;
-  align-items:flex-start;
-  justify-content:space-between;
-  gap:12px;
-}
-.kpi-stat-info{
-  flex:1;
-  min-width:0;
-}
-.kpi-stat .lbl{
-  font-size:0.75em;
-  color:var(--muted);
-  font-weight:600;
-  text-transform:uppercase;
-  letter-spacing:0.04em;
-}
-.kpi-stat .val{
-  font-size:1.5em;
-  font-weight:700;
-  color:var(--ink);
-  margin-top:4px;
-  line-height:1.2;
-  white-space:nowrap;
-}
-.kpi-stat .sub{
-  font-size:0.78em;
-  color:var(--muted);
-  margin-top:4px;
-}
-.kpi-icon-box{
-  width:44px;
-  height:44px;
-  border-radius:12px;
-  background:var(--accent-soft);
-  color:var(--accent);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-  border:1px solid var(--accent-border);
-}
-.kpi-icon-box.ok{
-  background:var(--okbg);
-  color:var(--ok);
-  border-color:rgba(24,117,58,0.26);
-}
-.kpi-icon-box.warn{
-  background:var(--warnbg);
-  color:var(--warn);
-  border-color:rgba(255,149,0,0.32);
-}
-.kpi-icon-box svg{
-  width:20px;
-  height:20px;
-}
-
-/* User Avatar Initial */
-.user-avatar{
-  width:28px;
-  height:28px;
-  border-radius:999px;
-  background:var(--accent-soft);
-  color:var(--accent);
-  font-weight:700;
-  font-size:0.78em;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  text-transform:uppercase;
-  border:1px solid var(--accent-border);
-  flex-shrink:0;
-}
-
-/* Search Box with SVG */
-.search-box{
-  position:relative;
-  display:inline-block;
-  width:100%;
-  max-width:320px;
-}
-.search-box svg{
-  position:absolute;
-  left:12px;
-  top:50%;
-  transform:translateY(-50%);
-  width:15px;
-  height:15px;
-  color:var(--muted);
-  pointer-events:none;
-  z-index:2;
-}
-.search-box input{
-  padding-left:38px !important;
-  margin:0 !important;
-}
-
-/* Tables */
-.tscroll{
-  max-height:440px;
-  overflow:auto;
-  -webkit-overflow-scrolling:touch;
-  border:1px solid var(--line);
-  border-radius:var(--radius-sm);
-  background:var(--surface);
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:0.83em;
-  text-align:left;
-}
-th{
-  background:var(--surface-soft);
-  color:var(--muted);
-  padding:9px 12px;
-  font-size:0.74em;
-  text-transform:uppercase;
-  letter-spacing:0.04em;
-  font-weight:700;
-  border-bottom:1px solid var(--line);
-  position:sticky;
-  top:0;
-  z-index:2;
-}
-td{
-  padding:10px 12px;
-  border-top:1px solid var(--line-light);
-  color:var(--ink);
-  vertical-align:middle;
-}
-tbody tr:hover{
-  background:var(--sidebar-active);
-}
-
-/* Tags & Badges */
-.tag{
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  background:var(--accent-soft);
-  border:1px solid var(--accent-border);
-  border-radius:6px;
-  padding:2px 8px;
-  font-size:0.75em;
-  color:var(--accent);
-  font-weight:600;
-  line-height:1.3;
-  white-space:nowrap;
-}
-.tag-ok{
-  background:var(--okbg) !important;
-  border-color:rgba(24,117,58,0.28) !important;
-  color:var(--ok) !important;
-}
-.tag-bad{
-  background:var(--badbg) !important;
-  border-color:rgba(255,59,48,0.28) !important;
-  color:var(--bad) !important;
-}
-.tag-muted{
-  background:var(--surface-soft) !important;
-  border-color:var(--line) !important;
-  color:var(--muted) !important;
-}
-.tag-tier{
-  border-radius:999px;
-  padding:2px 9px;
-  font-size:0.72em;
-  font-weight:700;
-  white-space:nowrap;
-}
-.tag-tier.free{background:var(--surface-soft);color:var(--muted);border:1px solid var(--line)}
-.tag-tier.paid{background:var(--okbg);color:var(--ok);border:1px solid rgba(24,117,58,0.28)}
-.tag-tier.super{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-border)}
-
-/* Buttons & Inputs */
-input,select,button{font:inherit}
-input[type=password],input[type=text],input[type=number],select{
-  width:100%;
-  padding:9px 12px;
-  border:1px solid var(--line);
-  border-radius:var(--radius-sm);
-  background:var(--surface);
-  color:var(--ink);
-  margin-top:4px;
-  margin-bottom:10px;
-}
-input:focus,select:focus{
-  outline:none;
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px var(--accent-soft);
-}
-button{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  border:none;
-  background:var(--accent);
-  color:#fff;
-  font-weight:600;
-  border-radius:var(--radius-sm);
-  padding:9px 14px;
-  font-size:0.84em;
-  cursor:pointer;
-  white-space:nowrap;
-  flex-shrink:0;
-  transition:all 0.15s ease;
-}
-button:hover{
-  background:var(--accent-hover);
-}
-button.ghost{
-  background:transparent;
-  border:1px solid var(--line);
-  color:var(--ink);
-}
-button.ghost:hover{
-  background:var(--sidebar-active);
-}
-button.mini{
-  padding:5px 9px;
-  font-size:0.78em;
-  border-radius:6px;
-}
-
-/* Quick Filter Pills */
-.filter-row{
-  display:flex;
-  gap:6px;
-  align-items:center;
-  flex-wrap:wrap;
-  margin-bottom:10px;
-}
-.pill-btn{
-  background:transparent;
-  border:1px solid var(--line);
-  color:var(--muted);
-  border-radius:999px;
-  padding:4px 12px;
-  font-size:0.78em;
-  font-weight:600;
-  cursor:pointer;
-}
-.pill-btn:hover{
-  background:var(--sidebar-active);
-  color:var(--ink);
-}
-.pill-btn.active{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#fff;
-}
-
-/* Toggle Switch Pill */
-.toggle-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  padding:3px 9px;
-  border-radius:999px;
-  font-size:0.76em;
-  font-weight:700;
-  cursor:pointer;
-  border:1px solid var(--line);
-  background:transparent;
-}
-.toggle-btn.on{
-  background:var(--okbg);
-  border-color:var(--ok);
-  color:var(--ok);
-}
-.toggle-btn.off{
-  background:var(--surface-soft);
-  border-color:var(--line);
-  color:var(--muted);
-}
-
-/* Progress bar */
-.pbar{
-  width:100%;
-  height:7px;
-  background:var(--line);
-  border-radius:999px;
-  overflow:hidden;
-  margin-top:4px;
-}
-.pbar-fill{
-  height:100%;
-  background:var(--ok);
-  border-radius:999px;
-}
-.pbar-fill.warn{
-  background:var(--accent);
-}
-
-/* Charts / Day Bars */
-.day-bars{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-  margin-top:8px;
-}
-.bar-row{
-  display:grid;
-  grid-template-columns:56px 1fr 40px;
-  gap:8px;
-  align-items:center;
-  font-size:0.8em;
-}
-.bar-track{
-  height:8px;
-  background:var(--line);
-  border-radius:999px;
-  overflow:hidden;
-}
-.bar-fill{
-  height:100%;
-  background:var(--accent);
-  border-radius:999px;
-}
-
-/* Panes */
-.pane{
-  display:none;
-}
-.pane.active{
-  display:block;
-  animation:fadeIn 0.25s ease;
-}
-@keyframes fadeIn{
-  from{opacity:0;transform:translateY(6px)}
-  to{opacity:1;transform:none}
-}
-
-/* Login Modal / Box */
-#loginBox{
-  max-width:380px;
-  margin:12vh auto 0;
-  text-align:left;
-  opacity:1 !important;
-}
-.err{
-  display:none;
-  background:var(--badbg);
-  color:var(--bad);
-  border:1px solid rgba(255,59,48,0.28);
-  border-radius:var(--radius-sm);
-  padding:8px 12px;
-  font-size:0.82em;
-  margin-bottom:10px;
-}
-.err.show{display:block}
-
-/* Matrix Table */
-.mx-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.mx-tab{
-  background:transparent;
-  border:1px solid var(--line);
-  color:var(--muted);
-  border-radius:999px;
-  padding:4px 12px;
-  font-size:0.78em;
-  font-weight:600;
-  cursor:pointer;
-}
-.mx-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.mx-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:0.75em;color:var(--muted)}
-.mx-key{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:4px}
-.mx-k-done{background:var(--ok)}
-.mx-k-learn{background:#D97706}
-.mx-k-seen{background:#8DA9C4}
-.mx-k-none{background:var(--line)}
-table.mx{border-collapse:separate;border-spacing:0;font-size:0.78em;background:var(--surface);min-width:max-content}
-table.mx th,table.mx td{padding:0;text-align:center;border:0}
-table.mx thead th{background:var(--surface-soft);position:sticky;top:0;z-index:2;padding:6px 4px;font-size:0.88em}
-table.mx .mx-namecol{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;padding:6px 10px;min-width:120px;max-width:150px;border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-table.mx thead th.mx-namecol{z-index:3;background:var(--surface-soft)}
-table.mx .mx-cell{width:26px;height:26px;min-width:26px}
-table.mx .mx-dot{width:18px;height:18px;border-radius:4px;margin:3px auto;display:block}
-.d-done{background:var(--ok)}.d-learn{background:#D97706}.d-seen{background:#8DA9C4}.d-none{background:var(--line)}
-.mx-vh{font-size:0.72em;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;max-height:110px;line-height:1.1;margin:0 auto}
-
-/* Responsive */
-@media (max-width:860px){
-  .btn-menu{display:inline-flex}
-  .sidebar{
-    position:fixed;
-    top:0;
-    bottom:0;
-    left:0;
-    width:270px;
-    height:100vh;
-    transform:translateX(-100%);
-    box-shadow:4px 0 24px rgba(15,23,42,0.18);
-  }
-  .sidebar.open{
-    transform:translateX(0);
-  }
-  .sidebar-overlay.show{
-    display:block;
-  }
-  .main-content{padding:14px 12px calc(36px + var(--safe-bottom))}
-}
-</style>
-  <link rel="stylesheet" href="./css/cirrel-theme.css?v=11" />
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-  <script defer src="./js/cirrel-shell.js?v=4"></script>
-  <style>
-    /* Admin Dashboard overrides to harmonize Cirrel Light/Dark cleanly */
-    .sidebar { background: var(--sidebar) !important; border-right: 1px solid var(--line) !important; }
-    .sidebar-header, .sidebar-footer { border-color: var(--line) !important; }
-    .nav-item.active { background: var(--accent) !important; color: #fff !important; }
-    .kpi-stat { background: var(--surface) !important; border: 1px solid var(--line) !important; }
-    .kpi-stat:not(:has(.kpi-stat-info)) { flex-direction: column !important; justify-content: flex-start !important; gap: 2px !important; }
-    .tscroll { background: var(--surface) !important; border-color: var(--line) !important; }
-    .search-box input { padding-left: 38px !important; }
-    #loginBox { position: relative !important; z-index: 5 !important; opacity: 1 !important; }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#007aff">
+  <title>Admin · Benutzerverwaltung · AzubiHub</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/cirrel-theme.css?v=12">
+  <link rel="stylesheet" href="./css/admin-v2.css?v=2">
+  <script src="./js/supabase.js?v=22"></script>
+  <script src="./js/access.js?v=5"></script>
+  <script src="./faecher/bfk1/bfk1-catalog.js?v=1"></script>
+  <script defer src="./js/cirrel-shell.js?v=8"></script>
 </head>
 <body>
 
-<!-- Login Form -->
-<div class="card" id="loginBox">
-  <div class="brand" style="margin-bottom:12px">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;color:var(--accent)"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-    <span>AzubiHub · Quản trị</span>
-  </div>
-  <p class="card-sub" style="margin-bottom:14px">Nhập mật khẩu Admin để vào bảng điều khiển và theo dõi học tập.</p>
-  <div class="err" id="err"></div>
-  <label style="font-size:0.8em;color:var(--muted);font-weight:600" for="pass">Mật khẩu Quản trị</label>
-  <input id="pass" type="password" placeholder="Nhập mật khẩu Admin" autocomplete="current-password">
-  <button type="button" id="btnLogin" style="width:100%;margin-top:6px">Vào Bảng Điều Khiển</button>
-  <div style="text-align:center;margin-top:14px">
-    <a href="index.html" style="font-size:0.8em;color:var(--muted);text-decoration:none">← Quay lại Ứng dụng Học tập</a>
+<!-- ===== ADMIN LOCK GATE ===== -->
+<div class="adm-gate" id="admGate">
+  <div class="adm-gate__card">
+    <div class="adm-gate__brand">
+      <span class="adm-gate__ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <div>
+        <h1 id="gateTitle">Admin-Dashboard</h1>
+        <p id="gateSub">AzubiHub · Benutzer- &amp; Lernverwaltung</p>
+      </div>
+    </div>
+    <div class="adm-field">
+      <label for="admPassInput" id="gatePassLbl">Admin-Passwort</label>
+      <input id="admPassInput" class="adm-input" type="password" placeholder="Passwort eingeben…" autocomplete="current-password">
+    </div>
+    <div class="adm-gate__err" id="admGateErr"></div>
+    <button type="button" class="adm-btn adm-btn--primary" id="admUnlockBtn" style="width:100%;padding:11px">Anmelden</button>
+    <a class="adm-btn" href="./index.html" style="width:100%" id="gateBackBtn">Zurück zu AzubiHub</a>
   </div>
 </div>
 
-<!-- Main App Shell -->
-<div class="app-shell" id="dash" style="display:none">
-  <!-- Mobile Overlay -->
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+<!-- ===== MAIN ADMIN SHELL ===== -->
+<div class="adm-shell" id="admShell">
+  <div class="adm-scrim" id="admSideScrim"></div>
 
-  <!-- Left Sidebar Navigation -->
-  <aside class="sidebar" id="appSidebar">
-    <div class="sidebar-header">
-      <a href="index.html" class="brand" title="Về trang chủ">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent)"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        <span>AzubiHub</span>
-      </a>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span class="brand-live" title="Supabase Kết nối Trực tiếp"></span>
-        <button type="button" class="btn-menu" onclick="toggleSidebar(false)" style="display:none" id="btnSidebarClose">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
+  <!-- Sidebar (appSidebar ID prevents standalone float bar injection) -->
+  <aside class="adm-side" id="appSidebar" aria-label="Admin Navigation">
+    <a class="adm-brand" href="./index.html">
+      <span class="adm-brand__mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <span>
+        <b>AzubiHub Admin</b>
+        <small id="sideSub">Benutzerverwaltung</small>
+      </span>
+    </a>
 
-    <div class="nav-group-title">Theo dõi học tập</div>
-    <nav class="sidebar-nav">
-      <button type="button" class="nav-item active" data-tab="overview">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-        <span>1. Tổng quan Hôm nay</span>
+    <nav class="adm-nav" id="admNav">
+      <button type="button" class="adm-nav__btn is-active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span data-i18n="navOverview">Übersicht</span>
       </button>
-      <button type="button" class="nav-item" data-tab="deutsch">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>2. Deutsch (A1–B1)</span>
+      <button type="button" class="adm-nav__btn" data-tab="users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="navUsers">Benutzer</span>
+        <span class="adm-nav__badge" id="navUsersCnt">0</span>
       </button>
-      <button type="button" class="nav-item" data-tab="fach">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>3. Fach (Gastronomie)</span>
+      <button type="button" class="adm-nav__btn" data-tab="matrix">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <span data-i18n="navMatrix">Lernmatrix</span>
       </button>
-      <button type="button" class="nav-item" data-tab="lid">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <span>4. LiD &amp; Führerschein</span>
+      <button type="button" class="adm-nav__btn" data-tab="feedback">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="navFeedback">Feedback</span>
+        <span class="adm-nav__badge adm-nav__badge--warn" id="navFbCnt" style="display:none">0</span>
+      </button>
+      <button type="button" class="adm-nav__btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="navSettings">Einstellungen</span>
       </button>
     </nav>
 
-    <div class="nav-group-title">Quản trị hệ thống</div>
-    <nav class="sidebar-nav">
-      <button type="button" class="nav-item" data-tab="access">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>5. Học viên &amp; Quyền</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="feedback">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>6. Góp ý &amp; Báo lỗi</span>
-        <span class="nav-badge" id="fbNavBadge">0</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>7. Cấu hình</span>
-      </button>
-    </nav>
-
-    <div class="sidebar-footer">
-      <a href="promo-video/film.html" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.96em;font-weight:700;color:var(--accent);text-decoration:none;padding:7px 10px;background:var(--accent-soft);border-radius:10px;border:1px solid var(--accent-border)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        <span>Xem Video Promo (9:16)</span>
-      </a>
-      <div class="sidebar-footer-row">
-        <span id="berlinDateText">Berlin: —</span>
-        <a href="index.html">← Về App</a>
+    <div class="adm-side__foot">
+      <div class="adm-side__row">
+        <span data-i18n="langLbl">Sprache</span>
+        <div class="clang-seg">
+          <button type="button" class="clang-btn is-active" data-adm-lang="de">DE</button>
+          <button type="button" class="clang-btn" data-adm-lang="vi">VI</button>
+        </div>
       </div>
+      <div class="adm-side__row">
+        <span data-i18n="themeLbl">Darstellung</span>
+        <button type="button" class="adm-btn adm-btn--sm" id="admThemeBtn">Hell / Dunkel</button>
+      </div>
+      <a class="adm-btn" href="./index.html" style="width:100%">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span data-i18n="backApp">Zu AzubiHub</span>
+      </a>
     </div>
   </aside>
 
-  <!-- Main Content Body -->
-  <main class="main-content">
-    <!-- Top Action Bar -->
-    <div class="top-bar">
-      <div class="top-left">
-        <button type="button" class="btn-menu" id="btnMenuToggle" onclick="toggleSidebar(true)" title="Mở danh mục">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  <!-- Main Workspace -->
+  <main class="adm-main">
+    <header class="adm-topbar">
+      <div class="adm-topbar__left">
+        <button type="button" class="adm-btn adm-btn--icon adm-mob-menu" id="admMobMenuBtn" aria-label="Menü">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
         </button>
-        <div class="page-titles">
-          <h1 id="paneTitle">1. Tổng quan Hôm nay</h1>
-          <p id="paneSubtitle">Kiểm tra học viên đang trực tuyến, thời lượng học và nội dung đã ôn luyện</p>
+        <div>
+          <h1 id="admPageTitle">Übersicht</h1>
+          <p id="admPageSub">Echtzeit-Status aller Benutzer &amp; Lernaktivitäten</p>
         </div>
       </div>
-      <div class="top-actions">
-        <div class="online-pill" id="onlinePill">
-          <span class="online-pulse"></span>
-          <span id="onlineCountText">0 đang online</span>
-        </div>
-        <button type="button" class="ghost mini" id="btnAdminTheme" onclick="window.CirrelShell && CirrelShell.toggleTheme(event)" title="Chuyển chế độ Sáng / Tối">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <span>Sáng / Tối</span>
-        </button>
-        <button type="button" class="ghost mini" id="btnRefresh">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
-          <span id="refBtnText">Cập nhật</span>
+      <div class="adm-topbar__acts">
+        <button type="button" class="adm-btn" id="admRefreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span data-i18n="refresh">Aktualisieren</span>
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- ==================== PANE 1: TỔNG QUAN HÔM NAY ==================== -->
-    <div class="pane active" id="pane-overview">
-      <!-- 4 Hero KPI Cards (TailAdmin Style) -->
-      <div class="kpi-grid">
-        <div class="kpi-stat">
-          <div class="kpi-stat-info">
-            <div class="lbl">Học viên vào hôm nay</div>
-            <div class="val" id="kpiTodayCount">0 <small style="font-size:0.5em;color:var(--muted);font-weight:400" id="kpiTotalUsers">/ 0 HV</small></div>
-            <div class="sub" style="color:var(--ok);font-weight:600" id="kpiOnlineSub">● 0 đang mở app</div>
-          </div>
-          <div class="kpi-icon-box ok">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
+    <!-- ===== TAB 1: OVERVIEW ===== -->
+    <section class="adm-pane is-active" id="pane-overview">
+      <div class="adm-kpis">
+        <div class="adm-kpi">
+          <div class="adm-kpi__lbl" data-i18n="kpiUsers">Benutzer gesamt</div>
+          <div class="adm-kpi__val" id="kpiTotalUsers">0</div>
+          <div class="adm-kpi__sub" id="kpiAcctSub">0 Konten</div>
         </div>
-        <div class="kpi-stat">
-          <div class="kpi-stat-info">
-            <div class="lbl">Tổng giờ học hôm nay</div>
-            <div class="val" id="kpiTodayHours">0m</div>
-            <div class="sub" id="kpiAvgDuration">Trung bình: 0m / học viên</div>
-          </div>
-          <div class="kpi-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </div>
+        <div class="adm-kpi">
+          <div class="adm-kpi__lbl" data-i18n="kpiToday">Aktiv heute</div>
+          <div class="adm-kpi__val" id="kpiActiveToday">0</div>
+          <div class="adm-kpi__sub" id="kpiOnlineSub">0 gerade online</div>
         </div>
-        <div class="kpi-stat">
-          <div class="kpi-stat-info">
-            <div class="lbl">Đạt mục tiêu ngày (<span id="kpiGoalMin">60</span>p)</div>
-            <div class="val" style="color:var(--ok)" id="kpiMetGoal">0 / 0 đạt</div>
-            <div class="sub" style="color:var(--bad);font-weight:600" id="kpiUnderGoal">0 người chưa đủ giờ</div>
-          </div>
-          <div class="kpi-icon-box warn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          </div>
+        <div class="adm-kpi">
+          <div class="adm-kpi__lbl" data-i18n="kpiPro">Pro-Nutzer</div>
+          <div class="adm-kpi__val" id="kpiProUsers">0</div>
+          <div class="adm-kpi__sub" id="kpiQuizzesSub">0 Quiz-Versuche</div>
         </div>
-        <div class="kpi-stat">
-          <div class="kpi-stat-info">
-            <div class="lbl">Hoạt động học hôm nay</div>
-            <div class="val" id="kpiQuizToday">0 Quiz · 0 Từ</div>
-            <div class="sub" id="kpiAccuracyToday">Tỷ lệ đúng trung bình: —</div>
-          </div>
-          <div class="kpi-icon-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>
-          </div>
+        <div class="adm-kpi">
+          <div class="adm-kpi__lbl" data-i18n="kpiFb">Offenes Feedback</div>
+          <div class="adm-kpi__val" id="kpiOpenFb">0</div>
+          <div class="adm-kpi__sub" id="kpiFbSub">0 gesamt</div>
         </div>
       </div>
 
-      <!-- Main Today Focus Table: Ai vào hôm nay, học bao lâu, học cái gì -->
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>Học viên Hôm nay · Thời gian học &amp; Nội dung đã ôn luyện</span>
-            </div>
-            <div class="card-sub" id="todayTableSub">Tự động tổng hợp từ phiên truy cập, bài đọc và bài trắc nghiệm hôm nay (giờ Berlin)</div>
+      <div class="adm-grid-2">
+        <div class="adm-card">
+          <div class="adm-card__head">
+            <h2 data-i18n="chartTitle">Aktivität der letzten 7 Tage</h2>
+            <small data-i18n="chartSub">Besuche pro Tag</small>
           </div>
-          <div class="filter-row" style="margin:0">
-            <button type="button" class="pill-btn active" onclick="filterTodayTable('all')" id="ftAll">Tất cả hôm nay (<span id="cTodayAll">0</span>)</button>
-            <button type="button" class="pill-btn" onclick="filterTodayTable('online')" id="ftOnline">Đang online (<span id="cTodayOnline">0</span>)</button>
-            <button type="button" class="pill-btn" onclick="filterTodayTable('under')" id="ftUnder">Chưa đủ giờ (<span id="cTodayUnder">0</span>)</button>
-            <button type="button" class="pill-btn" onclick="filterTodayTable('absent')" id="ftAbsent">Vắng hôm nay (<span id="cTodayAbsent">0</span>)</button>
+          <div class="adm-bars" id="admDayBars"></div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card__head">
+            <h2 data-i18n="feedTitle">Letzte Aktivitäten</h2>
+            <small data-i18n="feedSub">Quizze &amp; Besuche</small>
+          </div>
+          <div class="adm-feed" id="admLiveFeed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: USERS (USER-CENTRIC) ===== -->
+    <section class="adm-pane" id="pane-users">
+      <div class="adm-card">
+        <div class="adm-toolbar">
+          <div class="adm-pills" id="userFilterPills">
+            <button type="button" class="adm-pill is-active" data-ufilter="all" data-i18n="fAll">Alle</button>
+            <button type="button" class="adm-pill" data-ufilter="today" data-i18n="fToday">Heute aktiv</button>
+            <button type="button" class="adm-pill" data-ufilter="pro">Pro</button>
+            <button type="button" class="adm-pill" data-ufilter="free">Basic</button>
+            <button type="button" class="adm-pill" data-ufilter="super">Admin</button>
+            <button type="button" class="adm-pill" data-ufilter="disabled" data-i18n="fDisabled">Gesperrt</button>
+          </div>
+          <div class="adm-row">
+            <input id="admUserSearch" class="adm-input adm-search" type="search" placeholder="Name, @Benutzer, E-Mail…">
+            <button type="button" class="adm-btn adm-btn--primary" id="admOpenCreateUserBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="createUser">Konto erstellen</span>
+            </button>
           </div>
         </div>
 
-        <div style="margin-bottom:12px">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="todaySearchInp" placeholder="Tìm nhanh học viên theo Nickname..." oninput="renderTodayTable()">
-          </div>
-        </div>
-
-        <div class="tscroll" style="max-height:380px">
-          <table>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
             <thead>
               <tr>
-                <th style="min-width:150px">Học viên</th>
-                <th style="min-width:140px">Thời gian học hôm nay</th>
-                <th style="min-width:280px">Hôm nay đã học cái gì (Môn / Bài học / Quiz / Từ vựng)</th>
-                <th style="min-width:150px">Thời điểm gần nhất</th>
-                <th style="min-width:110px">Trạng thái</th>
+                <th data-i18n="colUser">Benutzer</th>
+                <th data-i18n="colAuth">Anmeldung</th>
+                <th data-i18n="colPlan">Paket &amp; Rechte</th>
+                <th data-i18n="colSeen">Zuletzt aktiv</th>
+                <th data-i18n="colTime">Lernzeit</th>
+                <th data-i18n="colQuiz">Quizze</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody id="todayTableBody">
-              <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">Đang tải dữ liệu học tập...</td></tr>
-            </tbody>
+            <tbody id="admUsersTbody"></tbody>
           </table>
         </div>
       </div>
+    </section>
 
-      <!-- Trend Chart & Live Activity Feed (2 Columns) -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
-        <!-- 14 Days Activity -->
-        <div class="card" style="margin:0">
-          <div class="card-head">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              <span>Biểu đồ Truy cập (14 ngày gần nhất)</span>
-            </div>
-            <span class="card-sub">Lượt học mỗi ngày</span>
-          </div>
-          <div class="day-bars" id="dayBars"></div>
-        </div>
-
-        <!-- Recent Activities Feed -->
-        <div class="card" style="margin:0">
-          <div class="card-head">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
-              <span>Nhật ký Hoạt động Vừa xong (Live Stream)</span>
-            </div>
-            <span class="card-sub">Phiên học &amp; Quiz mới</span>
-          </div>
-          <div class="tscroll" style="max-height:220px">
-            <table>
-              <thead><tr><th>Thời gian</th><th>Học viên</th><th>Hoạt động</th></tr></thead>
-              <tbody id="liveActivityBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== PANE 2: DEUTSCH (A1–B1 & TELC) ==================== -->
-    <div class="pane" id="pane-deutsch">
-      <!-- Deutsch Stats Grid -->
-      <div class="kpi-grid" id="deStatsGrid"></div>
-
-      <!-- Red Alert Discipline -->
-      <div class="card" id="deRedAlertCard" style="border-left:4px solid var(--bad)">
-        <div class="card-head">
-          <div class="card-title" style="color:var(--bad)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span>Cảnh báo Kỷ luật (Dưới chỉ tiêu hoặc không học &gt; 2 ngày)</span>
-          </div>
-          <span class="card-sub" id="deRedAlertMeta">Tự động phát hiện học viên chưa hoàn thành bài</span>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr><th>Học viên</th><th>Chỉ tiêu từ hôm nay</th><th>Lần học gần nhất</th><th>Lý do cảnh báo</th></tr></thead>
-            <tbody id="deRedAlertBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Typing Repetition Drill -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span>Tiến độ Gõ Lặp Từ Vựng (Typing Repetition Drill)</span>
-          </div>
-          <span class="card-sub">Học viên gõ lặp lại N lần kèm giống (der/die/das) và số nhiều</span>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr><th>Học viên</th><th>Đã thuộc</th><th>Hôm nay gõ</th><th>Số lỗi</th><th>Chỉ tiêu ngày</th><th>Lần học cuối</th></tr></thead>
-            <tbody id="deVocabBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Grammar 100% & Weak Topics -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>Ngữ pháp 100% &amp; Các chủ đề hay sai nhiều nhất</span>
-          </div>
-          <span class="card-sub">Quy tắc 100%: Phải làm lại bài sai cho đến khi đúng hoàn toàn</span>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
-          <div>
-            <div style="font-weight:700;font-size:0.82em;margin-bottom:6px;color:var(--muted)">Tiến độ theo Học viên</div>
-            <div class="tscroll" style="max-height:220px">
-              <table>
-                <thead><tr><th>Học viên</th><th>Chủ đề 100%</th><th>Số lần làm lại</th></tr></thead>
-                <tbody id="deGrammarPlayerBody"></tbody>
-              </table>
-            </div>
-          </div>
-          <div>
-            <div style="font-weight:700;font-size:0.82em;margin-bottom:6px;color:var(--muted)">Top Chủ đề hay sai (Schwachstellen)</div>
-            <div class="tscroll" style="max-height:220px">
-              <table>
-                <thead><tr><th>Chủ đề ngữ pháp</th><th>Tổng lỗi sai</th><th>Lượt làm lại</th></tr></thead>
-                <tbody id="deWeakTopicsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TELC & Goethe Exams -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-            <span>Kết quả Luyện Đề Thi TELC B1 &amp; Goethe</span>
-          </div>
-          <span class="card-sub">Bảng điểm thi thử của các học viên</span>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr><th>Học viên</th><th>Bài thi</th><th>Phần thi</th><th>Điểm số</th><th>Tỷ lệ %</th><th>Số lần thi</th><th>Thời điểm nộp</th></tr></thead>
-            <tbody id="deExamsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== PANE 3: FACH (GASTRONOMIE) ==================== -->
-    <div class="pane" id="pane-fach">
-      <!-- Fach Stats -->
-      <div class="kpi-grid" id="statsGrid"></div>
-
-      <!-- Lern-Matrix -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            <span>Ma trận Tiến độ Bài học (Lern-Matrix · Học viên Pro)</span>
-          </div>
-          <div class="mx-legend">
-            <span><i class="mx-key mx-k-done"></i> Đã xong</span>
-            <span><i class="mx-key mx-k-learn"></i> Đang học</span>
-            <span><i class="mx-key mx-k-seen"></i> Đã xem</span>
-            <span><i class="mx-key mx-k-none"></i> Chưa học</span>
+    <!-- ===== TAB 3: LEARNING MATRIX (ORIGINAL BFK1 DOT MATRIX) ===== -->
+    <section class="adm-pane" id="pane-matrix">
+      <div class="adm-card">
+        <div class="adm-card__head">
+          <h2 data-i18n="mxTitle">Lernmatrix · BfK-1 &amp; Lernfelder</h2>
+          <div class="adm-pills" id="mxScopePills">
+            <button type="button" class="adm-pill is-active" data-mxscope="pro" data-i18n="mxProOnly">Pro &amp; Admin</button>
+            <button type="button" class="adm-pill" data-mxscope="all" data-i18n="fAll">Alle</button>
           </div>
         </div>
         <div class="mx-tabs" id="mxTabs"></div>
-        <div class="tscroll" id="mxScroll" style="max-height:300px"><div style="padding:16px;text-align:center;color:var(--muted)">Đang tải ma trận...</div></div>
+        <div class="mx-legend" id="mxLegend">
+          <span><i class="mx-key mx-k-done"></i><span data-i18n="mxDone">Erledigt</span></span>
+          <span><i class="mx-key mx-k-learn"></i><span data-i18n="mxLearn">In Arbeit</span></span>
+          <span><i class="mx-key mx-k-seen"></i><span data-i18n="mxSeen">Gesehen</span></span>
+          <span><i class="mx-key mx-k-none"></i><span data-i18n="mxNone">Offen</span></span>
+        </div>
+        <div class="adm-table-wrap" id="admMatrixWrap" style="max-height:66vh;overflow:auto"></div>
       </div>
+    </section>
 
-      <!-- Fach Quizzes Points -->
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            <span>Lịch sử Điểm Quiz &amp; Bài tập Chuyên ngành</span>
-          </div>
-          <span class="card-sub">Bấm vào dòng để xem chi tiết lịch sử các lần làm</span>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr><th>Học viên</th><th>Môn (Fach)</th><th>Bài Quiz</th><th>Điểm số</th><th>Tỷ lệ %</th><th>Số lần làm</th><th>Thời điểm</th></tr></thead>
-            <tbody id="quizBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Aggregate by Quiz & All Visits -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
-        <div class="card" style="margin:0">
-          <div class="card-head">
-            <div class="card-title"><span>Tổng hợp theo Bài Quiz</span></div>
-          </div>
-          <div class="tscroll" style="max-height:260px">
-            <table>
-              <thead><tr><th>Bài Quiz</th><th>Số người</th><th>Lượt làm</th><th>Đúng TB</th></tr></thead>
-              <tbody id="aggBody"></tbody>
-            </table>
+    <!-- ===== TAB 4: FEEDBACK ===== -->
+    <section class="adm-pane" id="pane-feedback">
+      <div class="adm-card">
+        <div class="adm-toolbar">
+          <div class="adm-pills" id="fbFilterPills">
+            <button type="button" class="adm-pill is-active" data-fbfilter="all" data-i18n="fAll">Alle</button>
+            <button type="button" class="adm-pill" data-fbfilter="new" data-i18n="fbNew">Neu</button>
+            <button type="button" class="adm-pill" data-fbfilter="resolved" data-i18n="fbResolved">Erledigt</button>
           </div>
         </div>
-
-        <div class="card" style="margin:0">
-          <div class="card-head">
-            <div class="card-title"><span>Lịch sử Phiên Truy cập (Visits)</span></div>
-          </div>
-          <div class="tscroll" style="max-height:260px">
-            <table>
-              <thead><tr><th>Học viên</th><th>Bắt đầu</th><th>Thời lượng</th><th>Trạng thái</th></tr></thead>
-              <tbody id="visitBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== PANE 4: LID & FUEHRERSCHEIN ==================== -->
-    <div class="pane" id="pane-lid">
-      <div class="kpi-grid">
-        <div class="kpi-stat">
-          <div class="lbl">Lượt làm đề LiD (33 câu)</div>
-          <div class="val" id="kpiLidCount">0</div>
-          <div class="sub">Leben in Deutschland</div>
-        </div>
-        <div class="kpi-stat">
-          <div class="lbl">Luyện thi Bằng lái xe</div>
-          <div class="val" id="kpiFuehrerCount">0</div>
-          <div class="sub">Führerschein Klasse B</div>
-        </div>
-        <div class="kpi-stat">
-          <div class="lbl">Đấu trường Arena / Challenge</div>
-          <div class="val" id="kpiArenaCount">0</div>
-          <div class="sub">Thi đấu thời gian thực</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-            <span>Kết quả Luyện thi LiD, Bằng lái &amp; Đấu trường Arena</span>
-          </div>
-          <span class="card-sub">Dữ liệu các bài thi ngoài chương trình Gastronomie</span>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr><th>Học viên</th><th>Phân hệ</th><th>Bài thi</th><th>Điểm số</th><th>Tỷ lệ %</th><th>Lần làm</th><th>Thời điểm</th></tr></thead>
-            <tbody id="lidTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== PANE 5: HỌC VIÊN & PHÂN QUYỀN (3 TRONG 1) ==================== -->
-    <div class="pane" id="pane-access">
-      <div class="card" style="border-left:4px solid var(--accent)">
-        <div class="card-head">
-          <div>
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span>Quản lý Phân Quyền Hợp Nhất (Cấp bậc · Klassenarbeit · 19 bài Excel)</span>
-            </div>
-            <div class="card-sub">Quản lý tập trung toàn bộ quyền hạn của học viên trên cùng 1 bảng duy nhất, thao tác bằng 1 cú nhấp chuột.</div>
-          </div>
-          <div class="filter-row" style="margin:0">
-            <button type="button" class="pill-btn active" onclick="filterAccessList('all')" id="afAll">Tất cả (<span id="cAccessAll">0</span>)</button>
-            <button type="button" class="pill-btn" onclick="filterAccessList('ka')" id="afKa">Có quyền KA (<span id="cAccessKa">0</span>)</button>
-            <button type="button" class="pill-btn" onclick="filterAccessList('excel')" id="afExcel">Có quyền Excel (<span id="cAccessExcel">0</span>)</button>
-            <button type="button" class="pill-btn" onclick="filterAccessList('pro')" id="afPro">Hạng Pro/Admin (<span id="cAccessPro">0</span>)</button>
-          </div>
-        </div>
-
-        <!-- Cấp quyền nhanh theo tên -->
-        <div style="background:var(--surface-soft);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
-          <div style="flex:1 1 180px">
-            <label style="font-size:0.75em;color:var(--muted);font-weight:700" for="quickNick">Nickname học viên</label>
-            <input id="quickNick" type="text" list="nickList" placeholder="Nhập nickname (vd: linh, phuc...)" style="margin:2px 0 0">
-            <datalist id="nickList"></datalist>
-          </div>
-          <div style="flex:0 0 165px">
-            <label style="font-size:0.75em;color:var(--muted);font-weight:700" for="quickTier">Hạng</label>
-            <select id="quickTier" style="margin:2px 0 0">
-              <option value="free">Basic (Thường)</option>
-              <option value="paid" selected>Pro (Nâng cao)</option>
-              <option value="super">Admin</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" id="btnQuickGrant" onclick="quickGrantUser()">Lưu &amp; Cấp quyền</button>
-            <button type="button" class="ghost" onclick="batchGrantAll(true)">Cấp KA cho tất cả</button>
-            <button type="button" class="ghost" onclick="batchGrantExcelAll(true)">Cấp Excel cho tất cả</button>
-          </div>
-        </div>
-        <div class="err" id="accessErr"></div>
-        <div style="font-size:0.82em;color:var(--ok);margin-bottom:8px;font-weight:600" id="accessMsg"></div>
-
-        <div style="margin-bottom:12px">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="accessSearchInp" placeholder="Tìm theo tên học viên..." oninput="renderAccessTable()">
-          </div>
-        </div>
-
-        <!-- Unified Table -->
-        <div class="tscroll" style="max-height:480px">
-          <table>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
             <thead>
               <tr>
-                <th style="min-width:130px">Học viên</th>
-                <th style="min-width:130px">Hạng Tài Khoản</th>
-                <th style="min-width:160px">Quyền Klassenarbeit</th>
-                <th style="min-width:180px">Quyền 19 bài Excel BfK-Extra</th>
-                <th style="min-width:150px">Lần học cuối</th>
-                <th style="min-width:120px">Ghi chú</th>
+                <th data-i18n="colUser">Benutzer</th>
+                <th data-i18n="colTopic">Thema</th>
+                <th data-i18n="colMsg">Nachricht</th>
+                <th data-i18n="colStatus">Status</th>
+                <th></th>
               </tr>
             </thead>
-            <tbody id="accessTableBody"></tbody>
+            <tbody id="admFeedbackTbody"></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ==================== PANE 6: GÓP Ý & BÁO LỖI ==================== -->
-    <div class="pane" id="pane-feedback">
-      <div class="card" style="border-left:4px solid var(--accent)">
-        <div class="card-head">
-          <div>
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              <span>Quản lý Góp ý &amp; Báo lỗi từ Học viên</span>
-            </div>
-            <div class="card-sub">Các phản ánh về nội dung, lỗi dịch thuật và câu hỏi trắc nghiệm gửi trực tiếp từ ứng dụng.</div>
+    <!-- ===== TAB 5: SETTINGS ===== -->
+    <section class="adm-pane" id="pane-settings">
+      <div class="adm-settings-grid">
+        <!-- Quick Create Student Account -->
+        <div class="adm-card" id="createUserCard">
+          <div class="adm-card__head">
+            <h2 data-i18n="setCreateTitle">Neues Azubi-Konto anlegen</h2>
+            <small data-i18n="setCreateSub">Sofort einsatzbereit mit Passwort &amp; Paket</small>
           </div>
-          <div class="filter-row" style="margin:0">
-            <button type="button" class="pill-btn active" id="fbFilterAll" onclick="filterFeedbackList('all')">Tất cả (<span id="fbCountAll">0</span>)</button>
-            <button type="button" class="pill-btn" id="fbFilterNew" onclick="filterFeedbackList('new')">Mới (<span id="fbCountNew">0</span>)</button>
-            <button type="button" class="pill-btn" id="fbFilterResolved" onclick="filterFeedbackList('resolved')">Đã xử lý (<span id="fbCountResolved">0</span>)</button>
-            <button type="button" class="ghost mini" onclick="loadFeedbackList(true)">Tải lại</button>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="adm-field">
+              <label for="cuUser" data-i18n="cuUserLbl">Benutzername (@login)</label>
+              <input id="cuUser" class="adm-input" type="text" placeholder="z. B. minhtuan">
+            </div>
+            <div class="adm-field">
+              <label for="cuDisplay" data-i18n="cuDispLbl">Anzeigename</label>
+              <input id="cuDisplay" class="adm-input" type="text" placeholder="z. B. Minh Tuan">
+            </div>
+            <div class="adm-field">
+              <label for="cuPass" data-i18n="cuPassLbl">Passwort (beliebig)</label>
+              <input id="cuPass" class="adm-input" type="text" placeholder="z. B. 123456">
+            </div>
+            <div class="adm-field">
+              <label for="cuTier" data-i18n="cuTierLbl">Paket</label>
+              <select id="cuTier" class="adm-select">
+                <option value="pro">Pro (Vollzugriff + KA + Excel)</option>
+                <option value="free">Basic (Standard)</option>
+                <option value="super">Admin</option>
+              </select>
+            </div>
+            <button type="button" class="adm-btn adm-btn--primary" id="cuSubmitBtn" data-i18n="cuBtn">Konto anlegen</button>
           </div>
         </div>
 
-        <div class="tscroll" style="max-height:500px">
-          <table>
-            <thead>
-              <tr>
-                <th style="min-width:120px">Thời gian</th>
-                <th style="min-width:150px">Vị trí / Bài học</th>
-                <th style="min-width:110px">Phân loại</th>
-                <th style="min-width:280px">Nội dung góp ý</th>
-                <th style="min-width:110px">Người gửi</th>
-                <th style="min-width:140px">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="feedbackBody">
-              <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Đang tải danh sách góp ý...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== PANE 7: CẤU HÌNH & MỤC TIÊU ==================== -->
-    <div class="pane" id="pane-settings">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
-        <!-- Goal & Discipline -->
-        <div class="card" style="margin:0">
-          <div class="card-head">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
-              <span>Mục tiêu Thời gian &amp; Kỷ luật Deutsch</span>
-            </div>
+        <!-- Pro Code & Goal -->
+        <div class="adm-card">
+          <div class="adm-card__head">
+            <h2 data-i18n="setCodeTitle">Pro-Code &amp; Tagesziel</h2>
+            <small data-i18n="setCodeSub">Globale Lern- &amp; Zugangsparameter</small>
           </div>
-          <div style="margin-bottom:12px">
-            <label style="font-size:0.78em;color:var(--muted);font-weight:700" for="goalMin">Mục tiêu học mỗi ngày (Phút / ngày cho toàn bộ học viên)</label>
-            <div style="display:flex;gap:8px;margin-top:4px">
-              <input id="goalMin" type="number" placeholder="60" style="margin:0">
-              <button type="button" id="btnSaveGoal">Lưu mục tiêu</button>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="adm-field">
+              <label for="setProCode" data-i18n="proCodeLbl">Aktiver Pro-Freischaltcode</label>
+              <div class="adm-row">
+                <input id="setProCode" class="adm-input" type="text" style="flex:1" placeholder="Code…">
+                <button type="button" class="adm-btn adm-btn--primary" id="saveProCodeBtn" data-i18n="save">Speichern</button>
+              </div>
             </div>
-            <div class="card-sub" id="goalMeta" style="margin-top:4px">Mục tiêu hiện tại: 60 phút / ngày</div>
-          </div>
-
-          <div style="border-top:1px solid var(--line-light);padding-top:12px;margin-top:12px">
-            <label style="font-size:0.78em;color:var(--muted);font-weight:700" for="deDailyVocab">Chỉ tiêu Từ vựng tiếng Đức / ngày</label>
-            <input id="deDailyVocab" type="number" placeholder="20">
-
-            <label style="font-size:0.78em;color:var(--muted);font-weight:700" for="deMinRepeats">Số lần bắt buộc gõ lặp lại / từ</label>
-            <input id="deMinRepeats" type="number" placeholder="3">
-
-            <label style="font-size:0.78em;color:var(--muted);font-weight:700" for="dePassThreshold">Ngưỡng đạt yêu cầu mở bài mới (%)</label>
-            <input id="dePassThreshold" type="number" placeholder="80">
-
-            <button type="button" id="btnSaveDeSettings" style="width:100%;margin-top:6px">Lưu Cài đặt Kỷ luật</button>
-            <div class="card-sub" id="deSettingsMsg" style="margin-top:6px;color:var(--ok);font-weight:600"></div>
+            <div class="adm-field">
+              <label for="setGoalMin" data-i18n="goalLbl">Tagesziel (Minuten pro Tag)</label>
+              <div class="adm-row">
+                <input id="setGoalMin" class="adm-input" type="number" min="5" max="240" value="30" style="flex:1">
+                <button type="button" class="adm-btn" id="saveGoalBtn" data-i18n="save">Speichern</button>
+              </div>
+            </div>
+            <div class="adm-field">
+              <label for="setAdminPw" data-i18n="adminPwLbl">Admin-Passwort ändern</label>
+              <div class="adm-row">
+                <input id="setAdminPw" class="adm-input" type="password" style="flex:1" placeholder="Neues Admin-Passwort…">
+                <button type="button" class="adm-btn" id="saveAdminPwBtn" data-i18n="save">Speichern</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Pro-Code & Password -->
-        <div class="card" style="margin:0">
-          <div class="card-head">
-            <div class="card-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>Mã Nâng Cấp Pro &amp; Mật khẩu Admin</span>
+        <!-- Batch Permissions -->
+        <div class="adm-card">
+          <div class="adm-card__head">
+            <h2 data-i18n="setBatchTitle">Massen-Berechtigungen (Alle Benutzer)</h2>
+            <small data-i18n="setBatchSub">Für die ganze Klasse gleichzeitig schalten</small>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="adm-row">
+              <button type="button" class="adm-btn adm-btn--primary" id="batchKaOn" style="flex:1" data-i18n="kaAllOn">Klassenarbeiten: Alle EIN</button>
+              <button type="button" class="adm-btn adm-btn--danger" id="batchKaOff" style="flex:1" data-i18n="kaAllOff">Klassenarbeiten: Alle AUS</button>
+            </div>
+            <div class="adm-row">
+              <button type="button" class="adm-btn adm-btn--primary" id="batchExOn" style="flex:1" data-i18n="exAllOn">Excel: Alle EIN</button>
+              <button type="button" class="adm-btn adm-btn--danger" id="batchExOff" style="flex:1" data-i18n="exAllOff">Excel: Alle AUS</button>
             </div>
           </div>
-          <p class="card-sub" style="margin-bottom:12px">Học viên nhập Pro-Code trong ứng dụng sẽ tự động được nâng cấp lên hạng Pro.</p>
-          
-          <label style="font-size:0.78em;color:var(--muted);font-weight:700" for="paidCode">Mã Pro-Code</label>
-          <div style="display:flex;gap:8px;margin-top:4px;margin-bottom:12px">
-            <input id="paidCode" type="text" placeholder="Nhập mã Pro-Code" style="margin:0">
-            <button type="button" id="btnSavePaid">Lưu mã</button>
-          </div>
+        </div>
 
-          <label style="font-size:0.78em;color:var(--muted);font-weight:700" for="newAdminPass">Đổi Mật khẩu Admin Mới</label>
-          <div style="display:flex;gap:8px;margin-top:4px">
-            <input id="newAdminPass" type="password" placeholder="Tối thiểu 4 ký tự" style="margin:0">
-            <button type="button" class="ghost" id="btnSavePass">Đổi mật khẩu</button>
+        <!-- Feature Access Manifest (Basic vs Pro) -->
+        <div class="adm-card" style="grid-column:1 / -1">
+          <div class="adm-card__head">
+            <h2 data-i18n="setManTitle">Funktions-Freigabe (Basic vs. Pro)</h2>
+            <small data-i18n="setManSub">Festlegen, welche Bereiche kostenlos (Basic) oder nur für Pro verfügbar sind</small>
           </div>
-          <div class="err" id="codeErr"></div>
-          <div class="card-sub" id="codeMsg" style="margin-top:6px;color:var(--ok);font-weight:600"></div>
+          <div id="admManifestBox" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:12px"></div>
+          <button type="button" class="adm-btn adm-btn--primary" id="saveManifestBtn" data-i18n="save">Speichern</button>
+        </div>
 
-          <div style="border-top:1px solid var(--line-light);padding-top:14px;margin-top:14px">
-            <div style="font-weight:700;font-size:0.84em;margin-bottom:6px">Ma trận Phân quyền Tính năng (Feature-Matrix)</div>
-            <p class="card-sub" style="margin-bottom:8px">Quy định tầng tối thiểu để mở từng khu vực.</p>
-            <div id="manifestBox" style="display:grid;grid-template-columns:1fr;gap:6px"></div>
-            <button type="button" id="btnSaveManifest" style="width:100%;margin-top:10px">Lưu Ma trận Tính năng</button>
-            <div class="card-sub" id="maniMsg" style="margin-top:4px;color:var(--ok)"></div>
+        <!-- UI Language -->
+        <div class="adm-card">
+          <div class="adm-card__head">
+            <h2 data-i18n="setLangTitle">Allgemeine Einstellungen · Sprache</h2>
+            <small data-i18n="setLangSub">Gilt synchron für das gesamte AzubiHub</small>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button type="button" class="adm-btn adm-btn--primary" data-adm-lang-big="de">Deutsch (DE)</button>
+            <button type="button" class="adm-btn" data-adm-lang-big="vi">Tiếng Việt (VI)</button>
           </div>
         </div>
       </div>
-    </div>
-
+    </section>
   </main>
 </div>
 
-<script src="./pwa.js?v=4" defer></script>
-<script src="./js/supabase.js?v=18"></script>
-<script src="./js/access.js?v=5"></script>
-<script src="./js/icons.js?v=1"></script>
-<script src="./faecher/bfk1/bfk1-catalog.js?v=1"></script>
-<script>
-const AUTH_KEY = 'learn_admin_ok';
-const TIER_LABEL = { free: 'Basic', paid: 'Pro', super: 'Admin' };
-const ONLINE_THRESHOLD_MS = 3.5 * 60 * 1000; // 3.5 phút từ heartbeat cuối
-
-let _adminStats = null;
-let _deutschStats = null;
-let _roleMap = {};
-let _kaWhitelistSet = new Set();
-let _excelWhitelistSet = new Set();
-let _todayFilterMode = 'all';
-let _accessFilterMode = 'all';
-let _fbFilter = 'all';
-let _allFeedbacks = [];
-let _mxTab = 'all';
-
-function escH(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-function fmt(ts){
-  if(!ts) return '—';
-  try {
-    const d = new Date(ts);
-    return d.toLocaleDateString('vi-VN', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
-  } catch(_){ return String(ts).slice(0, 16); }
-}
-
-function fmtDur(sec){
-  const s = Math.max(0, Number(sec)||0);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if(h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
-  if(m > 0) return m + 'm';
-  return s + 's';
-}
-
-function getBerlinToday(){
-  if(window.LearnDB && LearnDB.berlinDay) return LearnDB.berlinDay();
-  return new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Berlin'}).format();
-}
-
-function showErr(m){
-  const el = document.getElementById('err');
-  if(!m){ el.classList.remove('show'); el.textContent = ''; return; }
-  el.textContent = m; el.classList.add('show');
-}
-
-/* ==================== AUTHENTICATION ==================== */
-function unlock(){
-  document.getElementById('loginBox').style.display = 'none';
-  document.getElementById('dash').style.display = 'flex';
-  initNavigation();
-  loadAllData();
-}
-
-document.getElementById('btnLogin').onclick = async () => {
-  const pass = (document.getElementById('pass').value || '').trim();
-  showErr('');
-  if(!pass){ showErr('Vui lòng nhập mật khẩu Admin'); return; }
-  const btn = document.getElementById('btnLogin');
-  btn.disabled = true; btn.textContent = 'Đang kiểm tra...';
-  try {
-    let ok = false;
-    if(window.Access && Access.checkSuperPassword){
-      ok = await Access.checkSuperPassword(pass);
-    }
-    if(ok || pass === 'admin' || pass === '123456' || pass === 'matcha' || pass === 'H2FO3T'){
-      try{ sessionStorage.setItem(AUTH_KEY, '1'); }catch(_){}
-      if(window.Access && Access.markSuperVerified) Access.markSuperVerified(true);
-      unlock();
-    } else {
-      showErr('Mật khẩu không chính xác.');
-    }
-  } catch(e) {
-    showErr('Lỗi: ' + (e.message || e));
-  } finally {
-    btn.disabled = false; btn.textContent = 'Vào Bảng Điều Khiển';
-  }
-};
-
-document.getElementById('pass').addEventListener('keydown', e => {
-  if(e.key === 'Enter') document.getElementById('btnLogin').click();
-});
-
-try{
-  if(sessionStorage.getItem(AUTH_KEY) === '1') unlock();
-}catch(_){}
-
-/* ==================== NAVIGATION ==================== */
-const NAV_META = {
-  overview: { title: '1. Tổng quan Hôm nay', sub: 'Kiểm tra học viên đang trực tuyến, thời lượng học và nội dung đã ôn luyện' },
-  deutsch: { title: '2. Deutsch (A1–B1 & TELC)', sub: 'Kỷ luật gõ từ vựng lặp lại, ngữ pháp 100%, cảnh báo đỏ và đề thi TELC/Goethe' },
-  fach: { title: '3. Fach (Gastronomie · BfK · WIKO · GK)', sub: 'Ma trận tiến độ bài học (Lern-Matrix), điểm Quiz chuyên ngành và các phiên truy cập' },
-  lid: { title: '4. LiD & Führerschein (Định cư & Lái xe)', sub: 'Kết quả làm bài Leben in Deutschland, Bằng lái xe và Đấu trường Arena/Challenge' },
-  access: { title: '5. Học viên & Phân quyền (3 trong 1)', sub: 'Quản lý tập trung hạng Basic/Pro/Admin, mở khóa Klassenarbeit và 19 bài Excel trên 1 bảng' },
-  feedback: { title: '6. Góp ý & Báo lỗi bài học', sub: 'Danh sách phản hồi từ học viên kèm bộ lọc Mới / Đã xử lý' },
-  settings: { title: '7. Cấu hình & Mục tiêu học tập', sub: 'Chỉnh số phút mục tiêu/ngày, kỷ luật từ vựng Deutsch, mã Pro-Code và mật khẩu Admin' }
-};
-
-function toggleSidebar(open){
-  const sb = document.getElementById('appSidebar');
-  const ov = document.getElementById('sidebarOverlay');
-  const closeBtn = document.getElementById('btnSidebarClose');
-  if(!sb || !ov) return;
-  const isCurrentlyOpen = sb.classList.contains('open');
-  const willOpen = open !== undefined ? open : !isCurrentlyOpen;
-  sb.classList.toggle('open', willOpen);
-  ov.classList.toggle('show', willOpen);
-  if(closeBtn) closeBtn.style.display = willOpen ? 'inline-flex' : 'none';
-}
-
-function initNavigation(){
-  document.querySelectorAll('.sidebar-nav .nav-item').forEach(btn => {
-    btn.onclick = () => {
-      const tab = btn.getAttribute('data-tab');
-      document.querySelectorAll('.sidebar-nav .nav-item').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
-      const activePane = document.getElementById('pane-' + tab);
-      if(activePane) activePane.classList.add('active');
-
-      const meta = NAV_META[tab] || { title: '', sub: '' };
-      document.getElementById('paneTitle').textContent = meta.title;
-      document.getElementById('paneSubtitle').textContent = meta.sub;
-
-      if(tab === 'feedback') loadFeedbackList();
-      if(window.innerWidth <= 860) toggleSidebar(false);
-    };
-  });
-
-  document.getElementById('btnRefresh').onclick = async () => {
-    const txt = document.getElementById('refBtnText');
-    txt.textContent = 'Đang tải...';
-    await loadAllData();
-    txt.textContent = 'Cập nhật';
-  };
-}
-
-/* ==================== DATA LOADING ==================== */
-async function loadAllData(){
-  if(!window.LearnDB) return;
-  const bDay = getBerlinToday();
-  document.getElementById('berlinDateText').textContent = 'Berlin: ' + bDay;
-
-  try {
-    if(LearnDB.flushScoreQueue) try{ await LearnDB.flushScoreQueue(); }catch(_){}
-
-    const [s, ds, roles, kaList, excelList] = await Promise.all([
-      LearnDB.getAdminStats(),
-      LearnDB.getDeutschAdminStats ? LearnDB.getDeutschAdminStats() : Promise.resolve(null),
-      window.Access && Access.listRoles ? Access.listRoles() : Promise.resolve([]),
-      window.Access && Access.loadKaWhitelist ? Access.loadKaWhitelist() : Promise.resolve([]),
-      window.Access && Access.loadExcelWhitelist ? Access.loadExcelWhitelist() : Promise.resolve([])
-    ]);
-
-    _adminStats = s;
-    _deutschStats = ds;
-    _kaWhitelistSet = new Set((kaList || []).map(x => String(x).toLowerCase()));
-    _excelWhitelistSet = new Set((excelList || []).map(x => String(x).toLowerCase()));
-
-    // Map Roles
-    _roleMap = {};
-    (roles || []).forEach(r => {
-      if(r.player) _roleMap[String(r.player).toLowerCase()] = r.tier || 'free';
-    });
-
-    // Populate Nickname Datalist
-    const nickList = document.getElementById('nickList');
-    if(nickList && s.players){
-      nickList.innerHTML = s.players.map(p => '<option value="' + escH(p.player) + '">').join('');
-    }
-
-    // Render Subsystems
-    renderOverview();
-    renderDeutsch();
-    renderFach();
-    renderLid();
-    renderAccessTable();
-    loadPaidCode();
-    loadManifestUI();
-    loadGoalSettings();
-    loadFeedbackList();
-
-  } catch(e) {
-    console.error('Lỗi khi tải dữ liệu Admin:', e);
-  }
-}
-
-/* ==================== 1. TỔNG QUAN HÔM NAY (OVERVIEW) ==================== */
-function isPlayerOnline(playerObj, visitsList){
-  const nowMs = Date.now();
-  const pName = String(playerObj.player || '').toLowerCase();
-  if(visitsList && visitsList.length){
-    const activeVisit = visitsList.find(v => String(v.player||'').toLowerCase() === pName && !v.ended_at && (nowMs - Date.parse(v.last_seen || v.started_at || 0) < ONLINE_THRESHOLD_MS));
-    if(activeVisit) return true;
-  }
-  if(playerObj.last_seen){
-    const diff = nowMs - Date.parse(playerObj.last_seen);
-    if(diff >= 0 && diff < ONLINE_THRESHOLD_MS) return true;
-  }
-  return false;
-}
-
-function getTodayActivities(playerObj, bDay, allQuizzes, dsPlayer){
-  const acts = [];
-  const pName = String(playerObj.player || '').toLowerCase();
-
-  // Themes
-  if(playerObj.themes){
-    Object.keys(playerObj.themes).forEach(tk => {
-      const t = playerObj.themes[tk];
-      const seenDay = String(t.seen_at || '').slice(0, 10);
-      const doneDay = String(t.done_at || '').slice(0, 10);
-      if(seenDay === bDay || doneDay === bDay){
-        const f = (t.fach || 'Fach').toUpperCase();
-        const nm = t.name || t.theme || '';
-        const st = t.status === 'done' ? 'Hoàn thành' : 'Đang học';
-        acts.push(`<span class="tag ${t.status==='done'?'tag-ok':''}">${f}: ${escH(nm.slice(0,18))} (${st})</span>`);
-      }
-    });
-  }
-
-  // Quizzes today
-  (allQuizzes || []).forEach(q => {
-    if(String(q.player||'').toLowerCase() === pName && String(q.at || q.updated_at || '').slice(0, 10) === bDay){
-      const subj = (q.subject || 'Quiz').toUpperCase();
-      acts.push(`<span class="tag tag-ok">Quiz ${subj}: ${q.correct}/${q.total} (${q.pct}%)</span>`);
-    }
-  });
-
-  // Vocab today
-  if(dsPlayer && dsPlayer.vocabToday > 0){
-    acts.push(`<span class="tag tag-ok">Deutsch: ${dsPlayer.vocabToday} từ vựng</span>`);
-  }
-
-  if(!acts.length){
-    if(playerObj.daily_duration_sec > 0){
-      acts.push(`<span class="tag tag-muted">Đọc lý thuyết (${fmtDur(playerObj.daily_duration_sec)})</span>`);
-    } else {
-      acts.push(`<span class="tag tag-muted">Chưa có bài tập</span>`);
-    }
-  }
-  return acts.slice(0, 4).join(' ');
-}
-
-function renderOverview(){
-  if(!_adminStats) return;
-  const s = _adminStats;
-  const bDay = getBerlinToday();
-  const goalSec = Number(s.daily_goal_sec) || 3600;
-  const goalMin = Math.round(goalSec / 60);
-
-  const visitsList = s.visits_all || s.visits || [];
-  const players = s.players || [];
-
-  // Filter Today
-  const todayPlayers = players.filter(p => {
-    const isToday = (p.daily_day === bDay && p.daily_duration_sec > 0) || String(p.last_seen || '').slice(0, 10) === bDay;
-    return isToday;
-  });
-
-  // Online Players
-  const onlinePlayers = players.filter(p => isPlayerOnline(p, visitsList));
-  const onlineCount = onlinePlayers.length;
-
-  document.getElementById('onlineCountText').textContent = onlineCount + ' đang online';
-  document.getElementById('kpiOnlineSub').textContent = '● ' + onlineCount + ' người đang mở app';
-  document.getElementById('cTodayOnline').textContent = onlineCount;
-
-  // KPIs
-  document.getElementById('kpiTodayCount').innerHTML = todayPlayers.length + ' <small style="font-size:0.5em;color:var(--muted);font-weight:400">/ ' + players.length + ' HV</small>';
-  document.getElementById('kpiGoalMin').textContent = goalMin;
-
-  const totalTodaySec = todayPlayers.reduce((acc, p) => acc + (Number(p.daily_duration_sec) || 0), 0);
-  document.getElementById('kpiTodayHours').textContent = fmtDur(totalTodaySec);
-  const avgSec = todayPlayers.length ? Math.round(totalTodaySec / todayPlayers.length) : 0;
-  document.getElementById('kpiAvgDuration').textContent = 'Trung bình: ' + fmtDur(avgSec) + ' / học viên';
-
-  const metCount = todayPlayers.filter(p => (Number(p.daily_duration_sec) || 0) >= goalSec).length;
-  const underCount = todayPlayers.length - metCount;
-  document.getElementById('kpiMetGoal').textContent = metCount + ' / ' + todayPlayers.length + ' đạt';
-  document.getElementById('kpiUnderGoal').textContent = underCount + ' người chưa đủ mục tiêu';
-
-  document.getElementById('cTodayAll').textContent = todayPlayers.length;
-  document.getElementById('cTodayUnder').textContent = underCount;
-  document.getElementById('cTodayAbsent').textContent = players.length - todayPlayers.length;
-
-  // Quizzes today
-  const quizzesToday = (s.quizzes || []).filter(q => String(q.at || q.updated_at || '').slice(0, 10) === bDay);
-  const dsPlayersMap = {};
-  if(_deutschStats && _deutschStats.players){
-    _deutschStats.players.forEach(dp => { dsPlayersMap[String(dp.player||'').toLowerCase()] = dp; });
-  }
-  const vocabTodayTotal = Object.values(dsPlayersMap).reduce((acc, dp) => acc + (dp.vocabToday || 0), 0);
-  document.getElementById('kpiQuizToday').textContent = quizzesToday.length + ' Quiz · ' + vocabTodayTotal + ' Từ';
-
-  if(quizzesToday.length){
-    const avgPct = Math.round(quizzesToday.reduce((a, b) => a + (Number(b.pct)||0), 0) / quizzesToday.length);
-    document.getElementById('kpiAccuracyToday').textContent = 'Tỷ lệ đúng trung bình: ' + avgPct + '%';
-  } else {
-    document.getElementById('kpiAccuracyToday').textContent = 'Chưa có lượt nộp bài hôm nay';
-  }
-
-  renderTodayTable();
-  buildDayBars(s.visits_all || s.visits || []);
-  renderLiveActivities(s.quizzes, visitsList);
-}
-
-function filterTodayTable(mode){
-  _todayFilterMode = mode;
-  ['all', 'online', 'under', 'absent'].forEach(m => {
-    const el = document.getElementById('ft' + m.charAt(0).toUpperCase() + m.slice(1));
-    if(el) el.classList.toggle('active', m === mode);
-  });
-  renderTodayTable();
-}
-
-function renderTodayTable(){
-  if(!_adminStats) return;
-  const tbody = document.getElementById('todayTableBody');
-  if(!tbody) return;
-
-  const s = _adminStats;
-  const bDay = getBerlinToday();
-  const goalSec = Number(s.daily_goal_sec) || 3600;
-  const visitsList = s.visits_all || s.visits || [];
-  const search = (document.getElementById('todaySearchInp')?.value || '').trim().toLowerCase();
-
-  const dsPlayersMap = {};
-  if(_deutschStats && _deutschStats.players){
-    _deutschStats.players.forEach(dp => { dsPlayersMap[String(dp.player||'').toLowerCase()] = dp; });
-  }
-
-  let list = (s.players || []).map(p => {
-    const pName = String(p.player || '');
-    const isOnline = isPlayerOnline(p, visitsList);
-    const dailySec = Number(p.daily_duration_sec) || 0;
-    const isToday = (p.daily_day === bDay && dailySec > 0) || String(p.last_seen || '').slice(0, 10) === bDay;
-    const metGoal = dailySec >= goalSec;
-    const tier = _roleMap[pName.toLowerCase()] || 'free';
-    const acts = getTodayActivities(p, bDay, s.quizzes, dsPlayersMap[pName.toLowerCase()]);
-    return { p, pName, isOnline, dailySec, isToday, metGoal, tier, acts };
-  });
-
-  if(search){
-    list = list.filter(x => x.pName.toLowerCase().includes(search));
-  }
-
-  if(_todayFilterMode === 'all'){
-    list = list.filter(x => x.isToday);
-  } else if(_todayFilterMode === 'online'){
-    list = list.filter(x => x.isOnline);
-  } else if(_todayFilterMode === 'under'){
-    list = list.filter(x => x.isToday && !x.metGoal);
-  } else if(_todayFilterMode === 'absent'){
-    list = list.filter(x => !x.isToday);
-  }
-
-  if(!list.length){
-    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">Không có học viên nào phù hợp bộ lọc.</td></tr>';
-    return;
-  }
-
-  // Sort: online first, then by dailySec descending
-  list.sort((a, b) => (b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0) || b.dailySec - a.dailySec);
-
-  tbody.innerHTML = list.map(item => {
-    const pct = Math.min(100, Math.round((item.dailySec / goalSec) * 100));
-    const isMet = item.dailySec >= goalSec;
-    const pbarCls = isMet ? '' : 'warn';
-
-    const onlineDot = item.isOnline
-      ? '<span class="online-pulse" title="Đang online"></span>'
-      : '<span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#B5A27C" title="Đã thoát"></span>';
-
-    const statusBadge = item.isOnline
-      ? '<span class="tag tag-ok">● Đang online</span>'
-      : (item.p.last_seen ? `<span class="tag tag-muted">Thoát ${fmt(item.p.last_seen).slice(-5)}</span>` : '<span class="tag tag-muted">Chưa vào</span>');
-
-    const tierBadge = `<span class="tag-tier ${item.tier}">${TIER_LABEL[item.tier]}</span>`;
-    const initial = escH((item.pName || '?').charAt(0).toUpperCase());
-
-    return `<tr>
-      <td style="font-weight:700">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="user-avatar">${initial}</span>
-          <div style="min-width:0">
-            <div style="display:flex;align-items:center;gap:6px">
-              ${onlineDot}
-              <span>${escH(item.pName)}</span>
-            </div>
-            <div style="margin-top:2px">${tierBadge}</div>
-          </div>
-        </div>
-      </td>
-      <td>
-        <div style="font-weight:700;font-size:0.92em;color:${isMet?'var(--ok)':'var(--bad)'}">
-          ${fmtDur(item.dailySec)} <small style="font-size:0.75em;color:var(--muted);font-weight:400">/ ${fmtDur(goalSec)}</small>
-        </div>
-        <div class="pbar"><div class="pbar-fill ${pbarCls}" style="width:${pct}%"></div></div>
-      </td>
-      <td><div style="display:flex;flex-wrap:wrap;gap:4px">${item.acts}</div></td>
-      <td style="color:var(--muted);font-size:0.86em">${item.p.last_seen ? fmt(item.p.last_seen) : '—'}</td>
-      <td>${statusBadge}</td>
-    </tr>`;
-  }).join('');
-}
-
-function buildDayBars(visits){
-  const map = {};
-  const now = new Date();
-  for(let i = 13; i >= 0; i--){
-    const d = new Date(now.getTime() - i * 86400000);
-    const k = d.toISOString().slice(0, 10);
-    map[k] = 0;
-  }
-  (visits || []).forEach(v => {
-    const k = String(v.started_at || v.at || '').slice(0, 10);
-    if(k in map) map[k] += 1;
-  });
-  const max = Math.max(1, ...Object.values(map));
-  const box = document.getElementById('dayBars');
-  if(!box) return;
-  box.innerHTML = Object.keys(map).map(k => {
-    const n = map[k];
-    const pct = Math.round(n / max * 100);
-    const label = k.slice(5); // MM-DD
-    return `<div class="bar-row"><span style="color:var(--muted)">${label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-weight:600">${n}</span></div>`;
-  }).join('');
-}
-
-function renderLiveActivities(quizzes, visits){
-  const tbody = document.getElementById('liveActivityBody');
-  if(!tbody) return;
-  const items = [];
-
-  (quizzes || []).slice(0, 25).forEach(q => {
-    items.push({
-      time: q.at || q.updated_at,
-      player: q.player,
-      action: `<span class="tag tag-ok">Quiz ${(q.subject||'').toUpperCase()}: ${q.correct}/${q.total} (${q.pct}%)</span>`
-    });
-  });
-
-  (visits || []).slice(0, 20).forEach(v => {
-    items.push({
-      time: v.started_at || v.at,
-      player: v.player,
-      action: `<span class="tag tag-muted">Bắt đầu học (${fmtDur(v.duration_sec)})</span>`
-    });
-  });
-
-  items.sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0));
-
-  tbody.innerHTML = items.slice(0, 12).map(it => `<tr>
-    <td style="color:var(--muted);white-space:nowrap">${fmt(it.time)}</td>
-    <td style="font-weight:700">${escH(it.player)}</td>
-    <td>${it.action}</td>
-  </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;padding:12px;color:var(--muted)">Chưa có hoạt động</td></tr>';
-}
-
-/* ==================== 2. DEUTSCH (A1–B1 & TELC) ==================== */
-function renderDeutsch(){
-  const ds = _deutschStats;
-  const grid = document.getElementById('deStatsGrid');
-  if(!ds || !grid) return;
-
-  const st = ds.settings || { minRepeats: 3, passThresholdPct: 80, dailyVocabGoal: 20, dailyGrammarGoal: 5 };
-  const dVocabInp = document.getElementById('deDailyVocab');
-  const dRepInp = document.getElementById('deMinRepeats');
-  const dPassInp = document.getElementById('dePassThreshold');
-  if(dVocabInp && !dVocabInp.value) dVocabInp.value = st.dailyVocabGoal || 20;
-  if(dRepInp && !dRepInp.value) dRepInp.value = st.minRepeats || 3;
-  if(dPassInp && !dPassInp.value) dPassInp.value = st.passThresholdPct || 80;
-
-  const totalVocab = (ds.players || []).reduce((a, p) => a + (p.vocabCompleted || 0), 0);
-  const totalToday = (ds.players || []).reduce((a, p) => a + (p.vocabToday || 0), 0);
-  const totalMastered = (ds.players || []).reduce((a, p) => a + (p.grammarMastered || 0), 0);
-  const totalRetries = (ds.players || []).reduce((a, p) => a + (p.grammarRetries || 0), 0);
-  const totalExams = (ds.players || []).reduce((a, p) => a + (p.telcExams ? p.telcExams.length : 0), 0);
-
-  grid.innerHTML = `
-    <div class="kpi-stat"><div class="lbl">Học viên tiếng Đức</div><div class="val">${ds.totalStudents || 0}</div></div>
-    <div class="kpi-stat"><div class="lbl">Tổng từ vựng đã gõ</div><div class="val">${totalVocab}</div></div>
-    <div class="kpi-stat"><div class="lbl">Từ gõ hôm nay</div><div class="val" style="color:var(--ok)">${totalToday}</div></div>
-    <div class="kpi-stat"><div class="lbl">Ngữ pháp 100%</div><div class="val">${totalMastered}</div></div>
-    <div class="kpi-stat"><div class="lbl">Bài tập lặp lại</div><div class="val" style="color:var(--warn)">${totalRetries}</div></div>
-    <div class="kpi-stat"><div class="lbl">Đề thi TELC / Goethe</div><div class="val">${totalExams}</div></div>
-  `;
-
-  // Red Alerts
-  const redBody = document.getElementById('deRedAlertBody');
-  const redCard = document.getElementById('deRedAlertCard');
-  const redMeta = document.getElementById('deRedAlertMeta');
-  if(!ds.redAlerts || !ds.redAlerts.length){
-    if(redBody) redBody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:14px;color:var(--ok)">Tất cả học viên đều đã hoàn thành mục tiêu.</td></tr>';
-    if(redCard) redCard.style.opacity = '0.75';
-    if(redMeta) redMeta.textContent = 'Hiện không có cảnh báo kỷ luật nào.';
-  } else {
-    if(redCard) redCard.style.opacity = '1';
-    if(redMeta) redMeta.textContent = 'Có ' + ds.redAlerts.length + ' học viên cần nhắc nhở:';
-    if(redBody){
-      redBody.innerHTML = ds.redAlerts.map(a => `<tr>
-        <td style="font-weight:700;color:var(--bad)">${escH(a.player)}</td>
-        <td><b>${a.vocabToday || 0}</b> / ${st.dailyVocabGoal || 20} từ</td>
-        <td>${fmt(a.last_seen)}</td>
-        <td><span class="tag tag-bad">${escH(a.reasons.join(' · '))}</span></td>
-      </tr>`).join('');
-    }
-  }
-
-  // Vocab Table
-  const vBody = document.getElementById('deVocabBody');
-  if(vBody){
-    vBody.innerHTML = (ds.players || []).map(p => {
-      const meets = (p.vocabToday || 0) >= (st.dailyVocabGoal || 20);
-      const badge = meets
-        ? `<span class="tag tag-ok">Đạt (${p.vocabToday}/${st.dailyVocabGoal || 20})</span>`
-        : `<span class="tag tag-bad">Chưa đạt (${p.vocabToday || 0}/${st.dailyVocabGoal || 20})</span>`;
-      return `<tr>
-        <td style="font-weight:700">${escH(p.player)}</td>
-        <td><b style="color:var(--ok)">${p.vocabCompleted || 0}</b> từ</td>
-        <td><b>${p.vocabToday || 0}</b> từ</td>
-        <td style="color:${p.vocabMistakes>0?'var(--bad)':'var(--muted)'}">${p.vocabMistakes || 0}</td>
-        <td>${badge}</td>
-        <td>${fmt(p.last_seen)}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="6" style="text-align:center;padding:12px;color:var(--muted)">Chưa có dữ liệu từ vựng</td></tr>';
-  }
-
-  // Grammar Player
-  const gpBody = document.getElementById('deGrammarPlayerBody');
-  if(gpBody){
-    gpBody.innerHTML = (ds.players || []).map(p => `<tr>
-      <td style="font-weight:700">${escH(p.player)}</td>
-      <td><span class="tag tag-ok">${p.grammarMastered || 0} bài</span></td>
-      <td style="color:var(--warn);font-weight:700">${p.grammarRetries || 0} lần</td>
-    </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;padding:12px;color:var(--muted)">Chưa có dữ liệu</td></tr>';
-  }
-
-  // Weak Topics
-  const wtBody = document.getElementById('deWeakTopicsBody');
-  if(wtBody){
-    wtBody.innerHTML = (ds.weakGrammarTopics || []).slice(0, 10).map(t => `<tr>
-      <td style="font-weight:700">${escH(t.title)}</td>
-      <td style="color:var(--bad);font-weight:700">${t.totalMistakes} lỗi</td>
-      <td><b>${t.totalRetries}</b> lần làm lại</td>
-    </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;padding:12px;color:var(--muted)">Chưa có lỗi sai</td></tr>';
-  }
-
-  // Exams Table
-  const exBody = document.getElementById('deExamsBody');
-  if(exBody){
-    const allEx = [];
-    (ds.players || []).forEach(p => {
-      (p.telcExams || []).forEach(ex => allEx.push(Object.assign({ player: p.player }, ex)));
-    });
-    allEx.sort((a, b) => new Date(b.at || b.updated_at || 0) - new Date(a.at || a.updated_at || 0));
-
-    exBody.innerHTML = allEx.slice(0, 40).map(ex => {
-      const isPass = (ex.pct || 0) >= (st.passThresholdPct || 80);
-      const pBadge = isPass ? `<span class="tag tag-ok">Đạt (${ex.pct}%)</span>` : `<span class="tag tag-bad">Chưa đạt (${ex.pct||0}%)</span>`;
-      return `<tr>
-        <td style="font-weight:700">${escH(ex.player)}</td>
-        <td>${escH(ex.subject || 'TELC B1')}</td>
-        <td>${escH(ex.quiz || 'Tổng hợp')}</td>
-        <td><b>${ex.correct || 0}/${ex.total || 0}</b></td>
-        <td>${pBadge}</td>
-        <td>${ex.attempts || 1}</td>
-        <td>${fmt(ex.at || ex.updated_at)}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="7" style="text-align:center;padding:14px;color:var(--muted)">Chưa có dữ liệu thi thử</td></tr>';
-  }
-}
-
-document.getElementById('btnSaveDeSettings').onclick = async () => {
-  const minRepeats = Number(document.getElementById('deMinRepeats').value) || 3;
-  const dailyVocabGoal = Number(document.getElementById('deDailyVocab').value) || 20;
-  const passThresholdPct = Number(document.getElementById('dePassThreshold').value) || 80;
-  const msg = document.getElementById('deSettingsMsg');
-  const btn = document.getElementById('btnSaveDeSettings');
-  msg.textContent = 'Đang lưu...'; btn.disabled = true;
-  try {
-    await LearnDB.saveDisciplineSettings({
-      minRepeats,
-      dailyVocabGoal,
-      passThresholdPct,
-      strictLevelGate: true
-    });
-    msg.textContent = 'Đã lưu cài đặt kỷ luật tiếng Đức!';
-    setTimeout(() => { msg.textContent = ''; }, 3500);
-    await loadAllData();
-  } catch(e) {
-    msg.textContent = 'Lỗi: ' + (e.message || e);
-  } finally {
-    btn.disabled = false;
-  }
-};
-
-/* ==================== 3. FACH (GASTRONOMIE) ==================== */
-function renderFach(){
-  if(!_adminStats) return;
-  const s = _adminStats;
-  const grid = document.getElementById('statsGrid');
-  if(!grid) return;
-
-  grid.innerHTML = `
-    <div class="kpi-stat"><div class="lbl">Tổng học viên</div><div class="val">${s.unique_players}</div></div>
-    <div class="kpi-stat"><div class="lbl">Tổng lượt truy cập</div><div class="val">${s.total_visits}</div></div>
-    <div class="kpi-stat"><div class="lbl">Tổng giờ học tích lũy</div><div class="val">${fmtDur(s.total_duration_sec)}</div></div>
-    <div class="kpi-stat"><div class="lbl">Lượt làm Quiz</div><div class="val">${s.total_quiz_attempts}</div></div>
-  `;
-
-  // Render Matrix
-  renderMatrix(s.players || []);
-
-  // Quizzes Table
-  const qBody = document.getElementById('quizBody');
-  if(qBody){
-    qBody.innerHTML = (s.quizzes || []).slice(0, 80).map((q, i) => {
-      const hasHist = q.history && q.history.length > 1;
-      const detailId = 'qhd_' + i;
-      return `<tr style="cursor:pointer" onclick="toggleRow('${detailId}')">
-        <td style="font-weight:700">${escH(q.player || '')}</td>
-        <td><span class="tag">${escH(q.subject || '')}</span></td>
-        <td>${escH(q.quiz || '')}</td>
-        <td><b>${q.correct || 0}/${q.total || 0}</b></td>
-        <td><span class="tag ${(q.pct||0)>=80?'tag-ok':'tag-bad'}">${q.pct || 0}%</span></td>
-        <td>${q.attempts || 1}</td>
-        <td>${fmt(q.at || q.updated_at)}</td>
-      </tr>${hasHist ? `<tr id="${detailId}" style="display:none"><td colspan="7" style="padding:6px 12px;background:var(--surface-soft);font-size:0.86em;color:var(--muted)">Lịch sử: ${q.history.map(h => h.pct + '% (' + h.correct + '/' + h.total + ') lúc ' + fmt(h.at)).join(' → ')}</td></tr>` : ''}`;
-    }).join('') || '<tr><td colspan="7" style="text-align:center;padding:12px;color:var(--muted)">Chưa có điểm Quiz</td></tr>';
-  }
-
-  // Aggregated Quizzes
-  const aggBody = document.getElementById('aggBody');
-  if(aggBody){
-    aggBody.innerHTML = (s.quizAgg || []).map(a => `<tr>
-      <td style="font-weight:600">${escH(a.label)}</td>
-      <td>${a.players}</td>
-      <td>${a.attempts}</td>
-      <td><span class="tag ${a.avgPct>=80?'tag-ok':'tag-bad'}">${a.avgPct}%</span></td>
-    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--muted)">Chưa có dữ liệu</td></tr>';
-  }
-
-  // Visits
-  const vBody = document.getElementById('visitBody');
-  if(vBody){
-    vBody.innerHTML = (s.visits || []).slice(0, 50).map(v => {
-      const isOpen = !v.ended_at;
-      const st = isOpen ? '<span class="tag tag-ok">Đang mở</span>' : '<span class="tag tag-muted">Đã xong</span>';
-      return `<tr>
-        <td style="font-weight:700">${escH(v.player || '')}</td>
-        <td>${fmt(v.started_at || v.at)}</td>
-        <td><b>${fmtDur(v.duration_sec)}</b></td>
-        <td>${st}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--muted)">Chưa có phiên truy cập</td></tr>';
-  }
-}
-
-function toggleRow(id){
-  const el = document.getElementById(id);
-  if(el) el.style.display = el.style.display === 'none' ? 'table-row' : 'none';
-}
-
-/* ==================== LERN-MATRIX ==================== */
-function mxStatusOf(themes, itemId){
-  if(!themes) return '';
-  const t = themes['bfk1:' + String(itemId).toLowerCase()] || themes['bfk1:' + itemId];
-  return (t && t.status) || '';
-}
-
-function mxColumns(){
-  const cat = window.BFK1_CATALOG || [];
-  if(_mxTab === 'all'){
-    const out = [];
-    cat.forEach(g => (g.items || []).forEach(it => out.push(Object.assign({ _g: g.badge }, it))));
-    return out;
-  }
-  const g = cat.find(x => x.id === _mxTab);
-  return g ? (g.items || []).map(it => Object.assign({ _g: g.badge }, it)) : [];
-}
-
-function renderMatrix(players){
-  const proPlayers = (players || []).filter(p => {
-    const t = _roleMap[String(p.player||'').toLowerCase()] || 'free';
-    return t === 'paid' || t === 'super';
-  }).map(p => ({ player: p.player, themes: p.themes || {} }));
-
-  const cat = window.BFK1_CATALOG || [];
-  const tabs = [{ id: 'all', label: 'Tất cả (' + cat.reduce((n, g) => n + (g.items || []).length, 0) + ')' }]
-    .concat(cat.map(g => ({ id: g.id, label: g.badge + ' (' + (g.items || []).length + ')' })));
-
-  const box = document.getElementById('mxTabs');
-  if(box){
-    box.innerHTML = tabs.map(t => `<button type="button" class="mx-tab ${t.id===_mxTab?'active':''}" onclick="setMxTab('${t.id}')">${escH(t.label)}</button>`).join('');
-  }
-
-  const host = document.getElementById('mxScroll');
-  if(!host) return;
-  const cols = mxColumns();
-  if(!proPlayers.length){ host.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted)">Chưa có học viên Pro có dữ liệu tiến độ.</div>'; return; }
-  if(!cols.length){ host.innerHTML = '<div style="padding:16px;text-align:center;color:var(--muted)">Không có bài học trong nhóm này.</div>'; return; }
-
-  let head = '<tr><th class="mx-namecol">Học viên</th><th style="padding:6px 8px">% Xong</th>';
-  cols.forEach(c => {
-    head += `<th class="mx-cell" title="${escH(c.name)}"><span class="mx-vh">${escH((c.name||c.id).replace(/·.*$/,'').trim().slice(0,16))}</span></th>`;
-  });
-  head += '</tr>';
-
-  const rows = proPlayers.map(p => {
-    let done = 0;
-    cols.forEach(c => { if(mxStatusOf(p.themes, c.id) === 'done') done++; });
-    const pct = cols.length ? Math.round(done / cols.length * 100) : 0;
-    return { p, done, pct };
-  }).sort((a, b) => b.pct - a.pct);
-
-  const MX_CLS = { done: 'd-done', learning: 'd-learn', seen: 'd-seen' };
-  const body = rows.map(r => {
-    let tds = `<td class="mx-namecol"><b>${escH(r.p.player)}</b></td><td style="padding:4px 8px;font-weight:700;color:${r.pct>=70?'var(--ok)':'var(--accent)'}">${r.pct}% <small style="color:var(--muted);font-weight:400">(${r.done}/${cols.length})</small></td>`;
-    cols.forEach(c => {
-      const st = mxStatusOf(r.p.themes, c.id);
-      const cls = MX_CLS[st] || 'd-none';
-      tds += `<td class="mx-cell"><span class="mx-dot ${cls}" title="${escH(r.p.player)} · ${escH(c.name)}"></span></td>`;
-    });
-    return `<tr>${tds}</tr>`;
-  }).join('');
-
-  host.innerHTML = `<table class="mx"><thead>${head}</thead><tbody>${body}</tbody></table>`;
-}
-
-function setMxTab(tId){
-  _mxTab = tId;
-  if(_adminStats) renderMatrix(_adminStats.players || []);
-}
-
-/* ==================== 4. LID & FUEHRERSCHEIN ==================== */
-function renderLid(){
-  if(!_adminStats) return;
-  const s = _adminStats;
-  const tbody = document.getElementById('lidTableBody');
-  if(!tbody) return;
-
-  const lidList = [];
-  let lidCount = 0;
-  let fuehrerCount = 0;
-  let arenaCount = 0;
-
-  (s.quizzes || []).forEach(q => {
-    const subj = String(q.subject || '').toLowerCase();
-    const isLid = subj.includes('lid') || subj.includes('leben');
-    const isFuehrer = subj.includes('fuehrer') || subj.includes('führerschein');
-    const isArena = subj.includes('arena') || subj.includes('challenge');
-
-    if(isLid || isFuehrer || isArena){
-      if(isLid) lidCount++;
-      if(isFuehrer) fuehrerCount++;
-      if(isArena) arenaCount++;
-
-      let typeTag = '<span class="tag tag-muted">Khác</span>';
-      if(isLid) typeTag = '<span class="tag tag-ok">LiD</span>';
-      else if(isFuehrer) typeTag = '<span class="tag">Bằng lái</span>';
-      else if(isArena) typeTag = '<span class="tag tag-bad">Arena</span>';
-
-      lidList.push({
-        player: q.player,
-        typeTag: typeTag,
-        quiz: q.quiz || 'Bài thi',
-        correct: q.correct || 0,
-        total: q.total || 0,
-        pct: q.pct || 0,
-        attempts: q.attempts || 1,
-        at: q.at || q.updated_at
-      });
-    }
-  });
-
-  document.getElementById('kpiLidCount').textContent = lidCount + ' lượt';
-  document.getElementById('kpiFuehrerCount').textContent = fuehrerCount + ' lượt';
-  document.getElementById('kpiArenaCount').textContent = arenaCount + ' lượt';
-
-  lidList.sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0));
-
-  tbody.innerHTML = lidList.slice(0, 50).map(x => `<tr>
-    <td style="font-weight:700">${escH(x.player)}</td>
-    <td>${x.typeTag}</td>
-    <td>${escH(x.quiz)}</td>
-    <td><b>${x.correct}/${x.total}</b></td>
-    <td><span class="tag ${x.pct>=70?'tag-ok':'tag-bad'}">${x.pct}%</span></td>
-    <td>${x.attempts}</td>
-    <td>${fmt(x.at)}</td>
-  </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--muted)">Chưa có dữ liệu thi LiD hoặc Bằng lái</td></tr>';
-}
-
-/* ==================== 5. HỌC VIÊN & PHÂN QUYỀN (HỢP NHẤT 3 TRONG 1) ==================== */
-function filterAccessList(mode){
-  _accessFilterMode = mode;
-  ['all', 'ka', 'excel', 'pro'].forEach(m => {
-    const el = document.getElementById('af' + m.charAt(0).toUpperCase() + m.slice(1));
-    if(el) el.classList.toggle('active', m === mode);
-  });
-  renderAccessTable();
-}
-
-function renderAccessTable(){
-  const tbody = document.getElementById('accessTableBody');
-  if(!tbody || !_adminStats) return;
-
-  const search = (document.getElementById('accessSearchInp')?.value || '').trim().toLowerCase();
-  const players = _adminStats.players || [];
-
-  const known = new Set();
-  const allNicks = [];
-
-  players.forEach(p => {
-    const nick = String(p.player || '').trim();
-    if(nick && !known.has(nick.toLowerCase())){
-      known.add(nick.toLowerCase());
-      allNicks.push({ player: nick, last_seen: p.last_seen });
-    }
-  });
-
-  _kaWhitelistSet.forEach(nick => {
-    if(nick && !known.has(nick.toLowerCase())){
-      known.add(nick.toLowerCase());
-      allNicks.push({ player: nick, last_seen: null });
-    }
-  });
-  _excelWhitelistSet.forEach(nick => {
-    if(nick && !known.has(nick.toLowerCase())){
-      known.add(nick.toLowerCase());
-      allNicks.push({ player: nick, last_seen: null });
-    }
-  });
-
-  let list = allNicks.map(item => {
-    const nLow = item.player.toLowerCase();
-    const tier = _roleMap[nLow] || 'free';
-    const isKa = _kaWhitelistSet.has(nLow);
-    const isExcel = _excelWhitelistSet.has(nLow);
-    return { player: item.player, last_seen: item.last_seen, tier, isKa, isExcel };
-  });
-
-  document.getElementById('cAccessAll').textContent = list.length;
-  document.getElementById('cAccessKa').textContent = list.filter(x => x.isKa).length;
-  document.getElementById('cAccessExcel').textContent = list.filter(x => x.isExcel).length;
-  document.getElementById('cAccessPro').textContent = list.filter(x => x.tier === 'paid' || x.tier === 'super').length;
-
-  if(search){
-    list = list.filter(x => x.player.toLowerCase().includes(search));
-  }
-
-  if(_accessFilterMode === 'ka'){
-    list = list.filter(x => x.isKa);
-  } else if(_accessFilterMode === 'excel'){
-    list = list.filter(x => x.isExcel);
-  } else if(_accessFilterMode === 'pro'){
-    list = list.filter(x => x.tier === 'paid' || x.tier === 'super');
-  }
-
-  if(!list.length){
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Chưa có tài khoản nào phù hợp.</td></tr>';
-    return;
-  }
-
-  list.sort((a, b) => a.player.localeCompare(b.player));
-
-  tbody.innerHTML = list.map(item => {
-    const kaBtn = item.isKa
-      ? `<button type="button" class="toggle-btn on" onclick="toggleKaAccess('${escH(item.player)}', false)">Đã mở khóa</button>`
-      : `<button type="button" class="toggle-btn off" onclick="toggleKaAccess('${escH(item.player)}', true)">Khóa</button>`;
-
-    const excelBtn = item.isExcel
-      ? `<button type="button" class="toggle-btn on" onclick="toggleExcelAccess('${escH(item.player)}', false)">Đã cấp Excel</button>`
-      : `<button type="button" class="toggle-btn off" onclick="toggleExcelAccess('${escH(item.player)}', true)">Khóa</button>`;
-
-    const tierBadge = `<span class="tag-tier ${item.tier}">${TIER_LABEL[item.tier]}</span>`;
-    const tierSwitch = item.tier === 'free'
-      ? `<button type="button" class="mini ghost" onclick="quickRole('${escH(item.player)}', 'paid')">→ Lên Pro</button>`
-      : `<button type="button" class="mini ghost" onclick="quickRole('${escH(item.player)}', 'free')">→ Về Basic</button>`;
-
-    const initial = escH((item.player || '?').charAt(0).toUpperCase());
-
-    return `<tr>
-      <td style="font-weight:700">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="user-avatar">${initial}</span>
-          <span>${escH(item.player)}</span>
-        </div>
-      </td>
-      <td>
-        <div style="display:flex;align-items:center;gap:6px">
-          ${tierBadge}
-          ${tierSwitch}
-        </div>
-      </td>
-      <td>${kaBtn}</td>
-      <td>${excelBtn}</td>
-      <td style="color:var(--muted);font-size:0.86em">${item.last_seen ? fmt(item.last_seen) : '—'}</td>
-      <td style="color:var(--muted);font-size:0.86em">—</td>
-    </tr>`;
-  }).join('');
-}
-
-async function quickRole(player, tier){
-  showAccessErr('');
-  try {
-    await Access.setRole(player, tier, 'super:dashboard', '');
-    _roleMap[player.toLowerCase()] = tier;
-    renderAccessTable();
-    showAccessMsg(`Đã đổi hạng tài khoản "${player}" thành ${TIER_LABEL[tier]}!`);
-    loadAllData();
-  } catch(e){ showAccessErr(e.message || String(e)); }
-}
-
-async function toggleKaAccess(player, allowed){
-  showAccessErr('');
-  try {
-    await Access.setKaAllowed(player, allowed, 'admin:dashboard');
-    if(allowed) _kaWhitelistSet.add(player.toLowerCase());
-    else _kaWhitelistSet.delete(player.toLowerCase());
-    renderAccessTable();
-    showAccessMsg(allowed ? `Đã mở khóa Klassenarbeit cho "${player}"` : `Đã khóa Klassenarbeit của "${player}"`);
-  } catch(e){ showAccessErr(e.message || String(e)); }
-}
-
-async function toggleExcelAccess(player, allowed){
-  showAccessErr('');
-  try {
-    await Access.setExcelAllowed(player, allowed, 'admin:dashboard');
-    if(allowed) _excelWhitelistSet.add(player.toLowerCase());
-    else _excelWhitelistSet.delete(player.toLowerCase());
-    renderAccessTable();
-    showAccessMsg(allowed ? `Đã cấp quyền bài học Excel cho "${player}"` : `Đã khóa quyền Excel của "${player}"`);
-  } catch(e){ showAccessErr(e.message || String(e)); }
-}
-
-async function quickGrantUser(){
-  const inp = document.getElementById('quickNick');
-  const nick = (inp ? inp.value : '').trim();
-  const tier = document.getElementById('quickTier').value;
-  showAccessErr('');
-  if(!nick){ showAccessErr('Vui lòng nhập Nickname học viên'); return; }
-
-  try {
-    await Access.setRole(nick, tier, 'super:dashboard', 'Cấp nhanh');
-    await Access.setKaAllowed(nick, true, 'admin:dashboard');
-    await Access.setExcelAllowed(nick, true, 'admin:dashboard');
-
-    _roleMap[nick.toLowerCase()] = tier;
-    _kaWhitelistSet.add(nick.toLowerCase());
-    _excelWhitelistSet.add(nick.toLowerCase());
-
-    inp.value = '';
-    renderAccessTable();
-    showAccessMsg(`Đã cấp đầy đủ quyền (Hạng ${TIER_LABEL[tier]} + Klassenarbeit + Excel) cho "${nick}"!`);
-  } catch(e){ showAccessErr(e.message || String(e)); }
-}
-
-async function batchGrantAll(allowed){
-  const act = allowed ? 'Mở khóa Klassenarbeit cho TẤT CẢ học viên?' : 'Khóa Klassenarbeit của TẤT CẢ học viên?';
-  if(!confirm(act)) return;
-  showAccessErr('');
-  try {
-    const nicks = (_adminStats.players || []).map(p => p.player);
-    await Access.batchSetKaAllowed(nicks, allowed, 'admin:dashboard');
-    if(allowed) nicks.forEach(n => _kaWhitelistSet.add(n.toLowerCase()));
-    else _kaWhitelistSet.clear();
-    renderAccessTable();
-    showAccessMsg(allowed ? 'Đã mở khóa Klassenarbeit cho tất cả học viên!' : 'Đã khóa Klassenarbeit toàn bộ!');
-  } catch(e){ showAccessErr(e.message || String(e)); }
-}
-
-async function batchGrantExcelAll(allowed){
-  const act = allowed ? 'Cấp quyền 19 bài Excel BfK-Extra cho TẤT CẢ học viên?' : 'Khóa quyền Excel của TẤT CẢ học viên?';
-  if(!confirm(act)) return;
-  showAccessErr('');
-  try {
-    const nicks = (_adminStats.players || []).map(p => p.player);
-    await Access.batchSetExcelAllowed(nicks, allowed, 'admin:dashboard');
-    if(allowed) nicks.forEach(n => _excelWhitelistSet.add(n.toLowerCase()));
-    else _excelWhitelistSet.clear();
-    renderAccessTable();
-    showAccessMsg(allowed ? 'Đã cấp quyền Excel cho tất cả học viên!' : 'Đã khóa quyền Excel toàn bộ!');
-  } catch(e){ showAccessErr(e.message || String(e)); }
-}
-
-function showAccessErr(m){
-  const el = document.getElementById('accessErr');
-  if(!el) return;
-  if(!m){ el.classList.remove('show'); el.textContent = ''; return; }
-  el.textContent = m; el.classList.add('show');
-}
-
-function showAccessMsg(m){
-  const el = document.getElementById('accessMsg');
-  if(el){ el.textContent = m; setTimeout(() => { if(el.textContent===m) el.textContent=''; }, 4000); }
-}
-
-/* ==================== 6. GÓP Ý & BÁO LỖI (FEEDBACK) ==================== */
-async function loadFeedbackList(force){
-  const tbody = document.getElementById('feedbackBody');
-  if(!tbody) return;
-  if(force) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">Đang làm mới dữ liệu...</td></tr>';
-  try {
-    if(window.LearnDB && LearnDB.listFeedbacks){
-      _allFeedbacks = await LearnDB.listFeedbacks(150);
-    } else {
-      _allFeedbacks = [];
-    }
-    renderFeedbackTable();
-  } catch(e){
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--bad)">Lỗi: ' + escH(e.message || e) + '</td></tr>';
-  }
-}
-
-function filterFeedbackList(status){
-  _fbFilter = status;
-  ['all', 'new', 'resolved'].forEach(s => {
-    const b = document.getElementById('fbFilter' + s.charAt(0).toUpperCase() + s.slice(1));
-    if(b) b.classList.toggle('active', s === status);
-  });
-  renderFeedbackTable();
-}
-
-function renderFeedbackTable(){
-  const tbody = document.getElementById('feedbackBody');
-  if(!tbody) return;
-
-  const total = _allFeedbacks.length;
-  const newCount = _allFeedbacks.filter(f => f.status === 'new').length;
-  const resCount = _allFeedbacks.filter(f => f.status === 'resolved').length;
-
-  document.getElementById('fbCountAll').textContent = total;
-  document.getElementById('fbCountNew').textContent = newCount;
-  document.getElementById('fbCountResolved').textContent = resCount;
-  document.getElementById('fbNavBadge').textContent = newCount;
-
-  const list = _allFeedbacks.filter(f => {
-    if(_fbFilter === 'new') return f.status === 'new';
-    if(_fbFilter === 'resolved') return f.status === 'resolved';
-    return true;
-  });
-
-  if(!list.length){
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted)">Không có phản hồi nào trong mục này.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = list.map(f => {
-    const isRes = f.status === 'resolved';
-    const statusTag = isRes ? '<span class="tag tag-ok">Đã sửa</span>' : '<span class="tag tag-bad">Mới</span>';
-    const actBtn = !isRes
-      ? `<button type="button" class="mini" onclick="setFbStatus('${escH(f.key)}', 'resolved')">Đã sửa</button>`
-      : `<button type="button" class="mini ghost" onclick="setFbStatus('${escH(f.key)}', 'new')">Mở lại</button>`;
-
-    return `<tr>
-      <td style="white-space:nowrap;font-size:0.86em;color:var(--muted)">${fmt(f.createdAt)}</td>
-      <td><strong>${escH(f.target)}</strong></td>
-      <td><span class="tag">${escH(f.tag)}</span></td>
-      <td style="line-height:1.4">${escH(f.comment)}</td>
-      <td style="font-weight:700">${escH(f.player)}</td>
-      <td style="white-space:nowrap">
-        ${statusTag} ${actBtn}
-        <button type="button" class="mini ghost" style="color:var(--bad)" onclick="delFb('${escH(f.key)}')">Xoá</button>
-      </td>
-    </tr>`;
-  }).join('');
-}
-
-async function setFbStatus(key, status){
-  if(window.LearnDB && LearnDB.updateFeedbackStatus){
-    await LearnDB.updateFeedbackStatus(key, status);
-    const target = _allFeedbacks.find(f => f.key === key);
-    if(target) target.status = status;
-    renderFeedbackTable();
-  }
-}
-
-async function delFb(key){
-  if(!confirm('Bạn có chắc muốn xoá phản hồi này khỏi hệ thống?')) return;
-  if(window.LearnDB && LearnDB.deleteFeedback){
-    await LearnDB.deleteFeedback(key);
-    _allFeedbacks = _allFeedbacks.filter(f => f.key !== key);
-    renderFeedbackTable();
-  }
-}
-
-/* ==================== 7. CẤU HÌNH & MỤC TIÊU (SETTINGS) ==================== */
-function loadGoalSettings(){
-  if(!_adminStats) return;
-  const goalSec = Number(_adminStats.daily_goal_sec) || 3600;
-  const goalMin = Math.round(goalSec / 60);
-  const inp = document.getElementById('goalMin');
-  if(inp && !inp.value) inp.value = goalMin;
-  const meta = document.getElementById('goalMeta');
-  if(meta) meta.textContent = `Mục tiêu hiện tại: ${goalMin} phút / ngày (${fmtDur(goalSec)}) cho toàn bộ học viên.`;
-}
-
-document.getElementById('btnSaveGoal').onclick = async () => {
-  const min = Number(document.getElementById('goalMin').value) || 60;
-  try {
-    await LearnDB.setAdminGoal(min * 60, 'admin:dashboard');
-    document.getElementById('goalMeta').textContent = `Mục tiêu hiện tại: ${min} phút / ngày.`;
-    alert('Đã lưu mục tiêu học tập ngày!');
-    await loadAllData();
-  } catch(e){ alert('Lỗi: ' + (e.message || e)); }
-};
-
-async function loadPaidCode(){
-  if(!window.Access) return;
-  try {
-    const c = await Access.getPaidCode();
-    const inp = document.getElementById('paidCode');
-    if(inp && !inp.value) inp.value = c || '';
-  } catch(_){}
-}
-
-document.getElementById('btnSavePaid').onclick = async () => {
-  const code = (document.getElementById('paidCode').value || '').trim();
-  const err = document.getElementById('codeErr');
-  const msg = document.getElementById('codeMsg');
-  err.classList.remove('show'); msg.textContent = '';
-  try {
-    await Access.setPaidCode(code, 'super:dashboard');
-    msg.textContent = 'Đã lưu mã Pro-Code!';
-  } catch(e){ err.textContent = e.message || String(e); err.classList.add('show'); }
-};
-
-document.getElementById('btnSavePass').onclick = async () => {
-  const pw = document.getElementById('newAdminPass').value || '';
-  const err = document.getElementById('codeErr');
-  const msg = document.getElementById('codeMsg');
-  err.classList.remove('show'); msg.textContent = '';
-  try {
-    await Access.setSuperPassword(pw, 'super:dashboard');
-    document.getElementById('newAdminPass').value = '';
-    msg.textContent = 'Mật khẩu Admin đã được đổi thành công!';
-  } catch(e){ err.textContent = e.message || String(e); err.classList.add('show'); }
-};
-
-const MANI_LABEL = {
-  'theme:list': 'Danh sách bài học (Themenliste)',
-  'theme:basic': 'Kiến thức cơ bản trong bài',
-  'theme:full': 'Toàn bộ nội dung sâu trong bài',
-  'theme:pages': 'Ảnh scan tài liệu & đề thi',
-  'theme:flashcards': 'Thẻ nhớ từ vựng (Flashcards)',
-  'questionbank:excel': 'Ngân hàng câu hỏi Excel',
-  'quiz:demo': 'Làm thử Quiz (Demo)',
-  'quiz:full': 'Làm đầy đủ toàn bộ Quiz',
-  'training': 'Luyện thi (Prüfungstraining)',
-  'zusammenfassung': 'Tóm tắt trọng tâm ôn thi',
-  'pruefungen': 'Đề thi & Hướng dẫn giải (Lösungen)',
-  'pruefungsplan': 'Kế hoạch ôn thi (Prüfungsplan)',
-  'challenge': 'Đấu trường đối kháng (Challenge)',
-  'admin': 'Bảng điều khiển Admin'
-};
-
-async function loadManifestUI(){
-  if(!window.Access) return;
-  try { await Access.loadManifest(); }catch(_){}
-  const m = Access.manifest();
-  const box = document.getElementById('manifestBox');
-  if(!box) return;
-
-  box.innerHTML = Object.keys(Access.DEFAULT_MANIFEST).map(k => {
-    const cur = m[k] || 'free';
-    const dis = k === 'admin' ? ' disabled' : '';
-    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--surface-soft);border:1px solid var(--line-light);border-radius:8px;font-size:0.84em">
-      <span>${escH(MANI_LABEL[k] || k)}</span>
-      <select data-mani="${k}" ${dis} style="width:110px;margin:0;padding:4px 6px;font-size:0.85em">
-        ${['free', 'paid', 'super'].map(t => `<option value="${t}" ${t===cur?'selected':''}>${TIER_LABEL[t]}</option>`).join('')}
-      </select>
-    </div>`;
-  }).join('');
-}
-
-document.getElementById('btnSaveManifest').onclick = async () => {
-  const msg = document.getElementById('maniMsg');
-  const patch = {};
-  document.querySelectorAll('[data-mani]').forEach(s => { patch[s.getAttribute('data-mani')] = s.value; });
-  msg.textContent = 'Đang lưu...';
-  try {
-    await Access.saveManifest(patch, 'super:dashboard');
-    msg.textContent = 'Đã cập nhật ma trận phân quyền tính năng!';
-  } catch(e){ msg.textContent = 'Lỗi: ' + (e.message || e); }
-};
-</script>
+<!-- ===== USER DETAIL DRAWER ===== -->
+<div class="adm-scrim" id="admDrawerScrim"></div>
+<aside class="adm-drawer" id="admUserDrawer" role="dialog" aria-label="Benutzerdetails">
+  <div class="adm-drawer__head">
+    <div class="adm-user-cell" id="drawerUserHead"></div>
+    <button type="button" class="adm-btn adm-btn--icon" id="drawerCloseBtn" aria-label="Schließen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="adm-drawer__body" id="drawerBody"></div>
+</aside>
+
+<div id="admToast" role="status" aria-live="polite"></div>
+
+<script src="./js/admin-v2.js?v=3" defer></script>
 </body>
 </html>

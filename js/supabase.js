@@ -2373,8 +2373,9 @@ function clean(s) {
     const key = ACCT_PREFIX + slug;
     const pwHash = hashPassword(slug, rawPass);
 
-    let existing = null;
-    try { existing = await getConfig(key); } catch (_) {}
+    let existingRow = null;
+    try { existingRow = await getConfig(key); } catch (_) {}
+    const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
     if (existing && existing.pwHash) {
       throw new Error('Dieser Benutzername existiert bereits — bitte zu „Anmelden“ wechseln.');
     }
@@ -2404,8 +2405,13 @@ function clean(s) {
     const key = ACCT_PREFIX + slug;
     const pwHash = hashPassword(slug, rawPass);
 
-    let existing = null;
-    try { existing = await getConfig(key); } catch (_) {}
+    let existingRow = null;
+    try { existingRow = await getConfig(key); } catch (_) {}
+    const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
+
+    if (existing && existing.disabled) {
+      throw new Error('Dieses Konto wurde vom Administrator gesperrt.');
+    }
 
     if (existing && existing.pwHash) {
       if (existing.pwHash !== pwHash) {
@@ -2413,6 +2419,7 @@ function clean(s) {
       }
       authSetLocalAccount({
         username: existing.username || rawUser,
+        displayName: existing.displayName || existing.username || rawUser,
         slug: slug,
         provider: existing.provider || 'password',
         avatar: existing.avatar || '',
@@ -2449,10 +2456,12 @@ function clean(s) {
     if (!rawUser || rawPass.length < 1) throw new Error('Bitte neues Passwort eingeben.');
     const slug = clean(rawUser.toLowerCase());
     const key = ACCT_PREFIX + slug;
-    let existing = null;
-    try { existing = await getConfig(key); } catch (_) {}
+    let existingRow = null;
+    try { existingRow = await getConfig(key); } catch (_) {}
+    const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
     const updated = Object.assign({
       username: rawUser,
+      displayName: rawUser,
       slug: slug,
       provider: 'password',
       avatar: '',
@@ -2471,8 +2480,9 @@ function clean(s) {
     if (!rawUser) throw new Error('Nicht angemeldet.');
     const slug = clean(rawUser.toLowerCase());
     const key = ACCT_PREFIX + slug;
-    let existing = null;
-    try { existing = await getConfig(key); } catch (_) {}
+    let existingRow = null;
+    try { existingRow = await getConfig(key); } catch (_) {}
+    const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
     const localCur = authGetAccount() || {};
     const merged = Object.assign({
       username: rawUser,
@@ -2543,6 +2553,94 @@ function clean(s) {
     }
   }
 
+  async function authListAccounts() {
+    const rows = await listConfig(ACCT_PREFIX + '%', 500);
+    return (rows || []).map(function (r) {
+      const v = (r && r.value) || {};
+      return {
+        key: r.key,
+        username: v.username || v.slug || '',
+        displayName: v.displayName || v.username || v.slug || '',
+        slug: v.slug || clean(String(v.username || '').toLowerCase()),
+        provider: v.provider || 'password',
+        email: v.email || '',
+        avatar: v.avatar || '',
+        disabled: !!v.disabled,
+        hasPassword: !!v.pwHash,
+        createdAt: v.createdAt || r.updated_at || '',
+        updatedAt: v.updatedAt || r.updated_at || ''
+      };
+    }).filter(function (a) { return !!a.username; });
+  }
+
+  async function authAdminCreateAccount(username, password, displayName) {
+    const rawUser = String(username || '').trim().slice(0, 32);
+    const rawPass = String(password || '');
+    if (rawUser.length < 2) throw new Error('Benutzername muss mindestens 2 Zeichen lang sein.');
+    if (rawPass.length < 1) throw new Error('Bitte ein Passwort eingeben.');
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    const now = new Date().toISOString();
+    const record = {
+      username: rawUser,
+      displayName: String(displayName || rawUser).trim().slice(0, 36) || rawUser,
+      slug: slug,
+      provider: 'password',
+      pwHash: hashPassword(slug, rawPass),
+      avatar: '',
+      email: '',
+      disabled: false,
+      createdAt: now,
+      updatedAt: now
+    };
+    await upsertConfig(key, record);
+    // Ensure a player profile row exists too so user appears immediately in stats
+    const pKey = playerKey(rawUser);
+    let pRow = null;
+    try { pRow = await getConfig(pKey); } catch (_) {}
+    if (!pRow || !pRow.value) {
+      try {
+        await upsertConfig(pKey, {
+          player: rawUser,
+          created_at: now,
+          last_seen: now,
+          visits: 0,
+          quiz_attempts: 0,
+          total_duration_sec: 0,
+          daily_duration_sec: 0,
+          quizzes: {},
+          themes: {},
+          app: 'on-thi'
+        });
+      } catch (_) {}
+    }
+    return record;
+  }
+
+  async function authAdminSetDisabled(username, disabled) {
+    const rawUser = String(username || '').trim();
+    if (!rawUser) throw new Error('Benutzername fehlt.');
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    let existingRow = null;
+    try { existingRow = await getConfig(key); } catch (_) {}
+    const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
+    const updated = Object.assign({
+      username: rawUser,
+      displayName: rawUser,
+      slug: slug,
+      provider: 'password',
+      avatar: '',
+      email: '',
+      createdAt: new Date().toISOString()
+    }, existing || {}, {
+      disabled: !!disabled,
+      updatedAt: new Date().toISOString()
+    });
+    await upsertConfig(key, updated);
+    return updated;
+  }
+
   global.LearnDB = {
     url: SB_URL,
     authRegister,
@@ -2554,6 +2652,9 @@ function clean(s) {
     authLogout,
     authStartGoogle,
     authHandleGoogleCallback,
+    authListAccounts,
+    authAdminCreateAccount,
+    authAdminSetDisabled,
     getConfig,
     upsertConfig,
     listConfig,
