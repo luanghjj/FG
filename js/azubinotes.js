@@ -649,7 +649,7 @@
     });
   }
 
-  /* ===== 10 GoodNotes-style Paper & Study Templates ===== */
+  /* ===== 18 GoodNotes-style Paper, Study & Digital Planner Templates ===== */
   const PAPER_TEMPLATES = [
     { id: 'lined', group: 'basic', name: 'Liniert (Standard)', sub: 'Liniert mit Rand' },
     { id: 'lined-wide', group: 'basic', name: 'Liniert (Breit)', sub: 'Großer Zeilenabstand' },
@@ -660,7 +660,15 @@
     { id: 'vocab', group: 'study', name: 'Vokabeltabelle DE ↔ VI', sub: '3 Spalten: DE · VI · Beispiel' },
     { id: 'rechnung', group: 'study', name: 'Fachrechnen-Blatt', sub: 'Aufgabe · Rechenfeld · Antwort' },
     { id: 'mindmap', group: 'study', name: 'Mindmap-Vorlage', sub: '4 Hauptäste' },
-    { id: 'weekly', group: 'study', name: 'Wochen-Lernplan', sub: 'Mo – So · Wochenziele' }
+    { id: 'spaced', group: 'study', name: 'Spaced Repetition', sub: '1 · 3 · 7 · 14 · 30 Tage' },
+    { id: 'recall', group: 'study', name: 'Active Recall', sub: 'Frage · Antwort · Status' },
+    { id: 'feynman', group: 'study', name: 'Feynman-Blatt', sub: '4 Schritte einfach erklären' },
+    { id: 'grammatik', group: 'study', name: 'Deutsch-Grammatik', sub: 'Verben · Fälle · Beispiele' },
+    { id: 'weekly', group: 'planner', name: 'Wochen-Lernplan', sub: 'Mo – So · Wochenziele' },
+    { id: 'daily', group: 'planner', name: 'Tagesplaner Pro', sub: '06–22 Uhr · Top 3 · To-Do' },
+    { id: 'monthly', group: 'planner', name: 'Monatskalender', sub: '7×5 Raster · Ziele · Termine' },
+    { id: 'habit', group: 'planner', name: 'Habit Tracker', sub: '31 Tage × 10 Gewohnheiten' },
+    { id: 'focus', group: 'planner', name: 'Fokus / ADHD Planer', sub: 'Brain Dump · Pomodoro · Top 3' }
   ];
 
   function paperLabel(p) {
@@ -719,6 +727,31 @@
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 2; c++) {
           inner += '<rect x="' + (6 + c * 35) + '" y="' + (8 + r * 23) + '" width="31" height="19" rx="2" fill="' + (r === 3 && c === 1 ? soft : 'none') + '" stroke="' + (r === 3 && c === 1 ? accent : stroke) + '" stroke-width="0.8"/>';
+        }
+      }
+    } else if (id === 'spaced' || id === 'habit') {
+      inner += '<rect x="5" y="6" width="68" height="10" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
+      for (let y = 22; y < 98; y += 11) inner += '<line x1="5" y1="' + y + '" x2="73" y2="' + y + '" stroke="' + stroke + '" stroke-width="0.6"/>';
+      for (let x = 28; x < 74; x += 9) inner += '<line x1="' + x + '" y1="18" x2="' + x + '" y2="96" stroke="' + stroke + '" stroke-width="0.6"/>';
+    } else if (id === 'recall' || id === 'grammatik') {
+      inner += '<rect x="5" y="6" width="68" height="12" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
+        + '<line x1="39" y1="18" x2="39" y2="98" stroke="' + accent + '" stroke-width="0.9"/>';
+      for (let y = 26; y < 98; y += 10) inner += '<line x1="5" y1="' + y + '" x2="73" y2="' + y + '" stroke="' + stroke + '" stroke-width="0.6"/>';
+    } else if (id === 'feynman' || id === 'focus') {
+      inner += '<rect x="5" y="6" width="68" height="18" rx="3" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
+        + '<rect x="5" y="28" width="32" height="32" rx="3" fill="none" stroke="' + stroke + '" stroke-width="0.8"/>'
+        + '<rect x="41" y="28" width="32" height="32" rx="3" fill="none" stroke="' + stroke + '" stroke-width="0.8"/>'
+        + '<rect x="5" y="64" width="68" height="32" rx="3" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
+    } else if (id === 'daily') {
+      inner += '<rect x="5" y="6" width="68" height="12" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
+        + '<rect x="5" y="22" width="32" height="76" rx="2" fill="none" stroke="' + accent + '" stroke-width="0.7"/>'
+        + '<rect x="41" y="22" width="32" height="34" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.7"/>'
+        + '<rect x="41" y="60" width="32" height="38" rx="2" fill="none" stroke="' + stroke + '" stroke-width="0.7"/>';
+    } else if (id === 'monthly') {
+      inner += '<rect x="5" y="6" width="68" height="10" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 7; c++) {
+          inner += '<rect x="' + (5 + c * 9.7) + '" y="' + (20 + r * 14) + '" width="8.5" height="12" rx="1" fill="none" stroke="' + stroke + '" stroke-width="0.5"/>';
         }
       }
     }
@@ -845,6 +878,157 @@
         + boxes
         + '</svg>';
     }
+    if (id === 'spaced') {
+      let rows = '';
+      for (let y = 148; y < 1070; y += 44) {
+        rows += '<line x1="36" y1="' + y + '" x2="758" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+        for (let c = 0; c < 5; c++) {
+          rows += '<rect x="' + (438 + c * 62) + '" y="' + (y - 31) + '" width="18" height="18" rx="4" stroke="' + acc + '" stroke-width="1.2"/>';
+        }
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">SPACED REPETITION TRACKER (1 · 3 · 7 · 14 · 30 TAGE)</text>'
+        + '<rect x="36" y="94" width="722" height="36" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<text x="50" y="117" fill="' + txt + '" font-size="12" font-weight="700">THEMA / LERNFELD</text>'
+        + '<text x="434" y="117" fill="' + txt + '" font-size="11" font-weight="700">T+1</text>'
+        + '<text x="496" y="117" fill="' + txt + '" font-size="11" font-weight="700">T+3</text>'
+        + '<text x="558" y="117" fill="' + txt + '" font-size="11" font-weight="700">T+7</text>'
+        + '<text x="616" y="117" fill="' + txt + '" font-size="11" font-weight="700">T+14</text>'
+        + '<text x="678" y="117" fill="' + txt + '" font-size="11" font-weight="700">T+30</text>'
+        + '<line x1="416" y1="94" x2="416" y2="1080" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<rect x="36" y="94" width="722" height="986" stroke="' + acc + '" stroke-width="1.4"/>'
+        + rows + '</svg>';
+    }
+    if (id === 'recall') {
+      let rows = '';
+      for (let y = 160; y < 1080; y += 52) rows += '<line x1="36" y1="' + y + '" x2="758" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">ACTIVE RECALL · PRÜFUNGSFRAGEN &amp; ANTWORTEN</text>'
+        + '<rect x="36" y="94" width="722" height="36" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<text x="52" y="117" fill="' + txt + '" font-size="12" font-weight="700">FRAGE / STICHWORT</text>'
+        + '<text x="392" y="117" fill="' + txt + '" font-size="12" font-weight="700">ANTWORT / ERKLÄRUNG</text>'
+        + '<line x1="376" y1="94" x2="376" y2="1082" stroke="' + acc + '" stroke-width="1.5"/>'
+        + '<rect x="36" y="94" width="722" height="988" stroke="' + acc + '" stroke-width="1.4"/>'
+        + rows + '</svg>';
+    }
+    if (id === 'feynman') {
+      const titles = ['1. THEMA & KERNKONZEPT', '2. EINFACH ERKLÄREN (WIE FÜR EIN KIND)', '3. WISSENSLÜCKEN & SCHWIERIGE PUNKTE', '4. KURZE ZUSAMMENFASSUNG & MERKSATZ'];
+      let boxes = '';
+      for (let i = 0; i < 4; i++) {
+        const y = 96 + i * 246;
+        boxes += '<rect x="36" y="' + y + '" width="722" height="228" rx="12" fill="' + (i === 0 || i === 3 ? fill : 'none') + '" stroke="' + acc + '" stroke-width="1.4"/>'
+          + '<text x="54" y="' + (y + 26) + '" fill="' + txt + '" font-size="12.5" font-weight="700">' + titles[i] + '</text>';
+        for (let ly = y + 60; ly < y + 216; ly += 34) boxes += '<line x1="52" y1="' + ly + '" x2="742" y2="' + ly + '" stroke="' + ln + '" stroke-width="1"/>';
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">FEYNMAN-METHODE · VERSTEHEN STATT AUSWENDIG LERNEN</text>'
+        + boxes + '</svg>';
+    }
+    if (id === 'grammatik') {
+      let rows = '';
+      for (let y = 152; y < 1080; y += 44) rows += '<line x1="36" y1="' + y + '" x2="758" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">DEUTSCH-GRAMMATIK · VERBEN &amp; BEISPIELSÄTZE</text>'
+        + '<rect x="36" y="94" width="722" height="36" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<text x="48" y="117" fill="' + txt + '" font-size="11.5" font-weight="700">INFINITIV</text>'
+        + '<text x="208" y="117" fill="' + txt + '" font-size="11.5" font-weight="700">PRÄTERITUM</text>'
+        + '<text x="368" y="117" fill="' + txt + '" font-size="11.5" font-weight="700">PERFEKT</text>'
+        + '<text x="528" y="117" fill="' + txt + '" font-size="11.5" font-weight="700">BEISPIELSATZ</text>'
+        + '<line x1="196" y1="94" x2="196" y2="1082" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<line x1="356" y1="94" x2="356" y2="1082" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<line x1="516" y1="94" x2="516" y2="1082" stroke="' + acc + '" stroke-width="1.2"/>'
+        + '<rect x="36" y="94" width="722" height="988" stroke="' + acc + '" stroke-width="1.4"/>'
+        + rows + '</svg>';
+    }
+    if (id === 'daily') {
+      let hours = '';
+      for (let h = 6; h <= 22; h++) {
+        const y = 148 + (h - 6) * 56;
+        hours += '<line x1="36" y1="' + y + '" x2="410" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>'
+          + '<text x="48" y="' + (y - 10) + '" fill="' + txt + '" font-size="11" font-weight="700">' + String(h).padStart(2, '0') + ':00</text>';
+      }
+      let todos = '';
+      for (let i = 0; i < 8; i++) {
+        const y = 396 + i * 38;
+        todos += '<rect x="446" y="' + (y - 14) + '" width="15" height="15" rx="3" stroke="' + acc + '" stroke-width="1.2"/>'
+          + '<line x1="470" y1="' + y + '" x2="742" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="52" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="66" fill="' + txt + '" font-size="15" font-weight="700">TAGESPLANER PRO</text>'
+        + '<text x="540" y="66" fill="' + txt + '" font-size="12.5" font-weight="700">DATUM:</text>'
+        + '<rect x="36" y="102" width="374" height="984" rx="12" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="50" y="124" fill="' + txt + '" font-size="12" font-weight="700">ZEITPLAN (06:00 – 22:00)</text>' + hours
+        + '<rect x="428" y="102" width="330" height="220" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="444" y="128" fill="' + txt + '" font-size="12" font-weight="700">TOP 3 PRIORITÄTEN HEUTE</text>'
+        + '<line x1="444" y1="180" x2="742" y2="180" stroke="' + ln + '" stroke-width="1"/>'
+        + '<line x1="444" y1="234" x2="742" y2="234" stroke="' + ln + '" stroke-width="1"/>'
+        + '<line x1="444" y1="288" x2="742" y2="288" stroke="' + ln + '" stroke-width="1"/>'
+        + '<rect x="428" y="340" width="330" height="360" rx="12" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="444" y="366" fill="' + txt + '" font-size="12" font-weight="700">TO-DO LISTE</text>' + todos
+        + '<rect x="428" y="718" width="330" height="368" rx="12" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="444" y="744" fill="' + txt + '" font-size="12" font-weight="700">NOTIZEN &amp; REFLEXION</text>'
+        + '</svg>';
+    }
+    if (id === 'monthly') {
+      const wds = ['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'];
+      let cells = '';
+      for (let c = 0; c < 7; c++) {
+        cells += '<text x="' + (76 + c * 103) + '" y="116" text-anchor="middle" fill="' + txt + '" font-size="12" font-weight="700">' + wds[c] + '</text>';
+      }
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 7; c++) {
+          cells += '<rect x="' + (36 + c * 103) + '" y="' + (128 + r * 154) + '" width="103" height="154" stroke="' + acc + '" stroke-width="1"/>';
+        }
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="52" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="66" fill="' + txt + '" font-size="15" font-weight="700">MONATSKALENDER</text>'
+        + '<text x="540" y="66" fill="' + txt + '" font-size="12.5" font-weight="700">MONAT / JAHR:</text>'
+        + cells
+        + '<rect x="36" y="916" width="722" height="170" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="944" fill="' + txt + '" font-size="12.5" font-weight="700">MONATSZIELE &amp; PRÜFUNGSTERMINE</text>'
+        + '</svg>';
+    }
+    if (id === 'habit') {
+      let grid = '';
+      for (let r = 0; r < 12; r++) {
+        const y = 148 + r * 68;
+        grid += '<line x1="36" y1="' + y + '" x2="758" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+      }
+      for (let d = 1; d <= 31; d++) {
+        const x = 230 + (d - 1) * 17;
+        grid += '<line x1="' + x + '" y1="96" x2="' + x + '" y2="964" stroke="' + ln + '" stroke-width="0.7"/>';
+        if (d % 2 === 1) grid += '<text x="' + (x + 8) + '" y="124" text-anchor="middle" fill="' + txt + '" font-size="8.5" font-weight="700">' + d + '</text>';
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="48" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="63" fill="' + txt + '" font-size="14" font-weight="700">HABIT TRACKER · 31 TAGE GEWOHNHEITEN</text>'
+        + '<rect x="36" y="96" width="722" height="868" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="52" y="126" fill="' + txt + '" font-size="12" font-weight="700">GEWOHNHEIT / LERNZIEL</text>'
+        + grid
+        + '<rect x="36" y="982" width="722" height="104" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="1010" fill="' + txt + '" font-size="12" font-weight="700">MONATS-FAZIT &amp; BELOHNUNG</text>'
+        + '</svg>';
+    }
+    if (id === 'focus') {
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
+        + '<rect x="36" y="34" width="722" height="50" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="65" fill="' + txt + '" font-size="15" font-weight="700">FOKUS &amp; SMART LIFE PLANER (ADHD-FREUNDLICH)</text>'
+        + '<rect x="36" y="102" width="350" height="310" rx="14" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="130" fill="' + txt + '" font-size="12.5" font-weight="700">BRAIN DUMP (ALLES AUS DEM KOPF)</text>'
+        + '<rect x="408" y="102" width="350" height="310" rx="14" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="426" y="130" fill="' + txt + '" font-size="12.5" font-weight="700">HEUTE WICHTIG (MAX. 3 AUFGABEN)</text>'
+        + '<rect x="36" y="432" width="722" height="230" rx="14" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="460" fill="' + txt + '" font-size="12.5" font-weight="700">POMODORO FOKUS-BLÖCKE (25 MIN. ARBEITEN · 5 MIN. PAUSE)</text>'
+        + '<rect x="36" y="682" width="722" height="404" rx="14" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<text x="54" y="710" fill="' + txt + '" font-size="12.5" font-weight="700">KLEINE SCHRITTE, NOTIZEN &amp; ERFOLGE</text>'
+        + '</svg>';
+    }
     return '';
   }
 
@@ -861,7 +1045,9 @@
       });
       return s + '</div>';
     }
-    return renderGroup('basic', 'Standardpapier') + renderGroup('study', 'Lernvorlagen für Azubis');
+    return renderGroup('basic', 'Standardpapier')
+      + renderGroup('study', 'Lernvorlagen für Azubis')
+      + renderGroup('planner', 'Digital Planner & Tracker');
   }
 
   /* ===== Modals (Add Year, Add Fach, New Notebook, Template Gallery) ===== */
@@ -3545,6 +3731,194 @@
     setTxt('#anTrSaveBm', 'Merken', 'Lưu từ');
     setTxt('#anThumbRailTitle', 'Seiten', 'Các trang');
     setTxt('#anThumbAddLbl', 'Neue Seite', 'Thêm trang');
+    setTxt('#anStickerTitle', 'Sticker & Elemente', 'Ảnh dán (Stickers)');
+    setTxt('#anStTabRecent', 'Zuletzt', 'Gần đây');
+    setTxt('#anStTabStudy', 'Studium', 'Học tập');
+    setTxt('#anStTabCute', 'Cute 3D', 'Cute 3D');
+    setTxt('#anStTabCustom', 'Eigene', 'Của tôi');
+    setTxt('#anAddCustomStickerLbl', 'Eigenes Bild als Sticker hinzufügen', 'Thêm ảnh của bạn làm sticker');
+  }
+
+  /* ===== GoodNotes 6 Sticker Library (Studium Badges, Washi Tape, Fluent 3D Cute, Custom) ===== */
+  function makeBadgeSvgUrl(label, bg, fg, border) {
+    const s = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="84" viewBox="0 0 240 84">'
+      + '<rect x="4" y="4" width="232" height="76" rx="22" fill="' + bg + '" stroke="' + border + '" stroke-width="4"/>'
+      + '<text x="120" y="51" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="28" font-weight="800" fill="' + fg + '" letter-spacing="1.5">' + label + '</text>'
+      + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  }
+
+  function makeWashiSvgUrl(bg, stripe) {
+    const s = '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="64" viewBox="0 0 280 64">'
+      + '<defs><pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="20" stroke="' + stripe + '" stroke-width="8"/></pattern></defs>'
+      + '<polygon points="6,6 274,6 268,20 276,34 268,48 274,58 6,58 12,44 4,30 12,18" fill="' + bg + '" fill-opacity="0.82"/>'
+      + '<polygon points="6,6 274,6 268,20 276,34 268,48 274,58 6,58 12,44 4,30 12,18" fill="url(#p)" fill-opacity="0.45"/>'
+      + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  }
+
+  const STUDY_STICKERS = [
+    { id: 'st-wichtig', name: 'WICHTIG!', wide: true, w: 190, src: makeBadgeSvgUrl('WICHTIG!', '#FEE2E2', '#B91C1C', '#F87171') },
+    { id: 'st-merke', name: 'MERKE!', wide: true, w: 190, src: makeBadgeSvgUrl('MERKE!', '#FEF3C7', '#B45309', '#FBBF24') },
+    { id: 'st-pruefung', name: 'PRÜFUNG', wide: true, w: 200, src: makeBadgeSvgUrl('PRÜFUNG', '#DBEAFE', '#1D4ED8', '#60A5FA') },
+    { id: 'st-todo', name: 'TO-DO', wide: true, w: 180, src: makeBadgeSvgUrl('TO-DO', '#DCFCE7', '#15803D', '#4ADE80') },
+    { id: 'st-tipp', name: 'TIPP', wide: true, w: 170, src: makeBadgeSvgUrl('TIPP', '#F3E8FF', '#7E22CE', '#C084FC') },
+    { id: 'st-100', name: '100% TOP', wide: true, w: 190, src: makeBadgeSvgUrl('100% TOP', '#FCE7F3', '#BE185D', '#F472B6') },
+    { id: 'st-frage', name: 'FRAGE?', wide: true, w: 180, src: makeBadgeSvgUrl('FRAGE?', '#E0F2FE', '#0369A1', '#38BDF8') },
+    { id: 'st-done', name: 'ERLEDIGT', wide: true, w: 195, src: makeBadgeSvgUrl('ERLEDIGT', '#D1FAE5', '#047857', '#34D399') },
+    { id: 'ws-pink', name: 'Washi Rosa', wide: true, w: 220, src: makeWashiSvgUrl('#FBCFE8', '#F472B6') },
+    { id: 'ws-blue', name: 'Washi Blau', wide: true, w: 220, src: makeWashiSvgUrl('#BFDBFE', '#60A5FA') },
+    { id: 'ws-mint', name: 'Washi Mint', wide: true, w: 220, src: makeWashiSvgUrl('#BBF7D0', '#4ADE80') },
+    { id: 'ws-yellow', name: 'Washi Gelb', wide: true, w: 220, src: makeWashiSvgUrl('#FEF08A', '#FACC15') }
+  ];
+
+  // Open-source 3D PNG stickers from microsoft/fluentui-emoji (MIT License)
+  const FLUENT_BASE = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
+  const CUTE_3D_STICKERS = [
+    { id: 'f-books', name: 'Books', src: FLUENT_BASE + 'Books/3D/books_3d.png' },
+    { id: 'f-bulb', name: 'Idea', src: FLUENT_BASE + 'Light%20bulb/3D/light_bulb_3d.png' },
+    { id: 'f-coffee', name: 'Coffee', src: FLUENT_BASE + 'Hot%20beverage/3D/hot_beverage_3d.png' },
+    { id: 'f-clock', name: 'Pomodoro', src: FLUENT_BASE + 'Alarm%20clock/3D/alarm_clock_3d.png' },
+    { id: 'f-trophy', name: 'Trophy', src: FLUENT_BASE + 'Trophy/3D/trophy_3d.png' },
+    { id: 'f-star', name: 'Star', src: FLUENT_BASE + 'Glowing%20star/3D/glowing_star_3d.png' },
+    { id: 'f-cat', name: 'Cat', src: FLUENT_BASE + 'Cat%20face/3D/cat_face_3d.png' },
+    { id: 'f-bear', name: 'Bear', src: FLUENT_BASE + 'Teddy%20bear/3D/teddy_bear_3d.png' },
+    { id: 'f-blossom', name: 'Blossom', src: FLUENT_BASE + 'Cherry%20blossom/3D/cherry_blossom_3d.png' },
+    { id: 'f-heart', name: 'Heart', src: FLUENT_BASE + 'Sparkling%20heart/3D/sparkling_heart_3d.png' },
+    { id: 'f-rocket', name: 'Rocket', src: FLUENT_BASE + 'Rocket/3D/rocket_3d.png' },
+    { id: 'f-check', name: 'Check', src: FLUENT_BASE + 'Check%20mark%20button/3D/check_mark_button_3d.png' },
+    { id: 'f-pencil', name: 'Pencil', src: FLUENT_BASE + 'Pencil/3D/pencil_3d.png' },
+    { id: 'f-memo', name: 'Memo', src: FLUENT_BASE + 'Memo/3D/memo_3d.png' },
+    { id: 'f-grad', name: 'Graduation', src: FLUENT_BASE + 'Graduation%20cap/3D/graduation_cap_3d.png' },
+    { id: 'f-fire', name: 'Streak', src: FLUENT_BASE + 'Fire/3D/fire_3d.png' },
+    { id: 'f-cook', name: 'Cooking', src: FLUENT_BASE + 'Cooking/3D/cooking_3d.png' },
+    { id: 'f-wine', name: 'Wine', src: FLUENT_BASE + 'Wine%20glass/3D/wine_glass_3d.png' },
+    { id: 'f-plate', name: 'Service', src: FLUENT_BASE + 'Fork%20and%20knife%20with%20plate/3D/fork_and_knife_with_plate_3d.png' },
+    { id: 'f-ribbon', name: 'Ribbon', src: FLUENT_BASE + 'Ribbon/3D/ribbon_3d.png' }
+  ];
+
+  let stickerTab = 'study';
+  function loadRecentStickers() {
+    try { return JSON.parse(localStorage.getItem('azubi_recent_stickers_v1') || '[]'); } catch (_) { return []; }
+  }
+  function saveRecentSticker(item) {
+    try {
+      const list = loadRecentStickers().filter(function (x) { return x.id !== item.id; });
+      list.unshift({ id: item.id, name: item.name, src: item.src, wide: !!item.wide, w: item.w || 120 });
+      localStorage.setItem('azubi_recent_stickers_v1', JSON.stringify(list.slice(0, 16)));
+    } catch (_) {}
+  }
+  function loadCustomStickers() {
+    try { return JSON.parse(localStorage.getItem('azubi_custom_stickers_v1') || '[]'); } catch (_) { return []; }
+  }
+  function saveCustomStickers(list) {
+    try { localStorage.setItem('azubi_custom_stickers_v1', JSON.stringify(list.slice(0, 24))); } catch (_) {}
+  }
+
+  function placeStickerOnPage(item) {
+    const pg = getCurrentPage();
+    const book = getBook(activeBookId);
+    if (!pg || !item || !item.src) return;
+    pushUndo();
+    pg.images = pg.images || [];
+    const offset = (pg.images.length % 5) * 28;
+    pg.images.push({
+      id: uid('im'),
+      src: item.src,
+      x: 220 + offset,
+      y: 180 + offset,
+      w: item.w || 120
+    });
+    if (book) book.updatedAt = Date.now();
+    saveRecentSticker(item);
+    renderTextBoxes(false);
+    scheduleSave(true);
+    const pop = document.getElementById('anStickerPop');
+    const btn = document.getElementById('anToggleStickers');
+    if (pop) pop.classList.remove('is-open');
+    if (btn) btn.classList.remove('is-active');
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    toast(isVi ? 'Đã dán sticker (kéo thả & chỉnh cỡ góc dưới phải)' : 'Sticker eingefügt (ziehen & unten rechts skalieren)');
+  }
+
+  function renderStickerGrid() {
+    const grid = document.getElementById('anStickerGrid');
+    const addBtn = document.getElementById('anAddCustomStickerBtn');
+    if (!grid) return;
+    if (addBtn) addBtn.style.display = stickerTab === 'custom' ? '' : 'none';
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+
+    let items = [];
+    if (stickerTab === 'recent') items = loadRecentStickers();
+    else if (stickerTab === 'study') items = STUDY_STICKERS;
+    else if (stickerTab === 'cute') items = CUTE_3D_STICKERS;
+    else items = loadCustomStickers();
+
+    if (!items.length) {
+      grid.innerHTML = '<div class="an-sticker-empty">'
+        + (stickerTab === 'recent'
+          ? (isVi ? 'Chưa có ảnh dán gần đây. Hãy chọn ở tab Học tập hoặc Cute 3D.' : 'Noch keine zuletzt verwendeten Sticker. Wähle unter „Studium“ oder „Cute 3D“.')
+          : (isVi ? 'Chưa có sticker riêng. Bấm nút bên dưới để tải ảnh PNG lên.' : 'Noch keine eigenen Sticker. Unten ein Bild hinzufügen.'))
+        + '</div>';
+      return;
+    }
+
+    grid.innerHTML = items.map(function (it, idx) {
+      return '<button type="button" class="an-sticker-item' + (it.wide ? ' an-sticker-item--wide' : '') + '" data-st-idx="' + idx + '" title="' + esc(it.name || 'Sticker') + '">'
+        + '<img src="' + esc(it.src) + '" alt="' + esc(it.name || '') + '" loading="lazy">'
+        + '</button>';
+    }).join('');
+
+    grid.querySelectorAll('[data-st-idx]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const it = items[Number(btn.getAttribute('data-st-idx'))];
+        if (it) placeStickerOnPage(it);
+      });
+    });
+  }
+
+  function bindStickersPopover() {
+    const btn = document.getElementById('anToggleStickers');
+    const pop = document.getElementById('anStickerPop');
+    const customBtn = document.getElementById('anAddCustomStickerBtn');
+    const customInp = document.getElementById('anFileInputCustomSticker');
+    if (btn && pop) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const open = pop.classList.toggle('is-open');
+        btn.classList.toggle('is-active', open);
+        if (open) renderStickerGrid();
+      });
+      document.addEventListener('click', function (e) {
+        if (pop.classList.contains('is-open') && !pop.contains(e.target) && !btn.contains(e.target)) {
+          pop.classList.remove('is-open');
+          btn.classList.remove('is-active');
+        }
+      });
+    }
+    document.querySelectorAll('#anStickerTabs [data-stab]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        stickerTab = t.getAttribute('data-stab') || 'study';
+        document.querySelectorAll('#anStickerTabs [data-stab]').forEach(function (x) {
+          x.classList.toggle('is-active', x.getAttribute('data-stab') === stickerTab);
+        });
+        renderStickerGrid();
+      });
+    });
+    if (customBtn && customInp) {
+      customBtn.addEventListener('click', function () { customInp.value = ''; customInp.click(); });
+      customInp.addEventListener('change', async function () {
+        const f = customInp.files[0];
+        if (!f) return;
+        try {
+          const url = await compressImageFile(f, 360);
+          const list = loadCustomStickers();
+          list.unshift({ id: 'cs_' + Date.now(), name: (f.name || 'Sticker').replace(/\.[^.]+$/, ''), src: url, w: 140 });
+          saveCustomStickers(list);
+          renderStickerGrid();
+        } catch (_) {}
+      });
+    }
   }
 
   /* ===== Page Thumbnails Left Rail (GoodNotes / Slides View) ===== */
@@ -3972,6 +4346,7 @@
 
     const syncBtn = document.getElementById('anCloudSyncBtn');
     if (syncBtn) syncBtn.addEventListener('click', function () { syncNotesTwoWay(true); });
+    bindStickersPopover();
     await bootState();
     handleDeepLinkFromHub();
     handleFehlerheftImport();
