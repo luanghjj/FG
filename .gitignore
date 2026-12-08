@@ -39,3 +39,10 @@ furerschein/furerschein-app/dist/
 
 # Raw sources
 quellen/
+
+# Draft promo videos & generated media (heavy, not part of web app)
+*.mp4
+promo-video/
+generated-media/
+chuc-mung-20-10/
+img-*

@@ -2718,12 +2718,68 @@ function clean(s) {
     } catch (_) { return null; }
   }
 
+  /* Lightweight Cloud Sync for AzubiNotes (iPad <-> MacBook <-> iPhone) */
+  function stripHeavyNotesForCloud(rawState) {
+    if (!rawState || typeof rawState !== 'object') return null;
+    const years = Array.isArray(rawState.years) ? rawState.years : [];
+    const books = (Array.isArray(rawState.notebooks) ? rawState.notebooks : []).slice(0, 40).map(function (b) {
+      return {
+        id: b.id,
+        fachId: b.fachId,
+        title: b.title,
+        sourceHash: b.sourceHash || '',
+        sourceTopic: b.sourceTopic || '',
+        updatedAt: b.updatedAt || Date.now(),
+        pages: (b.pages || []).slice(0, 30).map(function (pg) {
+          const bg = (pg.bgImage && String(pg.bgImage).length <= 160000) ? pg.bgImage : null;
+          const imgs = (pg.images || []).filter(function (im) { return im && im.src && String(im.src).length <= 120000; });
+          return {
+            id: pg.id,
+            paper: pg.paper || 'lined',
+            bgImage: bg,
+            strokes: (pg.strokes || []).slice(0, 400),
+            textBoxes: (pg.textBoxes || []).slice(0, 80),
+            stickyNotes: (pg.stickyNotes || []).slice(0, 40),
+            images: imgs.slice(0, 6)
+          };
+        })
+      };
+    });
+    return { years: years, notebooks: books };
+  }
+
+  async function syncSaveNotes(username, stateObj) {
+    const slug = clean(String(username || getPlayer() || '').toLowerCase());
+    if (!slug || !stateObj) return false;
+    try {
+      const compact = stripHeavyNotesForCloud(stateObj);
+      if (!compact) return false;
+      await upsertConfig('learn:notes:' + slug, {
+        player: username || getPlayer() || slug,
+        updatedAt: new Date().toISOString(),
+        data: compact
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function syncLoadNotes(username) {
+    const slug = clean(String(username || getPlayer() || '').toLowerCase());
+    if (!slug) return null;
+    try {
+      const row = await getConfig('learn:notes:' + slug);
+      return (row && row.value && row.value.data) ? row.value.data : null;
+    } catch (_) { return null; }
+  }
+
   global.LearnDB = {
     url: SB_URL,
     syncSaveBerichtsheft,
     syncLoadBerichtsheft,
     syncSaveBookmarks,
     syncLoadBookmarks,
+    syncSaveNotes,
+    syncLoadNotes,
     authRegister,
     authLogin,
     authChangePassword,

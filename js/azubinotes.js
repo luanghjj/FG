@@ -238,10 +238,77 @@
     }
   }
 
+  let _cloudNotesTimer = null;
   async function persistState() {
     if (!scopeKey) scopeKey = stateKey();
     const ok = await writeBlob(scopeKey, state);
     setSaveLabel(ok ? 'Gespeichert' : 'Speicher voll');
+    if (ok && w.LearnDB && w.LearnDB.syncSaveNotes && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) {
+      clearTimeout(_cloudNotesTimer);
+      _cloudNotesTimer = setTimeout(function () {
+        w.LearnDB.syncSaveNotes(w.LearnDB.getPlayer(), state);
+      }, 2400);
+    }
+  }
+
+  async function syncNotesTwoWay(showToast) {
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    if (!w.LearnDB || !w.LearnDB.syncLoadNotes || !w.LearnDB.getPlayer) {
+      if (showToast) toast(isVi ? 'Chưa kết nối Cloud' : 'Keine Cloud-Verbindung');
+      return;
+    }
+    const pl = w.LearnDB.getPlayer();
+    if (!pl) {
+      if (showToast) toast(isVi ? 'Hãy đăng nhập tài khoản để đồng bộ Cloud' : 'Bitte anmelden für Cloud-Sync');
+      return;
+    }
+    if (showToast) toast(isVi ? 'Đang đồng bộ AzubiNotes với Cloud…' : 'Synchronisiere AzubiNotes mit Cloud…');
+    try {
+      const cloud = await w.LearnDB.syncLoadNotes(pl);
+      let mergedCount = 0;
+      if (cloud && typeof cloud === 'object') {
+        // Merge Fächer from cloud years
+        (cloud.years || []).forEach(function (cy) {
+          let ly = state.years.find(function (y) { return y.id === cy.id || y.name === cy.name; });
+          if (!ly) {
+            state.years.push(cy);
+            mergedCount++;
+          } else {
+            (cy.faecher || []).forEach(function (cf) {
+              if (!(ly.faecher || []).some(function (f) { return f.id === cf.id; })) {
+                ly.faecher = ly.faecher || [];
+                ly.faecher.push(cf);
+                mergedCount++;
+              }
+            });
+          }
+        });
+        // Merge Notebooks (keep newer updatedAt)
+        (cloud.notebooks || []).forEach(function (cb) {
+          const idx = state.notebooks.findIndex(function (b) { return b.id === cb.id; });
+          if (idx < 0) {
+            state.notebooks.push(cb);
+            mergedCount++;
+          } else if ((cb.updatedAt || 0) > (state.notebooks[idx].updatedAt || 0)) {
+            state.notebooks[idx] = cb;
+            mergedCount++;
+          }
+        });
+      }
+      if (mergedCount > 0) {
+        await writeBlob(scopeKey || stateKey(), state);
+        renderShelf();
+        if (activeBookId) renderEditorPage();
+      }
+      await w.LearnDB.syncSaveNotes(pl, state);
+      if (showToast) {
+        toast(isVi
+          ? ('Đã đồng bộ Cloud xong (' + state.notebooks.length + ' sổ)!')
+          : ('Cloud-Sync abgeschlossen (' + state.notebooks.length + ' Hefte)!'));
+      }
+    } catch (_) {
+      if (showToast) toast(isVi ? 'Đồng bộ Cloud tạm thời lỗi' : 'Cloud-Sync fehlgeschlagen');
+    }
   }
 
   function setSaveLabel(txt) {
@@ -1243,6 +1310,7 @@
     const prevBtn = document.getElementById('anPrevPage');
     const nextBtn = document.getElementById('anNextPage');
     if (prevBtn) prevBtn.disabled = activePageIdx <= 0;
+    renderThumbRail();
     if (nextBtn) nextBtn.disabled = activePageIdx >= book.pages.length - 1;
 
     redrawCanvas();
@@ -3475,6 +3543,85 @@
     setTxt('#anEdSourceLbl', 'Thema öffnen', 'Mở bài gốc');
     setTxt('#anSplitClipLbl', 'In Notiz', 'Gửi sang Note');
     setTxt('#anTrSaveBm', 'Merken', 'Lưu từ');
+    setTxt('#anThumbRailTitle', 'Seiten', 'Các trang');
+    setTxt('#anThumbAddLbl', 'Neue Seite', 'Thêm trang');
+  }
+
+  /* ===== Page Thumbnails Left Rail (GoodNotes / Slides View) ===== */
+  function buildMiniStrokesSvg(pg) {
+    const strokes = (pg && pg.strokes) || [];
+    const texts = (pg && pg.textBoxes) || [];
+    if (!strokes.length && !texts.length) return '';
+    let parts = '';
+    strokes.slice(0, 60).forEach(function (st) {
+      if (!st || !st.points || st.points.length < 2) return;
+      const d = st.points.filter(function (_, idx) { return idx % 2 === 0 || idx === st.points.length - 1; })
+        .map(function (pt, idx) { return (idx === 0 ? 'M' : 'L') + Math.round(pt.x) + ' ' + Math.round(pt.y); })
+        .join(' ');
+      const op = st.tool === 'highlighter' ? '0.35' : '0.9';
+      const sw = st.tool === 'highlighter' ? Math.max(12, (st.size || 5) * 3) : Math.max(3, (st.size || 3) * 1.4);
+      parts += '<path d="' + d + '" stroke="' + esc(st.color || '#1E293B') + '" stroke-width="' + sw + '" stroke-opacity="' + op + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+    });
+    texts.slice(0, 12).forEach(function (tb) {
+      parts += '<rect x="' + Math.round(tb.x || 70) + '" y="' + Math.round(tb.y || 90) + '" width="' + Math.min(580, Math.max(120, Math.round(tb.w || 260))) + '" height="22" rx="4" fill="rgba(15,25,45,0.22)"/>';
+    });
+    return '<svg class="an-thumb-card__strokes" viewBox="0 0 794 1123" preserveAspectRatio="none" aria-hidden="true">' + parts + '</svg>';
+  }
+
+  function renderThumbRail() {
+    const ws = document.getElementById('anWorkspace');
+    const host = document.getElementById('anThumbList');
+    const book = getBook(activeBookId);
+    if (!host || !book || !ws || !ws.classList.contains('is-thumbs')) return;
+
+    const canDel = (book.pages || []).length > 1;
+    host.innerHTML = (book.pages || []).map(function (pg, i) {
+      const isAct = i === activePageIdx;
+      const base = pg.bgImage
+        ? '<img src="' + pg.bgImage + '" alt="">'
+        : templateThumbSvg(pg.paper || 'lined');
+      const delBtn = canDel
+        ? '<button type="button" class="an-thumb-del" data-thumb-del="' + i + '" title="Seite löschen">' + IC.x + '</button>'
+        : '';
+      return '<div class="an-thumb-item' + (isAct ? ' is-active' : '') + '" data-thumb-idx="' + i + '" role="button" tabindex="0">'
+        + '<div class="an-thumb-card">' + base + buildMiniStrokesSvg(pg) + delBtn + '</div>'
+        + '<span class="an-thumb-num">' + (i + 1) + '</span>'
+        + '</div>';
+    }).join('');
+
+    host.querySelectorAll('[data-thumb-idx]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.target.closest('[data-thumb-del]')) return;
+        const idx = Number(el.getAttribute('data-thumb-idx'));
+        if (!isNaN(idx) && idx !== activePageIdx) {
+          activePageIdx = idx;
+          undoStack = [];
+          redoStack = [];
+          selectedTboxId = null;
+          renderEditorPage();
+        }
+      });
+    });
+
+    host.querySelectorAll('[data-thumb-del]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute('data-thumb-del'));
+        const b = getBook(activeBookId);
+        if (!b || b.pages.length <= 1 || isNaN(idx)) return;
+        if (!confirm((w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi()) ? ('Xóa trang ' + (idx + 1) + '?') : ('Seite ' + (idx + 1) + ' löschen?'))) return;
+        b.pages.splice(idx, 1);
+        if (activePageIdx >= b.pages.length) activePageIdx = b.pages.length - 1;
+        b.updatedAt = Date.now();
+        renderEditorPage();
+        scheduleSave(true);
+      });
+    });
+
+    const activeEl = host.querySelector('.an-thumb-item.is-active');
+    if (activeEl && activeEl.scrollIntoView) {
+      activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
   }
 
   /* ===== Split-View Study Mode, Clipping, Berichtsheft & Deep-Link ===== */
@@ -3797,10 +3944,39 @@
   document.addEventListener('DOMContentLoaded', async function () {
     bindEvents();
     bindHubBridge();
+    const thumbBtn = document.getElementById('anToggleThumbs');
+    const thumbClose = document.getElementById('anThumbClose');
+    const thumbAdd = document.getElementById('anThumbAddBtn');
+    const wsEl = document.getElementById('anWorkspace');
+    if (thumbBtn && wsEl) {
+      thumbBtn.addEventListener('click', function () {
+        const open = wsEl.classList.toggle('is-thumbs');
+        thumbBtn.classList.toggle('is-active', open);
+        if (open) renderThumbRail();
+        setTimeout(fitZoomToStage, 100);
+      });
+    }
+    if (thumbClose && wsEl) {
+      thumbClose.addEventListener('click', function () {
+        wsEl.classList.remove('is-thumbs');
+        if (thumbBtn) thumbBtn.classList.remove('is-active');
+        setTimeout(fitZoomToStage, 100);
+      });
+    }
+    if (thumbAdd) {
+      thumbAdd.addEventListener('click', function () {
+        const b = document.getElementById('anAddPage');
+        if (b) b.click();
+      });
+    }
+
+    const syncBtn = document.getElementById('anCloudSyncBtn');
+    if (syncBtn) syncBtn.addEventListener('click', function () { syncNotesTwoWay(true); });
     await bootState();
     handleDeepLinkFromHub();
     handleFehlerheftImport();
     handleOpenFileFromProfile();
+    syncNotesTwoWay(false);
     w.addEventListener('azubi:langchange', function () {
       renderShelf();
       syncNotesLang();
