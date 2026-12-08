@@ -1,0 +1,907 @@
+/* ==========================================================================
+   AzubiHub · IHK Berichtsheft Portal (Übersicht · Jahresübersicht · Wochenübersicht)
+   Clean IHK Navy/White Cards harmonized with Cirrel Light/Dark Theme
+   ========================================================================== */
+:root {
+  --ihk-navy: #1f4370;
+  --ihk-navy-hover: #17345a;
+  --ihk-blue: #0077b6;
+  --ihk-green: #72b644;
+  --ihk-green-hover: #5ea034;
+  --st-ausstehend: #f59e0b;
+  --st-entwurf: #0ea5e9;
+  --st-eingereicht: #1f4370;
+  --st-abgelehnt: #e11d48;
+  --st-genehmigt: #22c55e;
+  --st-leer: #94a3b8;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: var(--font, "Urbanist", system-ui, sans-serif);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; -webkit-tap-highlight-color: transparent; }
+svg { display: block; flex-shrink: 0; }
+
+/* ===== Shared Buttons ===== */
+.bh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--glass-solid);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transition: background 0.14s, border-color 0.14s, transform 0.1s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.bh-btn:hover { border-color: var(--accent-border); color: var(--accent-text); }
+.bh-btn:active { transform: scale(0.98); }
+.bh-btn svg { width: 15px; height: 15px; }
+
+.bh-btn--navy {
+  background: var(--ihk-navy);
+  border-color: var(--ihk-navy);
+  color: #ffffff;
+}
+.bh-btn--navy:hover { background: var(--ihk-navy-hover); color: #ffffff; border-color: var(--ihk-navy-hover); }
+
+.bh-btn--green {
+  background: var(--ihk-green);
+  border-color: var(--ihk-green);
+  color: #ffffff;
+  font-weight: 700;
+}
+.bh-btn--green:hover { background: var(--ihk-green-hover); color: #ffffff; border-color: var(--ihk-green-hover); }
+
+.bh-btn--ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.bh-btn--ghost:hover { background: var(--accent-soft); color: var(--accent-text); }
+.bh-btn--icon { width: 34px; height: 34px; padding: 0; border-radius: 9px; }
+.bh-btn--sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+.bh-btn--danger:hover { border-color: rgba(225, 29, 72, 0.35); background: rgba(225, 29, 72, 0.1); color: #e11d48; }
+
+/* ===== Top Header ===== */
+.bh-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--border);
+  padding: calc(10px + var(--safe-top)) 18px 10px;
+}
+.bh-topbar__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bh-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.bh-brand__mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ihk-navy);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bh-brand__mark svg { width: 17px; height: 17px; }
+.bh-brand__sub { font-size: 0.72rem; font-weight: 600; color: var(--muted); display: block; line-height: 1.1; }
+.bh-spacer { flex: 1; }
+
+/* Main Nav Pills */
+.bh-nav-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--card-3);
+  border: 1px solid var(--border);
+}
+.bh-nav-tab {
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--muted);
+  transition: all 0.14s;
+}
+.bh-nav-tab:hover { color: var(--ink); }
+.bh-nav-tab.is-active {
+  background: var(--glass-solid);
+  color: var(--ihk-navy);
+  box-shadow: var(--shadow-sm);
+}
+html[data-theme="dark"] .bh-nav-tab.is-active { color: #6cb4ff; }
+
+/* ===== Main Container ===== */
+.bh-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 18px calc(84px + var(--safe-bottom));
+  position: relative;
+  z-index: 1;
+}
+
+.bh-view { display: none; }
+.bh-view.is-active { display: block; }
+
+.bh-card {
+  background: var(--glass-solid);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--edge);
+  margin-bottom: 16px;
+}
+
+/* ===== VIEW 1: DASHBOARD (ÜBERSICHT) ===== */
+.bh-dash-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.bh-dash-head h1 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.bh-dash-head p { font-size: 0.9rem; color: var(--muted); margin-top: 2px; }
+.bh-dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* 6 KPI Status Cards (2 columns like official portal) */
+.bh-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.bh-kpi {
+  background: var(--glass-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  text-align: left;
+}
+.bh-kpi:hover { transform: translateY(-2px); border-color: var(--accent-border); box-shadow: var(--shadow-md); }
+.bh-kpi__num {
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 6px;
+}
+.bh-kpi__title { font-size: 0.92rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.bh-kpi__sub { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+.bh-kpi__ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid currentColor;
+  flex-shrink: 0;
+}
+.bh-kpi__ring svg { width: 18px; height: 18px; }
+.bh-kpi--ausstehend .bh-kpi__ring { color: var(--st-ausstehend); background: rgba(245, 158, 11, 0.1); }
+.bh-kpi--entwurf .bh-kpi__ring { color: var(--st-entwurf); background: rgba(14, 165, 233, 0.1); }
+.bh-kpi--eingereicht .bh-kpi__ring { color: var(--st-eingereicht); background: rgba(31, 67, 112, 0.1); }
+.bh-kpi--abgelehnt .bh-kpi__ring { color: var(--st-abgelehnt); background: rgba(225, 29, 72, 0.1); }
+.bh-kpi--genehmigt .bh-kpi__ring { color: var(--st-genehmigt); background: rgba(34, 197, 94, 0.1); }
+.bh-kpi--soll .bh-kpi__ring { color: var(--st-leer); background: rgba(148, 163, 184, 0.12); }
+
+/* Charts & Statistik Row */
+.bh-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.bh-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.bh-donut-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.bh-donut {
+  width: 176px;
+  height: 176px;
+  border-radius: 999px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bh-donut__hole {
+  width: 118px;
+  height: 118px;
+  border-radius: 999px;
+  background: var(--glass-solid);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.bh-donut__hole b { font-size: 1.35rem; line-height: 1.1; }
+.bh-donut__hole span { font-size: 0.72rem; color: var(--muted); }
+
+.bh-legend {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  font-size: 0.78rem;
+}
+.bh-legend-item { display: flex; align-items: center; gap: 7px; color: var(--ink-2); }
+.bh-legend-dot { width: 10px; height: 10px; border-radius: 999px; border: 2px solid currentColor; flex-shrink: 0; }
+
+/* 7 Circular Day-Type Statistik Badges */
+.bh-stat-circles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 16px;
+  padding: 10px 0 14px;
+}
+.bh-stat-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+}
+.bh-stat-circle__num {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--card-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.bh-stat-circle span { font-size: 0.73rem; color: var(--muted); font-weight: 600; text-align: center; }
+
+/* Status Standardberichte Table & Statusverlauf */
+.bh-status-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.bh-status-table th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.bh-status-table td { padding: 12px 10px; vertical-align: middle; }
+.bh-mini-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.bh-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--card-2);
+}
+
+.bh-history-list { display: flex; flex-direction: column; gap: 10px; }
+.bh-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+.bh-history-row:hover { border-color: var(--accent-border); }
+.bh-history-left { display: flex; align-items: center; gap: 10px; }
+.bh-history-time { font-size: 0.76rem; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; }
+
+/* ===== PROFILE STRIP (Shared by Jahresübersicht & Wochenübersicht) ===== */
+.bh-subhead-card {
+  background: var(--glass-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px 0;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.bh-subhead-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+}
+.bh-subhead-name { font-size: 1rem; font-weight: 700; }
+.bh-subhead-range { font-size: 0.78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.bh-subhead-range svg { width: 13px; height: 13px; }
+.bh-subhead-tabs {
+  display: flex;
+  justify-content: flex-end;
+  gap: 18px;
+}
+.bh-subtab {
+  padding: 8px 2px 10px;
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: var(--muted);
+  border-bottom: 2.5px solid transparent;
+  transition: color 0.14s, border-color 0.14s;
+}
+.bh-subtab:hover { color: var(--ink); }
+.bh-subtab.is-active { color: var(--ihk-navy); border-bottom-color: var(--ihk-navy); }
+html[data-theme="dark"] .bh-subtab.is-active { color: #6cb4ff; border-bottom-color: #6cb4ff; }
+
+/* ===== VIEW 2: JAHRESÜBERSICHT (12-MONTH CALENDAR MATRIX) ===== */
+.bh-year-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  margin-bottom: 16px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.bh-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+.bh-month-box {
+  font-size: 0.72rem;
+}
+.bh-month-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.86rem;
+  margin-bottom: 6px;
+}
+.bh-cal-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+.bh-cal-tbl th {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 3px 1px 5px;
+}
+.bh-cal-tbl td {
+  padding: 3px 1px;
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+.bh-cal-wk { cursor: pointer; transition: filter 0.12s; }
+.bh-cal-wk:hover { filter: brightness(0.92); }
+.bh-cal-kw { font-weight: 700; color: var(--muted); width: 22px; }
+
+.bh-cal-day.st-ausstehend { background: #f59e0b; color: #1e293b; font-weight: 600; }
+.bh-cal-day.st-entwurf { background: #0ea5e9; color: #ffffff; font-weight: 600; }
+.bh-cal-day.st-eingereicht { background: #1f4370; color: #ffffff; font-weight: 600; }
+.bh-cal-day.st-abgelehnt { background: #e11d48; color: #ffffff; font-weight: 600; }
+.bh-cal-day.st-genehmigt { background: #22c55e; color: #ffffff; font-weight: 600; }
+.bh-cal-day.st-leer { background: rgba(148, 163, 184, 0.35); color: var(--ink); }
+
+.bh-cal-st-ic { width: 16px; }
+.bh-cal-st-ic svg { width: 12px; height: 12px; margin: 0 auto; }
+
+.bh-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.bh-cal-leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.bh-cal-leg-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+/* ===== VIEW 3: WOCHENÜBERSICHT (EXACT IHK WEEK VIEW) ===== */
+.bh-week-top {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.bh-kw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ihk-navy);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+.bh-kw-bar button {
+  color: rgba(255, 255, 255, 0.9);
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bh-kw-bar button:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+.bh-kw-bar svg { width: 18px; height: 18px; }
+
+.bh-week-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  margin-bottom: 16px;
+}
+.bh-meta-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.bh-meta-val { font-size: 0.96rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.bh-meta-val svg { width: 16px; height: 16px; }
+
+.bh-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.bh-status-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bh-status-circle svg { width: 14px; height: 14px; }
+
+/* KW Eintrag Auswahl Card */
+.bh-auswahl-card {
+  position: relative;
+  padding-top: 22px;
+}
+.bh-kw-badge-float {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--ihk-navy);
+  color: #ffffff;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  min-width: 68px;
+}
+.bh-cat-checks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.bh-cat-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--card-2);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bh-cat-check:has(input:checked) {
+  border-color: var(--ihk-navy);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.bh-cat-check input { accent-color: var(--ihk-navy); width: 15px; height: 15px; cursor: pointer; }
+
+/* 2-Column Daily Cards (07. DEZ Montag ... 13. DEZ Sonntag) */
+.bh-days-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.bh-day-card {
+  background: var(--glass-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bh-day-card--sunday {
+  grid-column: 1 / -1;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+.bh-day-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bh-date-badge {
+  background: var(--ihk-navy);
+  color: #ffffff;
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-width: 50px;
+  text-align: center;
+  line-height: 1.15;
+  font-weight: 700;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+.bh-date-badge span { display: block; font-size: 0.68rem; opacity: 0.86; font-weight: 600; }
+.bh-day-card__name { font-weight: 700; font-size: 0.96rem; flex: 1; }
+.bh-day-card__hrs { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+
+.bh-select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.bh-select:focus { outline: none; border-color: var(--ihk-navy); }
+
+/* Entry List inside a Day Card */
+.bh-entries { display: flex; flex-direction: column; gap: 8px; }
+.bh-entry-row {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+.bh-entry-row__txt { flex: 1; white-space: pre-wrap; line-height: 1.42; }
+.bh-entry-row__dur {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* Inline Add-Entry Form (like Screenshot 6: Text + Stunden + Minuten 00/15/30/45) */
+.bh-add-form {
+  background: var(--card-2);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bh-add-form textarea {
+  width: 100%;
+  min-height: 70px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  font-size: 0.86rem;
+  resize: vertical;
+}
+.bh-add-form textarea:focus { outline: none; border-color: var(--ihk-navy); }
+
+.bh-dur-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bh-min-pills { display: inline-flex; gap: 4px; }
+.bh-min-pill {
+  width: 34px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--glass-solid);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.bh-min-pill.is-active { background: var(--ihk-navy); color: #ffffff; border-color: var(--ihk-navy); }
+
+/* Phrase Bank Collapsible inside Add Form */
+.bh-phrase-bar {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+.bh-phrase-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.bh-phrase-chip {
+  font-size: 0.73rem;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--glass-solid);
+  text-align: left;
+  transition: border-color 0.12s, background 0.12s;
+}
+.bh-phrase-chip:hover { border-color: var(--ihk-navy); background: var(--accent-soft); }
+
+/* Signature Pads */
+.bh-sig-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.bh-sig-box {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bh-sig-pad {
+  width: 100%;
+  height: 118px;
+  background: #ffffff;
+  border: 1px dashed rgba(15, 25, 45, 0.24);
+  border-radius: 8px;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+/* Modal */
+.bh-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.bh-modal.is-open { display: flex; }
+.bh-modal__card {
+  width: min(460px, 100%);
+  background: var(--glass-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.bh-modal__head { display: flex; align-items: center; justify-content: space-between; }
+.bh-modal__head h3 { font-size: 1.06rem; font-weight: 700; }
+.bh-field { display: flex; flex-direction: column; gap: 4px; }
+.bh-field label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+.bh-field input, .bh-field select {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--input-bg);
+  font-size: 0.9rem;
+}
+.bh-modal__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+#bhToast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(16px);
+  z-index: 250;
+  background: #0b1220;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: var(--shadow-md);
+}
+#bhToast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== OFFICIAL IHK A4 PDF PRINT SHEET (EXACT MATCH TO SCREENSHOT 8) ===== */
+#bhPrintSheet { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 16mm 16mm 14mm; }
+  body { background: #ffffff !important; color: #000000 !important; }
+  .cirrel-bg, .cirrel-float, .bh-topbar, .bh-shell, .bh-modal, #bhToast { display: none !important; }
+  #bhPrintSheet {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 264mm;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000000;
+    font-size: 10.5pt;
+    line-height: 1.42;
+  }
+  .ihk-line {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #000000;
+    padding: 6px 2px 5px;
+    font-size: 10.5pt;
+  }
+  .ihk-line > span { flex: 1; }
+  .ihk-pdf-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+    font-size: 10pt;
+  }
+  .ihk-pdf-tbl th {
+    background: #0077b6 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border: 1px solid #000000;
+    padding: 7px 9px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .ihk-pdf-tbl td {
+    border: 1px solid #000000;
+    padding: 7px 9px;
+    vertical-align: top;
+  }
+  .ihk-pdf-total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    font-size: 10.5pt;
+  }
+  .ihk-pdf-total-box {
+    border: 1px solid #000000;
+    padding: 3px 16px;
+    min-width: 54px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .ihk-pdf-sigs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 20px;
+    page-break-inside: avoid;
+  }
+  .ihk-pdf-sig-box {
+    border: 1px solid #000000;
+    border-right: none;
+    height: 76px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ihk-pdf-sig-box:last-child { border-right: 1px solid #000000; }
+  .ihk-pdf-sig-box img { max-height: 62px; max-width: 100%; object-fit: contain; }
+  .ihk-pdf-sig-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 4px;
+    font-size: 8pt;
+    text-align: center;
+  }
+  .ihk-pdf-foot {
+    margin-top: auto;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #333333;
+  }
+}
+
+@media (max-width: 960px) {
+  .bh-cal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .bh-kpi-grid, .bh-analytics-grid, .bh-week-top, .bh-week-meta-grid, .bh-days-grid, .bh-sig-grid {
+    grid-template-columns: 1fr;
+  }
+  .bh-cal-grid { grid-template-columns: 1fr; }
+}

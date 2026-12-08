@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#007aff">
+  <title>Trang Profile · AzubiHub</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/cirrel-theme.css?v=11">
+  <link rel="stylesheet" href="./css/profile.css?v=1">
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="./js/cirrel-shell.js?v=6"></script>
+  <script src="./js/supabase.js?v=20"></script>
+</head>
+<body>
+
+<header class="pr-topbar">
+  <div class="pr-topbar__inner">
+    <a class="pr-brand" href="./index.html">
+      <span class="pr-brand__mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+      </span>
+      <span>Trang Profile · AzubiHub</span>
+    </a>
+    <div class="pr-spacer"></div>
+    <button type="button" class="pr-btn" id="prThemeToggle" aria-label="Sáng tối">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+    <a class="pr-btn" href="./index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span>Về AzubiHub</span>
+    </a>
+  </div>
+</header>
+
+<main class="pr-shell">
+  <!-- Profile Hero Card -->
+  <section class="pr-card">
+    <div class="pr-hero">
+      <div class="pr-user">
+        <div class="pr-avatar" id="prAvatar">AZ</div>
+        <div>
+          <h1 id="prName">Azubi</h1>
+          <div class="pr-user-meta" id="prMeta"></div>
+        </div>
+      </div>
+      <div class="pr-hero-actions">
+        <button type="button" class="pr-btn" id="prChangePwBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Đổi mật khẩu</span>
+        </button>
+        <button type="button" class="pr-btn pr-btn--danger" id="prLogoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pr-kpis">
+      <div class="pr-kpi"><b id="kpiTime">0s</b><span>Tổng thời gian học</span></div>
+      <div class="pr-kpi"><b id="kpiStreak">1 ngày</b><span>Chuỗi ngày học</span></div>
+      <div class="pr-kpi"><b id="kpiQuizzes">0</b><span>Bài Quiz đã làm</span></div>
+      <div class="pr-kpi"><b id="kpiLast">—</b><span>Điểm gần nhất</span></div>
+    </div>
+  </section>
+
+  <!-- Profile Navigation Tabs -->
+  <nav class="pr-tabs" aria-label="Mục hồ sơ">
+    <button type="button" class="pr-tab is-active" data-pr-tab="learned">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Bài đã học</span>
+    </button>
+    <button type="button" class="pr-tab" data-pr-tab="workspace">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>AzubiNotes &amp; Berichtsheft</span>
+    </button>
+    <button type="button" class="pr-tab" data-pr-tab="saved">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <span>Tài liệu đã lưu</span>
+    </button>
+    <button type="button" class="pr-tab" data-pr-tab="files">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Kho tài liệu tải lên</span>
+    </button>
+  </nav>
+
+  <!-- Panel 1: Learned -->
+  <section class="pr-card pr-panel is-active" id="panel-learned">
+    <div id="prLearnedList"></div>
+  </section>
+
+  <!-- Panel 2: AzubiNotes & Berichtsheft -->
+  <section class="pr-card pr-panel" id="panel-workspace">
+    <div id="prWorkspaceList"></div>
+  </section>
+
+  <!-- Panel 3: Saved Bookmarks -->
+  <section class="pr-card pr-panel" id="panel-saved">
+    <div class="pr-upload-bar">
+      <input id="bmTitle" class="pr-input" type="text" placeholder="Từ vựng, công thức hoặc bài cần nhớ..." style="flex:1;min-width:180px">
+      <select id="bmFach" class="pr-select">
+        <option value="BfK-1">BfK-1</option>
+        <option value="BfK-2">BfK-2</option>
+        <option value="WiKO">WiKO</option>
+        <option value="GK">GK</option>
+        <option value="Deutsch">Deutsch</option>
+        <option value="Chung">Chung</option>
+      </select>
+      <input id="bmNote" class="pr-input" type="text" placeholder="Nghĩa tiếng Việt / ghi chú ngắn..." style="flex:1;min-width:160px">
+      <button type="button" class="pr-btn pr-btn--primary" id="prAddBmBtn">Lưu mục này</button>
+    </div>
+    <div id="prBookmarkList"></div>
+  </section>
+
+  <!-- Panel 4: Uploaded Files -->
+  <section class="pr-card pr-panel" id="panel-files">
+    <div class="pr-upload-bar">
+      <select id="prFileFach" class="pr-select">
+        <option value="BfK-1">BfK-1</option>
+        <option value="BfK-2">BfK-2</option>
+        <option value="WiKO">WiKO</option>
+        <option value="GK">GK</option>
+        <option value="Deutsch">Deutsch</option>
+        <option value="Khác">Khác</option>
+      </select>
+      <button type="button" class="pr-btn pr-btn--primary" id="prUploadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Tải PDF / Ảnh lên kho</span>
+      </button>
+      <span style="font-size:.78rem;color:var(--muted)">Hỗ trợ PDF, PNG, JPG (tối đa 15 MB/file)</span>
+    </div>
+    <div id="prFilesList"></div>
+  </section>
+</main>
+
+<!-- Change Password Modal -->
+<div class="pr-modal" id="prPwModal" role="dialog" aria-modal="true">
+  <div class="pr-modal__card">
+    <h3 style="font-size:1.08rem;font-weight:700">Đổi mật khẩu tài khoản</h3>
+    <input id="prNewPass" class="pr-input" type="password" placeholder="Nhập mật khẩu mới (kiểu gì cũng được)">
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="pr-btn" id="prPwCancel">Hủy</button>
+      <button type="button" class="pr-btn pr-btn--primary" id="prPwSave">Lưu mật khẩu</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="prFileInput" accept="application/pdf,.pdf,image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+<div id="prToast" role="status" aria-live="polite"></div>
+
+<script src="./js/profile.js?v=1" defer></script>
+</body>
+</html>

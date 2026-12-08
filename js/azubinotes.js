@@ -46,9 +46,9 @@
   function defaultState() {
     return {
       years: [
-        { id: 'y1', name: '1. Lehrjahr', subtitle: 'Năm nhất', faecher: [] },
-        { id: 'y2', name: '2. Lehrjahr', subtitle: 'Năm hai', faecher: [] },
-        { id: 'y3', name: '3. Lehrjahr', subtitle: 'Năm ba', faecher: [] }
+        { id: 'y1', name: '1. Lehrjahr', subtitle: '1. Ausbildungsjahr', faecher: [] },
+        { id: 'y2', name: '2. Lehrjahr', subtitle: '2. Ausbildungsjahr', faecher: [] },
+        { id: 'y3', name: '3. Lehrjahr', subtitle: '3. Ausbildungsjahr', faecher: [] }
       ],
       notebooks: []
     };
@@ -229,7 +229,7 @@
 
   let _saveTimer = null;
   function scheduleSave(immediate) {
-    setSaveLabel('Đang lưu...');
+    setSaveLabel('Speichern...');
     clearTimeout(_saveTimer);
     if (immediate) {
       persistState();
@@ -241,7 +241,7 @@
   async function persistState() {
     if (!scopeKey) scopeKey = stateKey();
     const ok = await writeBlob(scopeKey, state);
-    setSaveLabel(ok ? 'Đã lưu' : 'Bộ nhớ đầy');
+    setSaveLabel(ok ? 'Gespeichert' : 'Speicher voll');
   }
 
   function setSaveLabel(txt) {
@@ -383,7 +383,7 @@
         + '<span class="an-count">' + cnt + '</span>'
         + '</button>';
     });
-    html += '<button type="button" class="an-btn" id="anAddYearBtn">' + IC.plus + '<span>Thêm năm</span></button>';
+    html += '<button type="button" class="an-btn" id="anAddYearBtn">' + IC.plus + '<span>Jahr hinzufügen</span></button>';
     bar.innerHTML = html;
 
     bar.querySelectorAll('[data-year]').forEach(function (btn) {
@@ -407,16 +407,16 @@
     if (!year) return;
 
     let html = '<div class="an-sec-head">'
-      + '<div><h2>' + esc(year.name) + '</h2><p>' + esc(year.subtitle || 'Chọn môn học để mở sổ ghi chú') + '</p></div>'
+      + '<div><h2>' + esc(year.name) + '</h2><p>' + esc(year.subtitle || 'Fach auswählen, um Notizbücher zu öffnen') + '</p></div>'
       + '<div class="an-sec-actions">'
-      + '<button type="button" class="an-btn an-btn--primary" id="anBtnAddFach">' + IC.plus + '<span>Thêm môn (Fach)</span></button>'
+      + '<button type="button" class="an-btn an-btn--primary" id="anBtnAddFach">' + IC.plus + '<span>Fach hinzufügen</span></button>'
       + '</div></div>';
 
     html += '<div class="an-fach-grid">';
     (year.faecher || []).forEach(function (f) {
       const books = booksInFach(f.id);
       const ic = IC[f.icon] || IC.book;
-      const delBtn = f.isDefault ? '' : '<button type="button" class="an-fach-card__del" data-del-fach="' + esc(f.id) + '" title="Xóa môn này">' + IC.trash + '</button>';
+      const delBtn = f.isDefault ? '' : '<button type="button" class="an-fach-card__del" data-del-fach="' + esc(f.id) + '" title="Fach löschen">' + IC.trash + '</button>';
       html += '<div class="an-fach-card" data-open-fach="' + esc(f.id) + '">'
         + delBtn
         + '<div class="an-fach-card__top">'
@@ -424,15 +424,15 @@
         + '<span class="an-fach-card__code">' + esc(f.code) + '</span>'
         + '</div>'
         + '<div class="an-fach-card__title">' + esc(f.name) + '</div>'
-        + '<div class="an-fach-card__desc">' + esc(f.desc || 'Sổ ghi chú môn học') + '</div>'
-        + '<div class="an-fach-card__foot"><span>' + books.length + ' cuốn sổ</span><span>Mở →</span></div>'
+        + '<div class="an-fach-card__desc">' + esc(f.desc || 'Fach-Notizbücher') + '</div>'
+        + '<div class="an-fach-card__foot"><span>' + books.length + (books.length === 1 ? ' Notizbuch' : ' Notizbücher') + '</span><span>Öffnen →</span></div>'
         + '</div>';
     });
 
     html += '<button type="button" class="an-fach-card an-fach-card--add" id="anCardAddFach">'
       + IC.plus
-      + '<strong>Thêm môn học mới</strong>'
-      + '<span style="font-size:.78rem">Tự thêm Fach vào ' + esc(year.name) + '</span>'
+      + '<strong>Neues Fach erstellen</strong>'
+      + '<span style="font-size:.78rem">Fach zu ' + esc(year.name) + ' hinzufügen</span>'
       + '</button>';
     html += '</div>';
 
@@ -450,12 +450,12 @@
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         const fid = btn.getAttribute('data-del-fach');
-        if (!confirm('Xóa môn học này và toàn bộ sổ ghi chú bên trong?')) return;
+        if (!confirm('Dieses Fach und alle enthaltenen Notizbücher löschen?')) return;
         year.faecher = year.faecher.filter(function (f) { return f.id !== fid; });
         state.notebooks = state.notebooks.filter(function (b) { return b.fachId !== fid; });
         scheduleSave(true);
         renderShelf();
-        toast('Đã xóa môn học');
+        toast('Fach gelöscht');
       });
     });
 
@@ -485,16 +485,16 @@
       + '<p>' + esc(fach.desc || '') + '</p>'
       + '</div>'
       + '<div class="an-sec-actions">'
-      + '<button type="button" class="an-btn" id="anImportFileBook">' + IC.file + '<span>Nhập PDF / Ảnh</span></button>'
-      + '<button type="button" class="an-btn an-btn--primary" id="anNewBookBtn">' + IC.plus + '<span>Tạo sổ ghi chú mới</span></button>'
+      + '<button type="button" class="an-btn" id="anImportFileBook">' + IC.file + '<span>PDF / Bild importieren</span></button>'
+      + '<button type="button" class="an-btn an-btn--primary" id="anNewBookBtn">' + IC.plus + '<span>Neues Notizbuch</span></button>'
       + '</div></div>';
 
     if (!books.length) {
       html += '<div class="an-empty">'
         + IC.book
-        + '<strong>Chưa có cuốn sổ nào trong môn ' + esc(fach.code) + '</strong>'
-        + '<p style="font-size:.84rem;max-width:420px">Bấm "Tạo sổ ghi chú mới" để bắt đầu viết tay, gõ chữ, hoặc nhập PDF/ảnh bài học trên lớp để chú thích trực tiếp.</p>'
-        + '<button type="button" class="an-btn an-btn--primary" id="anEmptyNewBook">' + IC.plus + '<span>Tạo sổ đầu tiên</span></button>'
+        + '<strong>Noch keine Notizbücher in ' + esc(fach.code) + '</strong>'
+        + '<p style="font-size:.84rem;max-width:420px">Klicke auf „Neues Notizbuch“, um handschriftlich zu schreiben, Text einzugeben oder ein PDF/Bild direkt zu annotieren.</p>'
+        + '<button type="button" class="an-btn an-btn--primary" id="anEmptyNewBook">' + IC.plus + '<span>Erstes Notizbuch erstellen</span></button>'
         + '</div>';
     } else {
       html += '<div class="an-book-grid">';
@@ -509,8 +509,8 @@
           + '<div class="an-book__body">'
           + '<div class="an-book__title">' + esc(b.title) + '</div>'
           + '<div class="an-book__meta">'
-          + '<span>' + pCount + ' trang · ' + esc(paperLabel(firstPaper)) + '</span>'
-          + '<button type="button" class="an-book__del" data-del-book="' + esc(b.id) + '" title="Xóa sổ">' + IC.trash + '</button>'
+          + '<span>' + pCount + (pCount === 1 ? ' Seite' : ' Seiten') + ' · ' + esc(paperLabel(firstPaper)) + '</span>'
+          + '<button type="button" class="an-book__del" data-del-book="' + esc(b.id) + '" title="Notizbuch löschen">' + IC.trash + '</button>'
           + '</div>'
           + '</div></div>';
       });
@@ -542,11 +542,11 @@
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         const bid = btn.getAttribute('data-del-book');
-        if (!confirm('Xóa cuốn sổ ghi chú này?')) return;
+        if (!confirm('Dieses Notizbuch wirklich löschen?')) return;
         state.notebooks = state.notebooks.filter(function (b) { return b.id !== bid; });
         scheduleSave(true);
         renderShelf();
-        toast('Đã xóa sổ ghi chú');
+        toast('Notizbuch gelöscht');
       });
     });
   }
@@ -561,9 +561,9 @@
       return hay.includes(q);
     });
 
-    let html = '<div class="an-sec-head"><div><h2>Kết quả tìm kiếm</h2><p>Tìm thấy ' + matchedBooks.length + ' cuốn sổ cho "' + esc(searchQuery) + '"</p></div></div>';
+    let html = '<div class="an-sec-head"><div><h2>Suchergebnisse</h2><p>' + matchedBooks.length + ' Treffer für „' + esc(searchQuery) + '“</p></div></div>';
     if (!matchedBooks.length) {
-      html += '<div class="an-empty">' + IC.book + '<strong>Không tìm thấy sổ ghi chú nào phù hợp</strong></div>';
+      html += '<div class="an-empty">' + IC.book + '<strong>Keine passenden Notizbücher gefunden</strong></div>';
     } else {
       html += '<div class="an-book-grid">';
       matchedBooks.forEach(function (b) {
@@ -584,21 +584,21 @@
 
   /* ===== 10 GoodNotes-style Paper & Study Templates ===== */
   const PAPER_TEMPLATES = [
-    { id: 'lined', group: 'basic', name: 'Kẻ ngang chuẩn', sub: 'Liniert mit Rand' },
-    { id: 'lined-wide', group: 'basic', name: 'Kẻ ngang rộng', sub: 'Thoáng cho bút cảm ứng' },
-    { id: 'grid', group: 'basic', name: 'Ô ly 5mm (Caro)', sub: 'Kariert · Fachrechnen' },
-    { id: 'dotted', group: 'basic', name: 'Chấm bi (Dotted)', sub: 'Bullet & sơ đồ' },
-    { id: 'blank', group: 'basic', name: 'Giấy trắng trơn', sub: 'Tự do / nền PDF' },
-    { id: 'cornell', group: 'study', name: 'Cornell Notes', sub: 'Từ khóa · Ghi bài · Tóm tắt' },
-    { id: 'vocab', group: 'study', name: 'Từ vựng DE ↔ VI', sub: '3 cột Đức · Việt · Ví dụ' },
-    { id: 'rechnung', group: 'study', name: 'Phiếu Fachrechnen', sub: 'Đề · Ô ly tính · Đáp số' },
-    { id: 'mindmap', group: 'study', name: 'Khung Mindmap', sub: 'Sơ đồ tư duy 4 nhánh' },
-    { id: 'weekly', group: 'study', name: 'Lịch ôn thi tuần', sub: 'Thứ 2 – CN · Mục tiêu' }
+    { id: 'lined', group: 'basic', name: 'Liniert (Standard)', sub: 'Liniert mit Rand' },
+    { id: 'lined-wide', group: 'basic', name: 'Liniert (Breit)', sub: 'Großer Zeilenabstand' },
+    { id: 'grid', group: 'basic', name: 'Kariert (5 mm)', sub: 'Ideal für Fachrechnen' },
+    { id: 'dotted', group: 'basic', name: 'Punktraster (Dotted)', sub: 'Bullet & Skizzen' },
+    { id: 'blank', group: 'basic', name: 'Blanko (Weiß)', sub: 'Freies Zeichnen / PDF' },
+    { id: 'cornell', group: 'study', name: 'Cornell-Notizen', sub: 'Stichwörter · Notizen · Fazit' },
+    { id: 'vocab', group: 'study', name: 'Vokabeltabelle DE ↔ VI', sub: '3 Spalten: DE · VI · Beispiel' },
+    { id: 'rechnung', group: 'study', name: 'Fachrechnen-Blatt', sub: 'Aufgabe · Rechenfeld · Antwort' },
+    { id: 'mindmap', group: 'study', name: 'Mindmap-Vorlage', sub: '4 Hauptäste' },
+    { id: 'weekly', group: 'study', name: 'Wochen-Lernplan', sub: 'Mo – So · Wochenziele' }
   ];
 
   function paperLabel(p) {
     const f = PAPER_TEMPLATES.find(function (t) { return t.id === p; });
-    return f ? f.name : 'Kẻ ngang chuẩn';
+    return f ? f.name : 'Liniert (Standard)';
   }
 
   function templateThumbSvg(id) {
@@ -673,14 +673,14 @@
       }
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="84" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="54" y="64" fill="' + txt + '" font-size="13" font-weight="700">THEMA / CHỦ ĐỀ:</text>'
+        + '<text x="54" y="64" fill="' + txt + '" font-size="13" font-weight="700">THEMA:</text>'
         + '<text x="540" y="64" fill="' + txt + '" font-size="13" font-weight="700">DATUM:</text>'
         + '<line x1="236" y1="132" x2="236" y2="874" stroke="' + acc + '" stroke-width="1.6"/>'
-        + '<text x="42" y="152" fill="' + txt + '" font-size="12" font-weight="700">SCHLÜSSELWÖRTER / TỪ KHÓA</text>'
-        + '<text x="254" y="152" fill="' + txt + '" font-size="12" font-weight="700">NOTIZEN / NỘI DUNG GHI CHÉP</text>'
+        + '<text x="42" y="152" fill="' + txt + '" font-size="12" font-weight="700">SCHLÜSSELWÖRTER</text>'
+        + '<text x="254" y="152" fill="' + txt + '" font-size="12" font-weight="700">NOTIZEN</text>'
         + rows
         + '<rect x="36" y="886" width="722" height="202" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="54" y="912" fill="' + txt + '" font-size="12" font-weight="700">ZUSAMMENFASSUNG / TÓM TẮT CỐT LÕI</text>'
+        + '<text x="54" y="912" fill="' + txt + '" font-size="12" font-weight="700">ZUSAMMENFASSUNG</text>'
         + '</svg>';
     }
     if (id === 'vocab') {
@@ -690,14 +690,14 @@
       }
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="44" rx="8" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="54" y="61" fill="' + txt + '" font-size="14" font-weight="700">VOKABELN / BẢNG TỪ VỰNG DE ↔ VI</text>'
+        + '<text x="54" y="61" fill="' + txt + '" font-size="14" font-weight="700">VOKABELTABELLE DE ↔ VI</text>'
         + '<rect x="36" y="92" width="722" height="36" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.2"/>'
         + '<line x1="276" y1="92" x2="276" y2="1088" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<line x1="516" y1="92" x2="516" y2="1088" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<rect x="36" y="92" width="722" height="996" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="52" y="115" fill="' + txt + '" font-size="12" font-weight="700">DEUTSCH (ARTIKEL)</text>'
-        + '<text x="292" y="115" fill="' + txt + '" font-size="12" font-weight="700">TIẾNG VIỆT</text>'
-        + '<text x="532" y="115" fill="' + txt + '" font-size="12" font-weight="700">BEISPIEL / GHI CHÚ</text>'
+        + '<text x="292" y="115" fill="' + txt + '" font-size="12" font-weight="700">VIETNAMESISCH</text>'
+        + '<text x="532" y="115" fill="' + txt + '" font-size="12" font-weight="700">BEISPIEL / NOTIZ</text>'
         + rows
         + '</svg>';
     }
@@ -707,11 +707,11 @@
       for (let y = 216; y <= 924; y += 28) grid += '<line x1="36" y1="' + y + '" x2="758" y2="' + y + '" stroke="' + ln + '" stroke-width="0.9"/>';
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="162" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="54" y="60" fill="' + txt + '" font-size="13" font-weight="700">AUFGABE &amp; FORMEL / ĐỀ BÀI &amp; CÔNG THỨC (FACHRECHNEN)</text>'
+        + '<text x="54" y="60" fill="' + txt + '" font-size="13" font-weight="700">AUFGABE &amp; FORMEL (FACHRECHNEN)</text>'
         + '<rect x="36" y="216" width="722" height="708" stroke="' + acc + '" stroke-width="1.2"/>'
         + grid
         + '<rect x="36" y="944" width="722" height="142" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.6"/>'
-        + '<text x="54" y="972" fill="' + txt + '" font-size="13" font-weight="700">ANTWORT / KẾT QUẢ CUỐI CÙNG (BRUTTO · NETTO · %)</text>'
+        + '<text x="54" y="972" fill="' + txt + '" font-size="13" font-weight="700">ANTWORT / ERGEBNIS (BRUTTO · NETTO · %)</text>'
         + '</svg>';
     }
     if (id === 'mindmap') {
@@ -721,19 +721,19 @@
         + '<line x1="397" y1="540" x2="190" y2="870" stroke="' + acc + '" stroke-width="2" stroke-dasharray="6 5"/>'
         + '<line x1="397" y1="540" x2="604" y2="870" stroke="' + acc + '" stroke-width="2" stroke-dasharray="6 5"/>'
         + '<rect x="44" y="64" width="300" height="230" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="64" y="92" fill="' + txt + '" font-size="12" font-weight="700">1. NHÁNH CHÍNH</text>'
+        + '<text x="64" y="92" fill="' + txt + '" font-size="12" font-weight="700">1. HAUPTAST</text>'
         + '<rect x="450" y="64" width="300" height="230" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="470" y="92" fill="' + txt + '" font-size="12" font-weight="700">2. NHÁNH CHÍNH</text>'
+        + '<text x="470" y="92" fill="' + txt + '" font-size="12" font-weight="700">2. HAUPTAST</text>'
         + '<rect x="44" y="790" width="300" height="260" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="64" y="818" fill="' + txt + '" font-size="12" font-weight="700">3. NHÁNH CHÍNH</text>'
+        + '<text x="64" y="818" fill="' + txt + '" font-size="12" font-weight="700">3. HAUPTAST</text>'
         + '<rect x="450" y="790" width="300" height="260" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="470" y="818" fill="' + txt + '" font-size="12" font-weight="700">4. NHÁNH CHÍNH</text>'
+        + '<text x="470" y="818" fill="' + txt + '" font-size="12" font-weight="700">4. HAUPTAST</text>'
         + '<rect x="247" y="458" width="300" height="164" rx="22" fill="' + fill + '" stroke="' + acc + '" stroke-width="2"/>'
-        + '<text x="397" y="492" text-anchor="middle" fill="' + txt + '" font-size="14" font-weight="700">HAUPTTHEMA / CHỦ ĐỀ TRUNG TÂM</text>'
+        + '<text x="397" y="492" text-anchor="middle" fill="' + txt + '" font-size="14" font-weight="700">HAUPTTHEMA</text>'
         + '</svg>';
     }
     if (id === 'weekly') {
-      const days = ['MONTAG · THỨ 2', 'DIENSTAG · THỨ 3', 'MITTWOCH · THỨ 4', 'DONNERSTAG · THỨ 5', 'FREITAG · THỨ 6', 'SAMSTAG · THỨ 7', 'SONNTAG · CHỦ NHẬT', 'ZIELE & TO-DO · MỤC TIÊU TUẦN'];
+      const days = ['MONTAG', 'DIENSTAG', 'MITTWOCH', 'DONNERSTAG', 'FREITAG', 'SAMSTAG', 'SONNTAG', 'ZIELE & TO-DO'];
       let boxes = '';
       for (let i = 0; i < 8; i++) {
         const col = i % 2;
@@ -750,7 +750,7 @@
       }
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
-        + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">LERNPLAN WOCHE / KẾ HOẠCH ÔN THI TUẦN</text>'
+        + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">WOCHEN-LERNPLAN</text>'
         + boxes
         + '</svg>';
     }
@@ -770,7 +770,7 @@
       });
       return s + '</div>';
     }
-    return renderGroup('basic', 'Giấy ghi chép cơ bản') + renderGroup('study', 'Mẫu học tập sẵn cho Azubi');
+    return renderGroup('basic', 'Standardpapier') + renderGroup('study', 'Lernvorlagen für Azubis');
   }
 
   /* ===== Modals (Add Year, Add Fach, New Notebook, Template Gallery) ===== */
@@ -783,7 +783,7 @@
     if (!modal || !titleEl || !bodyEl || !okBtn) return;
 
     if (card) card.classList.toggle('an-tpl-modal-card', !!(opts && opts.wide));
-    okBtn.textContent = (opts && opts.okText) ? opts.okText : 'Tạo ngay';
+    okBtn.textContent = (opts && opts.okText) ? opts.okText : 'Erstellen';
     titleEl.textContent = title;
     bodyEl.innerHTML = bodyHtml;
     modal.classList.add('is-open');
@@ -802,20 +802,20 @@
   }
 
   function openAddYearModal() {
-    openModal('Thêm năm học / Nhóm mới',
-      '<div class="an-field"><label for="mYearName">Tên năm hoặc nhóm</label><input id="mYearName" type="text" placeholder="VD: 4. Jahr / Ôn thi riêng / Thực tập"></div>'
-      + '<div class="an-field"><label for="mYearSub">Mô tả ngắn</label><input id="mYearSub" type="text" placeholder="VD: Ghi chú tổng hợp tự học"></div>',
+    openModal('Neues Jahr / Neue Gruppe',
+      '<div class="an-field"><label for="mYearName">Name</label><input id="mYearName" type="text" placeholder="z. B. 4. Jahr / Prüfungsvorbereitung"></div>'
+      + '<div class="an-field"><label for="mYearSub">Kurzbeschreibung</label><input id="mYearSub" type="text" placeholder="z. B. Eigene Lernnotizen"></div>',
       function () {
         const name = (document.getElementById('mYearName').value || '').trim();
         const sub = (document.getElementById('mYearSub').value || '').trim();
-        if (!name) { toast('Vui lòng nhập tên năm hoặc nhóm'); return false; }
+        if (!name) { toast('Bitte einen Namen eingeben'); return false; }
         const id = uid('yr');
-        state.years.push({ id: id, name: name, subtitle: sub || 'Nhóm tự tạo', faecher: [] });
+        state.years.push({ id: id, name: name, subtitle: sub || 'Eigene Gruppe', faecher: [] });
         activeYearId = id;
         activeFachId = null;
         scheduleSave(true);
         renderShelf();
-        toast('Đã thêm ' + name);
+        toast(name + ' hinzugefügt');
         return true;
       }
     );
@@ -824,26 +824,26 @@
   function openAddFachModal() {
     const year = getYear(activeYearId);
     if (!year) return;
-    openModal('Thêm môn (Fach) vào ' + year.name,
-      '<div class="an-field"><label for="mFachCode">Mã môn (ngắn gọn)</label><input id="mFachCode" type="text" maxlength="14" placeholder="VD: Fachrechnen, Küche, Wein"></div>'
-      + '<div class="an-field"><label for="mFachName">Tên môn đầy đủ</label><input id="mFachName" type="text" placeholder="VD: Tính toán nhà hàng / Kiến thức rượu vang"></div>'
-      + '<div class="an-field"><label for="mFachDesc">Ghi chú môn học (tùy chọn)</label><input id="mFachDesc" type="text" placeholder="VD: Công thức, bài tập trên lớp"></div>',
+    openModal('Fach hinzufügen · ' + year.name,
+      '<div class="an-field"><label for="mFachCode">Kürzel</label><input id="mFachCode" type="text" maxlength="14" placeholder="z. B. BfK-1, Küche, Wein"></div>'
+      + '<div class="an-field"><label for="mFachName">Fachname</label><input id="mFachName" type="text" placeholder="z. B. Fachrechnen / Weinkunde"></div>'
+      + '<div class="an-field"><label for="mFachDesc">Beschreibung (optional)</label><input id="mFachDesc" type="text" placeholder="z. B. Formeln, Arbeitsblätter"></div>',
       function () {
         const code = (document.getElementById('mFachCode').value || '').trim();
         const name = (document.getElementById('mFachName').value || '').trim();
         const desc = (document.getElementById('mFachDesc').value || '').trim();
-        if (!code && !name) { toast('Vui lòng nhập mã hoặc tên môn'); return false; }
+        if (!code && !name) { toast('Bitte Kürzel oder Fachnamen eingeben'); return false; }
         year.faecher.push({
           id: uid('fach'),
           code: code || name.slice(0, 6).toUpperCase(),
           name: name || code,
-          desc: desc || 'Môn học tự thêm',
+          desc: desc || 'Eigenes Fach',
           icon: 'folder',
           isDefault: false
         });
         scheduleSave(true);
         renderShelf();
-        toast('Đã thêm môn ' + (code || name));
+        toast('Fach ' + (code || name) + ' hinzugefügt');
         return true;
       }
     );
@@ -853,16 +853,16 @@
     const found = findFach(activeFachId);
     if (!found) return;
     let pickedPaper = 'lined';
-    openModal('Tạo sổ ghi chú mới · ' + found.fach.code,
-      '<div class="an-field"><label for="mBookTitle">Tiêu đề sổ / bài học</label><input id="mBookTitle" type="text" placeholder="VD: LF 2 · Warenannahme & FIFO"></div>'
+    openModal('Neues Notizbuch · ' + found.fach.code,
+      '<div class="an-field"><label for="mBookTitle">Titel</label><input id="mBookTitle" type="text" placeholder="z. B. LF 2 · Warenannahme & FIFO"></div>'
       + '<div style="margin-top:4px">' + buildTemplatePickerHtml(pickedPaper) + '</div>',
       function () {
-        const title = (document.getElementById('mBookTitle').value || '').trim() || ('Ghi chú ' + found.fach.code + ' · ' + fmtDate(Date.now()));
+        const title = (document.getElementById('mBookTitle').value || '').trim() || ('Notiz ' + found.fach.code + ' · ' + fmtDate(Date.now()));
         const book = createNotebook(found.fach.id, title, [{ id: uid('pg'), paper: pickedPaper, bgImage: null, strokes: [], textBoxes: [] }]);
         openEditor(book.id);
         return true;
       },
-      { wide: true, okText: 'Tạo sổ' }
+      { wide: true, okText: 'Notizbuch erstellen' }
     );
     const bodyEl = document.getElementById('anModalBody');
     if (bodyEl) {
@@ -881,7 +881,7 @@
     const pg = getCurrentPage();
     if (!pg) return;
     let pickedPaper = pg.paper || 'lined';
-    openModal('Kho mẫu giấy & mẫu học tập sẵn',
+    openModal('Papier- & Lernvorlagen',
       buildTemplatePickerHtml(pickedPaper),
       function () {
         pg.paper = pickedPaper;
@@ -889,10 +889,10 @@
         if (book) book.updatedAt = Date.now();
         renderEditorPage();
         scheduleSave(true);
-        toast('Đã áp dụng mẫu: ' + paperLabel(pickedPaper));
+        toast('Vorlage angewendet: ' + paperLabel(pickedPaper));
         return true;
       },
-      { wide: true, okText: 'Áp dụng cho trang này' }
+      { wide: true, okText: 'Auf diese Seite anwenden' }
     );
     const bodyEl = document.getElementById('anModalBody');
     if (bodyEl) {
@@ -929,9 +929,9 @@
       s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
       s.onload = function () {
         if (w.pdfjsLib) resolve(w.pdfjsLib);
-        else reject(new Error('Không khởi tạo được PDF.js'));
+        else reject(new Error('PDF.js konnte nicht initialisiert werden'));
       };
-      s.onerror = function () { reject(new Error('Không tải được thư viện PDF.js (kiểm tra kết nối mạng)')); };
+      s.onerror = function () { reject(new Error('PDF.js konnte nicht geladen werden (Internetverbindung prüfen)')); };
       document.head.appendChild(s);
     });
   }
@@ -942,11 +942,11 @@
     const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
     const isImg = /^image\//i.test(file.type || '') || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i.test(file.name || '');
     if (!isPdf && !isImg) {
-      toast('Chỉ hỗ trợ file PDF hoặc ảnh (PNG/JPG/WEBP)');
+      toast('Nur PDF oder Bilder (PNG/JPG/WEBP) werden unterstützt');
       return;
     }
 
-    toast(isPdf ? 'Đang mở file PDF...' : 'Đang tải ảnh lên...');
+    toast(isPdf ? 'PDF wird geöffnet...' : 'Bild wird geladen...');
     let newPages = [];
 
     try {
@@ -969,7 +969,7 @@
           if (book) book.updatedAt = Date.now();
           renderTextBoxes(false);
           scheduleSave(true);
-          toast('Đã chèn ảnh lên trang (kéo thả & chỉnh cỡ góc dưới phải)');
+          toast('Bild eingefügt (ziehen & unten rechts skalieren)');
           return;
         }
         newPages.push({ id: uid('pg'), paper: 'blank', bgImage: dataUrl, strokes: [], textBoxes: [], stickies: [], images: [] });
@@ -987,7 +987,7 @@
         const pdf = await loadingTask.promise;
         const maxPages = Math.min(pdf.numPages, 40);
         for (let i = 1; i <= maxPages; i++) {
-          toast('Đang nhập PDF: trang ' + i + ' / ' + maxPages + '...');
+          toast('PDF-Import: Seite ' + i + ' / ' + maxPages + '...');
           const page = await pdf.getPage(i);
           const vp = page.getViewport({ scale: 1.4 });
           const c = document.createElement('canvas');
@@ -1004,14 +1004,14 @@
             images: []
           });
         }
-        if (pdf.numPages > 40) toast('Đã nhập 40 trang đầu của PDF để tối ưu tốc độ');
+        if (pdf.numPages > 40) toast('Erste 40 Seiten der PDF für optimale Leistung importiert');
       }
 
       if (mode === 'book' && activeFachId) {
-        const title = (file.name || 'Tài liệu').replace(/\.[^.]+$/, '');
+        const title = (file.name || 'Dokument').replace(/\.[^.]+$/, '');
         const book = createNotebook(activeFachId, title, newPages);
         openEditor(book.id);
-        toast('Đã tạo sổ mới (' + newPages.length + ' trang) từ ' + file.name);
+        toast('Neues Notizbuch (' + newPages.length + ' Seiten) aus ' + file.name + ' erstellt');
       } else if (mode === 'page') {
         // ALWAYS auto-create new page(s) right after the current page for PDF imports
         const book = getBook(activeBookId);
@@ -1024,10 +1024,10 @@
         redoStack = [];
         renderEditorPage();
         scheduleSave(true);
-        toast('Đã tự động tạo ' + newPages.length + ' trang mới từ PDF');
+        toast(newPages.length + ' neue Seiten aus PDF erstellt');
       }
     } catch (err) {
-      toast('Lỗi đọc file: ' + (err && err.message ? err.message : 'không xác định'));
+      toast('Fehler beim Lesen der Datei: ' + (err && err.message ? err.message : 'Unbekannt'));
     }
   }
 
@@ -1059,7 +1059,7 @@
         URL.revokeObjectURL(objUrl);
         // Fallback to FileReader if objectURL failed
         const reader = new FileReader();
-        reader.onerror = function () { reject(new Error('Không đọc được ảnh này')); };
+        reader.onerror = function () { reject(new Error('Bild konnte nicht gelesen werden')); };
         reader.onload = function () { resolve(reader.result); };
         reader.readAsDataURL(file);
       };
@@ -1208,7 +1208,7 @@
     }
 
     const pageInfo = document.getElementById('anPageInfo');
-    if (pageInfo) pageInfo.textContent = 'Trang ' + (activePageIdx + 1) + ' / ' + book.pages.length;
+    if (pageInfo) pageInfo.textContent = 'Seite ' + (activePageIdx + 1) + ' / ' + book.pages.length;
 
     const prevBtn = document.getElementById('anPrevPage');
     const nextBtn = document.getElementById('anNextPage');
@@ -1613,7 +1613,7 @@
 
       const bar = document.createElement('div');
       bar.className = 'an-tbox__bar';
-      bar.innerHTML = IC.move + '<span>Kéo</span><button type="button" data-del-tb="' + esc(tb.id) + '" title="Xóa khung chữ">' + IC.x + '</button>';
+      bar.innerHTML = IC.move + '<span>Verschieben</span><button type="button" data-del-tb="' + esc(tb.id) + '" title="Textfeld löschen">' + IC.x + '</button>';
 
       const content = document.createElement('div');
       content.className = 'an-tbox__content';
@@ -1690,7 +1690,7 @@
 
       const head = document.createElement('div');
       head.className = 'an-sticky__head';
-      head.innerHTML = '<span>Ghi chú</span><button type="button" data-del-sn="' + esc(sn.id) + '" title="Xóa ghi chú dính">' + IC.x + '</button>';
+      head.innerHTML = '<span>Notiz</span><button type="button" data-del-sn="' + esc(sn.id) + '" title="Haftnotiz löschen">' + IC.x + '</button>';
 
       const body = document.createElement('div');
       body.className = 'an-sticky__body';
@@ -1746,15 +1746,15 @@
 
       const bar = document.createElement('div');
       bar.className = 'an-img-box__bar';
-      bar.innerHTML = IC.move + '<span>Kéo ảnh</span><button type="button" data-del-img="' + esc(im.id) + '" title="Xóa ảnh">' + IC.x + '</button>';
+      bar.innerHTML = IC.move + '<span>Bild bewegen</span><button type="button" data-del-img="' + esc(im.id) + '" title="Bild löschen">' + IC.x + '</button>';
 
       const imgEl = document.createElement('img');
       imgEl.src = im.src;
-      imgEl.alt = 'Ảnh chèn trong ghi chú';
+      imgEl.alt = 'Eingefügtes Bild';
 
       const resizeHandle = document.createElement('div');
       resizeHandle.className = 'an-img-box__resize';
-      resizeHandle.title = 'Kéo để đổi kích thước ảnh';
+      resizeHandle.title = 'Ziehen zum Skalieren';
 
       box.addEventListener('pointerdown', function (e) {
         if (e.target.closest('[data-del-img]') || e.target === resizeHandle) return;
@@ -1903,12 +1903,21 @@
     syncTextBarUI();
   }
 
-  /* ===== Export Current Page as PNG ===== */
-  function exportCurrentPagePNG() {
-    const pg = getCurrentPage();
-    const book = getBook(activeBookId);
-    if (!pg || !book) return;
+  function readImageAsDataUrl(file) {
+    return compressImageFile(file, 1600);
+  }
 
+  /* ===== Render Any Page to High-Res PNG Data URL ===== */
+  function loadImageAsync(src) {
+    return new Promise(function (resolve) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = src;
+    });
+  }
+
+  async function renderPageToDataUrl(pg) {
     const out = document.createElement('canvas');
     out.width = PAGE_W;
     out.height = PAGE_H;
@@ -1917,55 +1926,164 @@
     ctx.fillStyle = '#FFFDF8';
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
-    // Draw paper lines if no bgImage
-    if (pg.paper === 'lined') {
-      ctx.strokeStyle = 'rgba(181,162,124,0.4)';
-      ctx.lineWidth = 1;
-      for (let y = 72; y < PAGE_H; y += 32) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAGE_W, y); ctx.stroke();
+    // Draw paper pattern if no bgImage
+    if (!pg.bgImage) {
+      if (pg.paper === 'lined' || pg.paper === 'lined-wide') {
+        const step = pg.paper === 'lined-wide' ? 42 : 32;
+        ctx.strokeStyle = 'rgba(15,25,45,0.12)';
+        ctx.lineWidth = 1;
+        for (let y = 72; y < PAGE_H; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAGE_W, y); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(0,122,255,0.32)';
+        ctx.beginPath(); ctx.moveTo(64, 0); ctx.lineTo(64, PAGE_H); ctx.stroke();
+      } else if (pg.paper === 'grid') {
+        ctx.strokeStyle = 'rgba(15,25,45,0.1)';
+        ctx.lineWidth = 1;
+        for (let x = 28; x < PAGE_W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PAGE_H); ctx.stroke(); }
+        for (let y = 28; y < PAGE_H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAGE_W, y); ctx.stroke(); }
+      } else if (pg.paper === 'dotted') {
+        ctx.fillStyle = 'rgba(15,25,45,0.22)';
+        for (let y = 28; y < PAGE_H; y += 28) {
+          for (let x = 28; x < PAGE_W; x += 28) {
+            ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      } else if (pg.paper && pg.paper !== 'blank') {
+        const svgStr = fullPageTemplateSvg(pg.paper);
+        if (svgStr) {
+          const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          const tplImg = await loadImageAsync(svgUrl);
+          if (tplImg) ctx.drawImage(tplImg, 0, 0, PAGE_W, PAGE_H);
+        }
       }
-      ctx.strokeStyle = 'rgba(154,70,7,0.25)';
-      ctx.beginPath(); ctx.moveTo(64, 0); ctx.lineTo(64, PAGE_H); ctx.stroke();
-    } else if (pg.paper === 'grid') {
-      ctx.strokeStyle = 'rgba(181,162,124,0.3)';
-      ctx.lineWidth = 1;
-      for (let x = 28; x < PAGE_W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PAGE_H); ctx.stroke(); }
-      for (let y = 28; y < PAGE_H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAGE_W, y); ctx.stroke(); }
-    }
-
-    function finishExport() {
-      (pg.strokes || []).forEach(function (st) { drawStroke(ctx, st); });
-      (pg.textBoxes || []).forEach(function (tb) {
-        ctx.save();
-        ctx.fillStyle = tb.color || '#0F172A';
-        const fam = tb.font === 'serif' ? 'Georgia, serif' : (tb.font === 'mono' ? 'monospace' : (tb.font === 'hand' ? 'cursive' : 'sans-serif'));
-        ctx.font = (tb.italic ? 'italic ' : '') + (tb.bold ? '700 ' : '400 ') + (tb.size || 18) + 'px ' + fam;
-        const lines = String(tb.text || '').split('\n');
-        lines.forEach(function (ln, idx) {
-          ctx.fillText(ln, tb.x + 8, tb.y + (tb.size || 18) + 6 + idx * ((tb.size || 18) * 1.45));
-        });
-        ctx.restore();
-      });
-
-      const a = document.createElement('a');
-      a.download = (book.title || 'AzubiNote').replace(/[^\w\-]+/g, '_') + '_p' + (activePageIdx + 1) + '.png';
-      a.href = out.toDataURL('image/png');
-      a.click();
-      toast('Đã xuất ảnh PNG trang ' + (activePageIdx + 1));
-    }
-
-    if (pg.bgImage) {
-      const img = new Image();
-      img.onload = function () {
-        const scale = Math.min(PAGE_W / img.width, PAGE_H / img.height);
-        const dw = img.width * scale, dh = img.height * scale;
-        ctx.drawImage(img, (PAGE_W - dw) / 2, (PAGE_H - dh) / 2, dw, dh);
-        finishExport();
-      };
-      img.onerror = finishExport;
-      img.src = pg.bgImage;
     } else {
-      finishExport();
+      const bgImg = await loadImageAsync(pg.bgImage);
+      if (bgImg) {
+        const scale = Math.min(PAGE_W / bgImg.width, PAGE_H / bgImg.height);
+        const dw = bgImg.width * scale, dh = bgImg.height * scale;
+        ctx.drawImage(bgImg, (PAGE_W - dw) / 2, (PAGE_H - dh) / 2, dw, dh);
+      }
+    }
+
+    // Draw inserted images
+    const imgs = pg.images || [];
+    for (let i = 0; i < imgs.length; i++) {
+      const im = imgs[i];
+      const loaded = await loadImageAsync(im.src);
+      if (loaded) {
+        const wPx = im.w || 260;
+        const hPx = wPx * ((loaded.height || 1) / (loaded.width || 1));
+        ctx.drawImage(loaded, im.x || 80, im.y || 120, wPx, hPx);
+      }
+    }
+
+    // Draw strokes
+    (pg.strokes || []).forEach(function (st) { drawStroke(ctx, st); });
+
+    // Draw sticky notes
+    (pg.stickyNotes || []).forEach(function (sn) {
+      ctx.save();
+      ctx.fillStyle = sn.color || '#FEF08A';
+      ctx.fillRect(sn.x || 80, sn.y || 120, 196, 148);
+      ctx.strokeStyle = 'rgba(15,25,45,0.14)';
+      ctx.strokeRect(sn.x || 80, sn.y || 120, 196, 148);
+      ctx.fillStyle = '#0b1220';
+      ctx.font = '500 14px sans-serif';
+      const lines = String(sn.text || '').split('\n');
+      lines.forEach(function (ln, idx) {
+        ctx.fillText(ln, (sn.x || 80) + 10, (sn.y || 120) + 34 + idx * 20, 176);
+      });
+      ctx.restore();
+    });
+
+    // Draw text boxes
+    (pg.textBoxes || []).forEach(function (tb) {
+      ctx.save();
+      ctx.fillStyle = tb.color || '#0F172A';
+      const fam = tb.font === 'serif' ? 'Georgia, serif' : (tb.font === 'mono' ? 'monospace' : (tb.font === 'hand' ? 'cursive' : 'sans-serif'));
+      ctx.font = (tb.italic ? 'italic ' : '') + (tb.bold ? '700 ' : '400 ') + (tb.size || 18) + 'px ' + fam;
+      const lines = String(tb.text || '').split('\n');
+      lines.forEach(function (ln, idx) {
+        ctx.fillText(ln, tb.x + 8, tb.y + (tb.size || 18) + 6 + idx * ((tb.size || 18) * 1.45));
+      });
+      ctx.restore();
+    });
+
+    return out.toDataURL('image/png');
+  }
+
+  /* ===== Export Current Page as PNG ===== */
+  async function exportCurrentPagePNG() {
+    const pg = getCurrentPage();
+    const book = getBook(activeBookId);
+    if (!pg || !book) return;
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    const dataUrl = await renderPageToDataUrl(pg);
+    const a = document.createElement('a');
+    a.download = (book.title || 'AzubiNote').replace(/[^\w\-]+/g, '_') + '_p' + (activePageIdx + 1) + '.png';
+    a.href = dataUrl;
+    a.click();
+    toast(isVi ? ('Đã xuất ảnh PNG trang ' + (activePageIdx + 1)) : ('Seite ' + (activePageIdx + 1) + ' als PNG exportiert'));
+  }
+
+  /* ===== Export All Pages / Print Notebook (A4 PDF) ===== */
+  async function exportOrPrintAllPages(mode) {
+    const book = getBook(activeBookId);
+    if (!book || !book.pages || !book.pages.length) return;
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    const host = document.getElementById('anPrintAllPages');
+    if (!host) return;
+    toast(isVi ? ('Đang chuẩn bị ' + book.pages.length + ' trang...') : ('Bereite ' + book.pages.length + ' Seiten vor...'));
+    host.innerHTML = '';
+    for (let i = 0; i < book.pages.length; i++) {
+      const url = await renderPageToDataUrl(book.pages[i]);
+      const wrap = document.createElement('div');
+      wrap.className = 'an-print-page';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'Seite ' + (i + 1);
+      wrap.appendChild(img);
+      host.appendChild(wrap);
+    }
+    setTimeout(function () {
+      w.print();
+    }, 120);
+  }
+
+  /* ===== Share Current Page / Notebook (Web Share API + Fallback) ===== */
+  async function shareCurrentNotebook() {
+    const pg = getCurrentPage();
+    const book = getBook(activeBookId);
+    if (!pg || !book) return;
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    try {
+      const dataUrl = await renderPageToDataUrl(pg);
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const fname = (book.title || 'AzubiNote').replace(/[^\w\-]+/g, '_') + '_p' + (activePageIdx + 1) + '.png';
+      const file = new File([blob], fname, { type: 'image/png' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({
+          title: book.title || 'AzubiNotes',
+          text: (book.title || 'AzubiNotes') + ' (AzubiHub)',
+          files: [file]
+        });
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title: book.title || 'AzubiNotes', url: w.location.href });
+        return;
+      }
+      // Fallback: download PNG
+      const a = document.createElement('a');
+      a.download = fname;
+      a.href = dataUrl;
+      a.click();
+      toast(isVi ? 'Đã tải ảnh trang để chia sẻ' : 'Seite zum Teilen heruntergeladen');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      toast(isVi ? 'Không thể mở bảng chia sẻ' : 'Teilen nicht verfügbar');
     }
   }
 
@@ -1992,7 +2110,7 @@
     if (!inp || !out) return;
     const text = (inp.value || '').trim();
     if (!text) {
-      out.textContent = 'Nhập từ hoặc câu tiếng Đức / tiếng Việt để dịch nhanh...';
+      out.textContent = 'Deutsches oder vietnamesisches Wort eingeben...';
       if (meta) meta.textContent = '';
       lastTranslation = '';
       return;
@@ -2002,11 +2120,11 @@
     if (offlineHit) {
       out.textContent = offlineHit;
       lastTranslation = text + ' → ' + offlineHit;
-      if (meta) meta.textContent = 'Từ điển chuyên ngành AzubiHub (Offline)';
+      if (meta) meta.textContent = 'AzubiHub Fachwörterbuch (Offline)';
       return;
     }
 
-    out.textContent = 'Đang dịch...';
+    out.textContent = 'Wird übersetzt...';
     if (meta) meta.textContent = '';
     const pair = trDir === 'de-vi' ? 'de|vi' : 'vi|de';
     try {
@@ -2017,12 +2135,12 @@
       if (translated) {
         out.textContent = translated;
         lastTranslation = text + ' → ' + translated;
-        if (meta) meta.textContent = 'Dịch trực tuyến (' + (trDir === 'de-vi' ? 'DE → VI' : 'VI → DE') + ')';
+        if (meta) meta.textContent = 'Online-Übersetzung (' + (trDir === 'de-vi' ? 'DE → VI' : 'VI → DE') + ')';
       } else {
-        out.textContent = 'Không tìm thấy bản dịch phù hợp.';
+        out.textContent = 'Keine passende Übersetzung gefunden.';
       }
     } catch (_) {
-      out.textContent = 'Đang ngoại tuyến — chỉ hỗ trợ từ điển chuyên ngành có sẵn khi mất mạng.';
+      out.textContent = 'Offline — ohne Internetverbindung ist nur das integrierte Fachwörterbuch verfügbar.';
       if (meta) meta.textContent = 'Offline mode';
     }
   }
@@ -2053,7 +2171,7 @@
     if (swapBtn && dirLbl) {
       swapBtn.addEventListener('click', function () {
         trDir = trDir === 'de-vi' ? 'vi-de' : 'de-vi';
-        dirLbl.textContent = trDir === 'de-vi' ? 'Deutsch → Tiếng Việt' : 'Tiếng Việt → Deutsch';
+        dirLbl.textContent = trDir === 'de-vi' ? 'Deutsch → Vietnamesisch' : 'Vietnamesisch → Deutsch';
         runQuickTranslate();
       });
     }
@@ -2068,9 +2186,9 @@
     }
     if (insertBtn) {
       insertBtn.addEventListener('click', function () {
-        if (!lastTranslation) { toast('Chưa có bản dịch để chèn'); return; }
+        if (!lastTranslation) { toast('Noch keine Übersetzung zum Einfügen'); return; }
         addTextBox(80, 120, lastTranslation);
-        toast('Đã chèn bản dịch vào trang ghi chú');
+        toast('Übersetzung in die Notiz eingefügt');
       });
     }
 
@@ -2079,7 +2197,7 @@
       ch.addEventListener('click', function () {
         if (inp) inp.value = ch.textContent;
         trDir = 'de-vi';
-        if (dirLbl) dirLbl.textContent = 'Deutsch → Tiếng Việt';
+        if (dirLbl) dirLbl.textContent = 'Deutsch → Vietnamesisch';
         runQuickTranslate();
       });
     });
@@ -2123,7 +2241,7 @@
         calcVal = String(r);
         calcResetNext = true;
       } catch (_) {
-        calcVal = 'Lỗi';
+        calcVal = 'Fehler';
         calcResetNext = true;
       }
     } else if (['+', '-', '×', '÷'].includes(k)) {
@@ -2152,7 +2270,7 @@
       if (calcResetNext) { calcVal = '0.'; calcResetNext = false; }
       else if (!calcVal.includes('.')) calcVal += '.';
     } else {
-      if (calcResetNext || calcVal === '0' || calcVal === 'Lỗi') {
+      if (calcResetNext || calcVal === '0' || calcVal === 'Fehler') {
         calcVal = k;
         calcResetNext = false;
       } else {
@@ -2189,7 +2307,7 @@
       insertBtn.addEventListener('click', function () {
         const txt = (calcExpr && calcExpr.endsWith('=')) ? (calcExpr + ' ' + calcVal) : calcVal;
         addTextBox(90, 160, txt);
-        toast('Đã chèn kết quả tính vào ghi chú');
+        toast('Rechenergebnis in die Notiz eingefügt');
       });
     }
     makeWidgetDraggable(widget);
@@ -2198,10 +2316,10 @@
 
   /* ===== PEN STUDIO (Nib Settings & Live Stroke Preview) ===== */
   const NIB_LABELS = {
-    fountain: 'Bút máy',
-    ballpen: 'Bút bi',
-    brush: 'Bút lông',
-    pencil: 'Bút chì'
+    fountain: 'Füller',
+    ballpen: 'Kugelschreiber',
+    brush: 'Pinsel',
+    pencil: 'Bleistift'
   };
 
   function setPenSize(val) {
@@ -2284,7 +2402,7 @@
         document.querySelectorAll('[data-nib]').forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-nib') === penNib);
         });
-        if (activeNibLbl) activeNibLbl.textContent = NIB_LABELS[penNib] || 'Bút';
+        if (activeNibLbl) activeNibLbl.textContent = NIB_LABELS[penNib] || 'Stift';
         syncToolbarUI();
         renderPenPreview();
       });
@@ -2429,7 +2547,7 @@
       edTitle.addEventListener('click', function () {
         const book = getBook(activeBookId);
         if (!book) return;
-        const next = prompt('Đổi tên cuốn sổ:', book.title);
+        const next = prompt('Notizbuch umbenennen:', book.title);
         if (next && next.trim()) {
           book.title = next.trim();
           book.updatedAt = Date.now();
@@ -2505,7 +2623,7 @@
       clearBtn.addEventListener('click', function () {
         const pg = getCurrentPage();
         if (!pg) return;
-        if (!confirm('Xóa toàn bộ nét viết, chữ và ghi chú dính trên trang này?')) return;
+        if (!confirm('Alle Zeichnungen, Texte und Haftnotizen auf dieser Seite löschen?')) return;
         pushUndo();
         pg.strokes = [];
         pg.textBoxes = [];
@@ -2591,9 +2709,9 @@
       const cb = document.getElementById('anStraightLine');
       if (cb) cb.checked = straightLine;
       const lbl = document.getElementById('anAccRulerLbl');
-      if (lbl) lbl.textContent = straightLine ? 'Thước kẻ (Đang bật)' : 'Thước kẻ (Bật vẽ thẳng)';
+      if (lbl) lbl.textContent = straightLine ? 'Lineal (Aktiv)' : 'Lineal (Gerade Linien)';
       accRuler.classList.toggle('is-active', straightLine);
-      toast(straightLine ? 'Đã bật chế độ Thước kẻ (vẽ thẳng)' : 'Đã tắt chế độ Thước kẻ');
+      toast(straightLine ? 'Lineal-Modus aktiviert (gerade Linien)' : 'Lineal-Modus deaktiviert');
       if (accMenu) accMenu.classList.remove('is-open');
       if (accBtn) accBtn.classList.remove('is-active');
     });
@@ -2607,16 +2725,16 @@
     if (accGest) accGest.addEventListener('click', function () {
       if (accMenu) accMenu.classList.remove('is-open');
       if (accBtn) accBtn.classList.remove('is-active');
-      openModal('Cử chỉ ngón tay trên iPad / iPhone',
+      openModal('Fingergesten auf iPad / iPhone',
         '<div style="display:flex;flex-direction:column;gap:10px;font-size:.88rem;line-height:1.5">'
-        + '<div><strong>2 ngón chạm 2 lần:</strong> Hoàn tác (Undo / Back)</div>'
-        + '<div><strong>3 ngón chạm 2 lần:</strong> Làm lại (Redo)</div>'
-        + '<div><strong>3 ngón quẹt trái:</strong> Sang trang tiếp theo</div>'
-        + '<div><strong>3 ngón quẹt phải:</strong> Quay lại trang trước</div>'
-        + '<div><strong>2 ngón chụm / mở:</strong> Thu nhỏ / Phóng to trang giấy</div>'
+        + '<div><strong>2 Finger Doppeltipp:</strong> Rückgängig (Undo)</div>'
+        + '<div><strong>3 Finger Doppeltipp:</strong> Wiederholen (Redo)</div>'
+        + '<div><strong>3 Finger nach links wischen:</strong> Nächste Seite</div>'
+        + '<div><strong>3 Finger nach rechts wischen:</strong> Vorherige Seite</div>'
+        + '<div><strong>2 Finger zusammenziehen / spreizen:</strong> Verkleinern / Vergrößern</div>'
         + '</div>',
         function () { return true; },
-        { okText: 'Đã hiểu' }
+        { okText: 'Verstanden' }
       );
     });
 
@@ -2633,6 +2751,371 @@
     // Template gallery trigger
     const tplBtn = document.getElementById('anOpenTplGallery');
     if (tplBtn) tplBtn.addEventListener('click', openTemplateGalleryModal);
+
+    // ===== GoodNotes 6 Popovers: Add Page & Share/Export =====
+    let addPagePos = 'after'; // 'before' | 'after' | 'last'
+    const addPopBtn = document.getElementById('anToggleAddPagePop');
+    const addPop = document.getElementById('anAddPagePop');
+    const sharePopBtn = document.getElementById('anToggleSharePop');
+    const sharePop = document.getElementById('anSharePop');
+
+    function closeGnPopovers() {
+      if (addPop) addPop.classList.remove('is-open');
+      if (addPopBtn) addPopBtn.classList.remove('is-active');
+      if (sharePop) sharePop.classList.remove('is-open');
+      if (sharePopBtn) sharePopBtn.classList.remove('is-active');
+    }
+
+    function insertPagesAtPos(newPages) {
+      const book = getBook(activeBookId);
+      if (!book || !newPages || !newPages.length) return;
+      let idx = book.pages.length;
+      if (addPagePos === 'before') idx = Math.max(0, activePageIdx);
+      else if (addPagePos === 'after') idx = Math.min(book.pages.length, activePageIdx + 1);
+      else idx = book.pages.length;
+      book.pages.splice.apply(book.pages, [idx, 0].concat(newPages));
+      activePageIdx = idx;
+      book.updatedAt = Date.now();
+      renderEditorPage();
+      scheduleSave(true);
+      const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+      toast(isVi
+        ? ('Đã thêm ' + newPages.length + ' trang mới')
+        : (newPages.length === 1 ? ('Seite ' + (idx + 1) + ' eingefügt') : (newPages.length + ' Seiten eingefügt')));
+    }
+
+    function refreshCurTplThumb() {
+      const thumb = document.getElementById('anCurTplThumb');
+      const pg = getCurrentPage();
+      if (!thumb || !pg) return;
+      if (pg.bgImage) {
+        thumb.innerHTML = '<img src="' + pg.bgImage + '" alt="">';
+      } else {
+        thumb.innerHTML = templateThumbSvg(pg.paper || 'lined');
+      }
+    }
+
+    if (addPopBtn && addPop) {
+      addPopBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const willOpen = !addPop.classList.contains('is-open');
+        closeGnPopovers();
+        if (accMenu) accMenu.classList.remove('is-open');
+        if (accBtn) accBtn.classList.remove('is-active');
+        if (willOpen) {
+          refreshCurTplThumb();
+          addPop.classList.add('is-open');
+          addPopBtn.classList.add('is-active');
+        }
+      });
+    }
+    if (sharePopBtn && sharePop) {
+      sharePopBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const willOpen = !sharePop.classList.contains('is-open');
+        closeGnPopovers();
+        if (accMenu) accMenu.classList.remove('is-open');
+        if (accBtn) accBtn.classList.remove('is-active');
+        if (willOpen) {
+          sharePop.classList.add('is-open');
+          sharePopBtn.classList.add('is-active');
+        }
+      });
+    }
+    document.addEventListener('click', function (e) {
+      if (addPop && addPop.classList.contains('is-open') && !addPop.contains(e.target) && (!addPopBtn || !addPopBtn.contains(e.target))) {
+        addPop.classList.remove('is-open');
+        if (addPopBtn) addPopBtn.classList.remove('is-active');
+      }
+      if (sharePop && sharePop.classList.contains('is-open') && !sharePop.contains(e.target) && (!sharePopBtn || !sharePopBtn.contains(e.target))) {
+        sharePop.classList.remove('is-open');
+        if (sharePopBtn) sharePopBtn.classList.remove('is-active');
+      }
+    });
+
+    // Position segmented control (Before / After / Last)
+    document.querySelectorAll('#anAddPosSeg [data-add-pos]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        addPagePos = btn.getAttribute('data-add-pos') || 'after';
+        document.querySelectorAll('#anAddPosSeg [data-add-pos]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-add-pos') === addPagePos);
+        });
+      });
+    });
+
+    // Quick recent templates (Current / Blank / Grid)
+    document.querySelectorAll('#anAddRecentRow [data-quick-tpl]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const mode = btn.getAttribute('data-quick-tpl');
+        const curPg = getCurrentPage();
+        const paper = mode === 'current' ? ((curPg && curPg.paper) || 'lined') : mode;
+        insertPagesAtPos([{ id: uid('pg'), paper: paper, bgImage: null, strokes: [], textBoxes: [], stickyNotes: [], images: [] }]);
+        closeGnPopovers();
+      });
+    });
+
+    // Add from full template gallery (inserts new page at selected position)
+    const popFromTpl = document.getElementById('anPopAddFromTpl');
+    if (popFromTpl) popFromTpl.addEventListener('click', function () {
+      closeGnPopovers();
+      const curPg = getCurrentPage();
+      let pickedPaper = (curPg && curPg.paper) || 'lined';
+      const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+      openModal(
+        isVi ? 'Thêm trang từ mẫu giấy' : 'Seite aus Vorlage hinzufügen',
+        buildTemplatePickerHtml(pickedPaper),
+        function () {
+          insertPagesAtPos([{ id: uid('pg'), paper: pickedPaper, bgImage: null, strokes: [], textBoxes: [], stickyNotes: [], images: [] }]);
+          return true;
+        },
+        { wide: true, okText: isVi ? 'Thêm trang' : 'Seite hinzufügen' }
+      );
+      const bodyEl = document.getElementById('anModalBody');
+      if (bodyEl) {
+        bodyEl.querySelectorAll('[data-pick-tpl]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            pickedPaper = card.getAttribute('data-pick-tpl') || 'lined';
+            bodyEl.querySelectorAll('[data-pick-tpl]').forEach(function (c) {
+              c.classList.toggle('is-active', c.getAttribute('data-pick-tpl') === pickedPaper);
+            });
+          });
+        });
+      }
+    });
+
+    // Add Page -> Image / Camera / Import File
+    async function addImageFileAsNewPage(file) {
+      if (!file) return;
+      try {
+        const dataUrl = await readImageAsDataUrl(file);
+        insertPagesAtPos([{ id: uid('pg'), paper: 'blank', bgImage: dataUrl, strokes: [], textBoxes: [], stickyNotes: [], images: [] }]);
+      } catch (e) {
+        toast((e && e.message) || 'Bild konnte nicht geladen werden');
+      }
+    }
+
+    const popAddImg = document.getElementById('anPopAddImg');
+    const addImgInp = document.getElementById('anFileInputAddPageImg');
+    if (popAddImg && addImgInp) {
+      popAddImg.addEventListener('click', function () { closeGnPopovers(); addImgInp.value = ''; addImgInp.click(); });
+      addImgInp.addEventListener('change', function () { if (addImgInp.files[0]) addImageFileAsNewPage(addImgInp.files[0]); });
+    }
+
+    const popAddCam = document.getElementById('anPopAddCam');
+    const addCamInp = document.getElementById('anFileInputCamera');
+    if (popAddCam && addCamInp) {
+      popAddCam.addEventListener('click', function () { closeGnPopovers(); addCamInp.value = ''; addCamInp.click(); });
+      addCamInp.addEventListener('change', function () { if (addCamInp.files[0]) addImageFileAsNewPage(addCamInp.files[0]); });
+    }
+
+    // ===== Document Scanner Studio (iPhone / iPad / Mac) =====
+    let scanQueue = []; // [{ img, rawUrl, mode: 'bw'|'color'|'orig', rot: 0, contrast: 35, processedUrl }]
+    let scanActiveIdx = 0;
+
+    function processScanCanvas(item, targetCanvas) {
+      if (!item || !item.img) return '';
+      const img = item.img;
+      const rot = ((item.rot || 0) % 360 + 360) % 360;
+      const swap = (rot === 90 || rot === 270);
+      const maxDim = 1500;
+      let w0 = img.naturalWidth || img.width || 800;
+      let h0 = img.naturalHeight || img.height || 1000;
+      const scale = Math.min(1, maxDim / Math.max(w0, h0));
+      w0 = Math.round(w0 * scale);
+      h0 = Math.round(h0 * scale);
+
+      const c = targetCanvas || document.createElement('canvas');
+      c.width = swap ? h0 : w0;
+      c.height = swap ? w0 : h0;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(rot * Math.PI / 180);
+      ctx.drawImage(img, -w0 / 2, -h0 / 2, w0, h0);
+      ctx.restore();
+
+      const mode = item.mode || 'bw';
+      if (mode !== 'orig') {
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        const boost = Number(item.contrast != null ? item.contrast : 35); // 0..80
+        // Adaptive white-point & contrast stretch to turn gray paper crisp white
+        const whiteCut = Math.max(140, 232 - boost * 0.9);
+        const blackCut = Math.min(115, 22 + boost * 0.75);
+        const span = Math.max(20, whiteCut - blackCut);
+        if (mode === 'bw') {
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            let v = ((lum - blackCut) / span) * 255;
+            if (v > 218) v = 255;
+            else if (v < 0) v = 0;
+            d[i] = d[i + 1] = d[i + 2] = v;
+          }
+        } else {
+          // Color document scan: whiten background, keep ink colors vivid
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (lum >= whiteCut) {
+              d[i] = d[i + 1] = d[i + 2] = 255;
+            } else {
+              for (let ch = 0; ch < 3; ch++) {
+                let v = ((d[i + ch] - blackCut * 0.6) / span) * 255;
+                d[i + ch] = v < 0 ? 0 : (v > 255 ? 255 : v);
+              }
+            }
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      item.processedUrl = c.toDataURL('image/jpeg', 0.88);
+      return item.processedUrl;
+    }
+
+    function openScanStudioModal() {
+      const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+      const item = scanQueue[scanActiveIdx];
+      if (!item) return;
+
+      const bodyHtml =
+        '<div class="an-scan-preview"><canvas id="anScanCanvas"></canvas></div>'
+        + '<div class="an-scan-controls">'
+          + '<div class="an-scan-modes">'
+            + '<button type="button" class="an-scan-mode-btn' + (item.mode === 'bw' ? ' is-active' : '') + '" data-scan-mode="bw">' + (isVi ? 'Scan Đen Trắng' : 'Scan S/W') + '</button>'
+            + '<button type="button" class="an-scan-mode-btn' + (item.mode === 'color' ? ' is-active' : '') + '" data-scan-mode="color">' + (isVi ? 'Scan Màu nét' : 'Scan Farbe') + '</button>'
+            + '<button type="button" class="an-scan-mode-btn' + (item.mode === 'orig' ? ' is-active' : '') + '" data-scan-mode="orig">' + (isVi ? 'Ảnh gốc' : 'Original') + '</button>'
+          + '</div>'
+          + '<div class="an-slider-row">'
+            + '<div class="an-slider-row__head"><span>' + (isVi ? 'Làm trắng giấy & độ nét' : 'Papier-Aufhellung & Kontrast') + '</span><span id="anScanCVal">' + item.contrast + '%</span></div>'
+            + '<input id="anScanContrast" type="range" min="0" max="80" step="5" value="' + item.contrast + '">'
+          + '</div>'
+          + '<div class="an-scan-bar">'
+            + '<button type="button" class="an-btn" id="anScanRotBtn" style="font-size:.8rem;padding:6px 10px">' + (isVi ? 'Xoay 90°' : '90° drehen') + '</button>'
+            + '<button type="button" class="an-btn" id="anScanAddMoreBtn" style="font-size:.8rem;padding:6px 10px">+ ' + (isVi ? 'Quét thêm trang' : 'Weitere Seite scannen') + '</button>'
+          + '</div>'
+          + (scanQueue.length > 1 ? '<div class="an-scan-thumbs" id="anScanThumbs"></div>' : '')
+        + '</div>';
+
+      openModal(
+        (isVi ? 'Quét tài liệu (Scan) · ' : 'Dokument scannen · ') + scanQueue.length + (isVi ? ' trang' : (scanQueue.length === 1 ? ' Seite' : ' Seiten')),
+        bodyHtml,
+        function () {
+          const pages = scanQueue.map(function (it) {
+            const url = it.processedUrl || processScanCanvas(it, null);
+            return { id: uid('pg'), paper: 'blank', bgImage: url, strokes: [], textBoxes: [], stickyNotes: [], images: [] };
+          });
+          insertPagesAtPos(pages);
+          scanQueue = [];
+          scanActiveIdx = 0;
+          return true;
+        },
+        { wide: true, okText: isVi ? ('Chèn ' + scanQueue.length + ' trang vào sổ') : (scanQueue.length === 1 ? 'Als Seite einfügen' : (scanQueue.length + ' Seiten einfügen')) }
+      );
+
+      const canvasEl = document.getElementById('anScanCanvas');
+      function redrawScan() {
+        const cur = scanQueue[scanActiveIdx];
+        if (!cur || !canvasEl) return;
+        processScanCanvas(cur, canvasEl);
+        const thumbs = document.getElementById('anScanThumbs');
+        if (thumbs) {
+          thumbs.innerHTML = scanQueue.map(function (q, i) {
+            return '<button type="button" class="an-scan-thumb' + (i === scanActiveIdx ? ' is-active' : '') + '" data-scan-idx="' + i + '"><img src="' + (q.processedUrl || q.rawUrl) + '" alt=""></button>';
+          }).join('');
+          thumbs.querySelectorAll('[data-scan-idx]').forEach(function (b) {
+            b.addEventListener('click', function () {
+              scanActiveIdx = Number(b.getAttribute('data-scan-idx')) || 0;
+              openScanStudioModal();
+            });
+          });
+        }
+      }
+      redrawScan();
+
+      document.querySelectorAll('[data-scan-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          item.mode = btn.getAttribute('data-scan-mode') || 'bw';
+          document.querySelectorAll('[data-scan-mode]').forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-scan-mode') === item.mode);
+          });
+          redrawScan();
+        });
+      });
+
+      const cRange = document.getElementById('anScanContrast');
+      const cVal = document.getElementById('anScanCVal');
+      if (cRange) cRange.addEventListener('input', function () {
+        item.contrast = Number(cRange.value) || 0;
+        if (cVal) cVal.textContent = item.contrast + '%';
+        redrawScan();
+      });
+
+      const rotBtn = document.getElementById('anScanRotBtn');
+      if (rotBtn) rotBtn.addEventListener('click', function () {
+        item.rot = ((item.rot || 0) + 90) % 360;
+        redrawScan();
+      });
+
+      const moreBtn = document.getElementById('anScanAddMoreBtn');
+      if (moreBtn && addScanInp) moreBtn.addEventListener('click', function () {
+        addScanInp.value = '';
+        addScanInp.click();
+      });
+    }
+
+    const popAddScan = document.getElementById('anPopAddScan');
+    const addScanInp = document.getElementById('anFileInputScan');
+    if (popAddScan && addScanInp) {
+      popAddScan.addEventListener('click', function () {
+        closeGnPopovers();
+        scanQueue = [];
+        scanActiveIdx = 0;
+        addScanInp.value = '';
+        addScanInp.click();
+      });
+      addScanInp.addEventListener('change', async function () {
+        const f = addScanInp.files[0];
+        if (!f) return;
+        try {
+          const rawUrl = await readImageAsDataUrl(f);
+          const img = await loadImageAsync(rawUrl);
+          if (!img) throw new Error('Bild konnte nicht geladen werden');
+          scanQueue.push({ img: img, rawUrl: rawUrl, mode: 'bw', rot: 0, contrast: 35, processedUrl: '' });
+          scanActiveIdx = scanQueue.length - 1;
+          openScanStudioModal();
+        } catch (e) {
+          toast((e && e.message) || 'Scan fehlgeschlagen');
+        }
+      });
+    }
+
+    const popAddFile = document.getElementById('anPopAddFile');
+    const addFileInp = document.getElementById('anFileInputAddPageFile');
+    if (popAddFile && addFileInp) {
+      popAddFile.addEventListener('click', function () { closeGnPopovers(); addFileInp.value = ''; addFileInp.click(); });
+      addFileInp.addEventListener('change', async function () {
+        const f = addFileInp.files[0];
+        if (!f) return;
+        const nameLower = (f.name || '').toLowerCase();
+        const isPdf = f.type === 'application/pdf' || nameLower.endsWith('.pdf');
+        if (isPdf) {
+          await handleFileImport(f, false);
+        } else {
+          await addImageFileAsNewPage(f);
+        }
+      });
+    }
+
+    // Share & Export popover actions
+    const popShareBtn = document.getElementById('anPopShareLink');
+    if (popShareBtn) popShareBtn.addEventListener('click', function () { closeGnPopovers(); shareCurrentNotebook(); });
+    const popExpPageBtn = document.getElementById('anPopExportPage');
+    if (popExpPageBtn) popExpPageBtn.addEventListener('click', function () { closeGnPopovers(); exportCurrentPagePNG(); });
+    const popExpAllBtn = document.getElementById('anPopExportAll');
+    if (popExpAllBtn) popExpAllBtn.addEventListener('click', function () { closeGnPopovers(); exportOrPrintAllPages('pdf'); });
+    const popPrintBtn = document.getElementById('anPopPrint');
+    if (popPrintBtn) popPrintBtn.addEventListener('click', function () { closeGnPopovers(); exportOrPrintAllPages('print'); });
 
     const prevPg = document.getElementById('anPrevPage');
     const nextPg = document.getElementById('anNextPage');
@@ -2656,12 +3139,12 @@
       redoStack = [];
       renderEditorPage();
       scheduleSave(true);
-      toast('Đã thêm trang ' + book.pages.length);
+      toast('Seite ' + book.pages.length + ' hinzugefügt');
     });
     if (delPg) delPg.addEventListener('click', function () {
       const book = getBook(activeBookId);
-      if (!book || book.pages.length <= 1) { toast('Sổ phải có ít nhất 1 trang'); return; }
-      if (!confirm('Xóa trang hiện tại?')) return;
+      if (!book || book.pages.length <= 1) { toast('Ein Notizbuch muss mindestens 1 Seite haben'); return; }
+      if (!confirm('Aktuelle Seite löschen?')) return;
       book.pages.splice(activePageIdx, 1);
       if (activePageIdx >= book.pages.length) activePageIdx = book.pages.length - 1;
       book.updatedAt = Date.now();
@@ -2794,9 +3277,9 @@
             redoStack = [];
             selectedTboxId = null;
             renderEditorPage();
-            toast('Trang ' + (activePageIdx + 1) + ' / ' + book.pages.length);
+            toast('Seite ' + (activePageIdx + 1) + ' / ' + book.pages.length);
           } else {
-            toast('Đang ở trang cuối — bấm + để thêm trang');
+            toast('Letzte Seite erreicht — auf + tippen für eine neue Seite');
           }
         } else {
           if (activePageIdx > 0) {
@@ -2805,9 +3288,9 @@
             redoStack = [];
             selectedTboxId = null;
             renderEditorPage();
-            toast('Trang ' + (activePageIdx + 1) + ' / ' + book.pages.length);
+            toast('Seite ' + (activePageIdx + 1) + ' / ' + book.pages.length);
           } else {
-            toast('Đang ở trang đầu tiên');
+            toast('Bereits auf der ersten Seite');
           }
         }
         return;
@@ -2843,9 +3326,9 @@
             last2Tap = 0;
             if (undoStack.length) {
               doUndo();
-              toast('Hoàn tác (Undo)');
+              toast('Rückgängig (Undo)');
             } else {
-              toast('Không còn thao tác để hoàn tác');
+              toast('Keine weiteren Schritte zum Rückgängigmachen');
             }
           } else {
             last2Tap = now;
@@ -2855,9 +3338,9 @@
             last3Tap = 0;
             if (redoStack.length) {
               doRedo();
-              toast('Làm lại (Redo)');
+              toast('Wiederholen (Redo)');
             } else {
-              toast('Không còn thao tác để làm lại');
+              toast('Keine weiteren Schritte zum Wiederholen');
             }
           } else {
             last3Tap = now;
@@ -2871,16 +3354,109 @@
     }, { passive: true });
   }
 
+  /* ===== Open File directly from Profile Uploaded Files (?openFile=id) ===== */
+  async function handleOpenFileFromProfile() {
+    const params = new URLSearchParams(w.location.search || '');
+    const fileId = params.get('openFile');
+    if (!fileId || !w.indexedDB) return;
+    try {
+      const rec = await new Promise(function (resolve) {
+        const rq = w.indexedDB.open('AzubiProfileFilesDB', 1);
+        rq.onerror = function () { resolve(null); };
+        rq.onsuccess = function () {
+          try {
+            const db = rq.result;
+            if (!db.objectStoreNames.contains('files')) { resolve(null); return; }
+            const tx = db.transaction('files', 'readonly');
+            const g = tx.objectStore('files').get(fileId);
+            g.onsuccess = function () { resolve(g.result || null); };
+            g.onerror = function () { resolve(null); };
+          } catch (_) { resolve(null); }
+        };
+      });
+      if (!rec || !rec.dataUrl) return;
+      const y1 = state.years[0];
+      let targetFach = (y1.faecher || []).find(function (f) { return f.code === rec.fach; });
+      if (!targetFach) {
+        targetFach = { id: uid('fach'), code: rec.fach || 'Dateien', name: rec.fach || 'Hochgeladene Dateien', desc: 'Aus dem Profil geöffnet', icon: 'folder', isDefault: false };
+        y1.faecher.push(targetFach);
+      }
+      activeYearId = y1.id;
+      activeFachId = targetFach.id;
+      scheduleSave(true);
+
+      const res = await fetch(rec.dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], rec.name || 'document', { type: rec.type || blob.type });
+      try { history.replaceState(null, '', w.location.pathname); } catch (_) {}
+      await handleFileImport(file, 'book');
+    } catch (_) {
+      toast('Datei aus dem Profil konnte nicht geöffnet werden');
+    }
+  }
+
+  function syncNotesLang() {
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    const setTxt = function (sel, de, vi) {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = isVi ? vi : de;
+    };
+    setTxt('.an-brand__sub', 'AzubiHub · Notizbücher nach Fach', 'AzubiHub · Sổ tay theo Fach');
+    const srch = document.getElementById('anSearchInput');
+    if (srch) srch.placeholder = isVi ? 'Tìm sổ ghi chú, môn học...' : 'Notizbücher, Fächer suchen...';
+    setTxt('.an-topbar a.an-btn span', 'Zu AzubiHub', 'Về AzubiHub');
+    setTxt('#anAddYearBtn span', 'Jahr hinzufügen', 'Thêm năm');
+    setTxt('#anBtnAddFach span', 'Fach hinzufügen', 'Thêm môn (Fach)');
+    setTxt('#anCardAddFach strong', 'Neues Fach erstellen', 'Thêm môn học mới');
+    setTxt('#anImportFileBook span', 'PDF / Bild importieren', 'Nhập PDF / Ảnh');
+    setTxt('#anNewBookBtn span', 'Neues Notizbuch', 'Tạo sổ mới');
+    setTxt('#anAddPage span', 'Seite hinzufügen', 'Thêm trang');
+    setTxt('#anModalCancel', 'Abbrechen', 'Hủy');
+    setTxt('#anTrGo', 'Übersetzen', 'Dịch ngay');
+    setTxt('#anTrInsert', 'In Notiz einfügen', 'Chèn vào Note');
+    setTxt('#anCalcInsert', 'Ergebnis in Notiz einfügen', 'Chèn kết quả vào Note');
+    setTxt('#anAccMenu .an-acc-title', 'Zubehör', 'Phụ kiện');
+    // GoodNotes 6 Popovers (Add Page & Share/Export)
+    setTxt('#anAddPopTitle', 'Seite hinzufügen', 'Thêm trang');
+    setTxt('#anAddPosBefore', 'Davor', 'Trước');
+    setTxt('#anAddPosAfter', 'Danach', 'Sau');
+    setTxt('#anAddPosLast', 'Letzte Seite', 'Trang cuối');
+    setTxt('#anAddPopRecentTitle', 'Zuletzt verwendete Vorlagen', 'Mẫu giấy gần đây');
+    setTxt('#anAddPopRecentHint', 'Vorlagen übernehmen die Eigenschaften der aktuellen Seite.', 'Các mẫu giấy hiển thị ở đây kế thừa thuộc tính của trang hiện tại.');
+    setTxt('#anAddTplCurLbl', 'Aktuelle Vorlage', 'Mẫu giấy hiện tại');
+    setTxt('#anAddTplBlankLbl', 'Blanko', 'Trơn');
+    setTxt('#anAddTplGridLbl', 'Kariert', 'Giấy kẻ ô');
+    setTxt('#anPopAddFromTplLbl', 'Aus Vorlage hinzufügen…', 'Thêm từ mẫu…');
+    setTxt('#anPopAddImgLbl', 'Bild', 'Hình ảnh');
+    setTxt('#anPopAddCamLbl', 'Foto aufnehmen', 'Chụp ảnh');
+    setTxt('#anPopAddScanLbl', 'Dokument scannen', 'Quét tài liệu (Scan)');
+    setTxt('#anPopAddFileLbl', 'Datei importieren', 'Nhập tệp');
+    setTxt('#anSharePopTitle', 'Teilen & Exportieren', 'Chia sẻ và xuất');
+    setTxt('#anShareGrpCollab', 'Zusammenarbeit', 'Cộng tác');
+    setTxt('#anPopShareLbl', 'Teilen…', 'Chia sẻ…');
+    setTxt('#anPopShareSub', 'Notizbuch teilen oder als Datei senden', 'Chia sẻ hoặc gửi trang ghi chú');
+    setTxt('#anShareGrpExport', 'Exportieren', 'Xuất');
+    setTxt('#anPopExpPageLbl', 'Diese Seite exportieren', 'Xuất trang này');
+    setTxt('#anPopExpAllLbl', 'Alle Seiten exportieren (PDF)', 'Xuất tất cả (PDF)');
+    setTxt('#anPopPrintLbl', 'Drucken', 'In');
+  }
+
   /* ===== Boot ===== */
   async function bootState() {
     state = await loadState();
     if (!state.years || !state.years.length) state = defaultState();
     activeYearId = state.years[0].id;
     renderShelf();
+    syncNotesLang();
   }
   document.addEventListener('DOMContentLoaded', async function () {
     bindEvents();
     await bootState();
+    handleOpenFileFromProfile();
+    w.addEventListener('azubi:langchange', function () {
+      renderShelf();
+      syncNotesLang();
+    });
     /* Signing out / switching nickname in another tab (or via the shell) must not
        leave the previous person's notebook on screen. */
     w.addEventListener('storage', async function (e) {

@@ -1598,6 +1598,51 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   .sym-de,.sym-body .vi{font-size:.8em}
 }
 
+/* Auth Tabs, Password Toggle & Google Login inside #loginGate */
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--card-3,rgba(15,25,45,.07));border:1px solid var(--line);margin-bottom:14px}
+.auth-tab{padding:8px 10px;border-radius:9px;border:none;background:transparent;font:inherit;font-size:.86em;font-weight:650;color:var(--muted);cursor:pointer;transition:all .15s}
+.auth-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(15,25,45,.08)}
+.pw-wrap{position:relative;display:flex;align-items:center}
+.pw-wrap input{width:100%;padding-right:42px}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.pw-eye:hover{color:var(--ink);background:var(--accent-soft)}
+.pw-eye svg{width:17px;height:17px}
+.auth-or{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:var(--muted);font-size:.78em;font-weight:600}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn-google{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.9em;font-weight:650;cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.btn-google:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.btn-google:active{transform:scale(.99)}
+.btn-google svg{width:18px;height:18px}
+.auth-hint{font-size:.75em;color:var(--muted);margin-top:-2px;text-align:left}
+
+/* Rich In-App Profile Popup (Full 4-Section Modal Sheet) */
+#acctSheet .sheet-card{width:min(660px,100%);max-height:90vh}
+.acct-profile-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.acct-av{width:48px;height:48px;border-radius:999px;background:var(--accent-grad,var(--accent));color:#fff;font-weight:700;font-size:1.05em;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.acct-av img{width:100%;height:100%;object-fit:cover}
+.acct-user-info{flex:1;min-width:0}
+.acct-user-info b{display:flex;align-items:center;gap:6px;font-size:1.08em;line-height:1.2}
+.acct-user-info small{display:block;font-size:.76em;color:var(--muted);margin-top:2px}
+.acct-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+@media(max-width:520px){.acct-kpis{grid-template-columns:repeat(2,1fr)}}
+.acct-kpi{background:var(--card-2,rgba(15,25,45,.03));border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+.acct-kpi b{display:block;font-size:.96em;color:var(--accent)}
+.acct-kpi span{font-size:.68em;color:var(--muted);font-weight:600}
+.acct-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--card-3,rgba(15,25,45,.07));border:1px solid var(--line);margin:8px 0 14px}
+@media(max-width:520px){.acct-tabs{grid-template-columns:repeat(2,1fr)}}
+.acct-tab{padding:7px 6px;border-radius:9px;border:none;background:transparent;font:inherit;font-size:.78em;font-weight:650;color:var(--muted);cursor:pointer;transition:all .14s;white-space:nowrap}
+.acct-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(15,25,45,.08)}
+.acct-pane{display:none}
+.acct-pane.active{display:block}
+.acct-inline-box{background:var(--card-2,rgba(15,25,45,.03));border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.acct-inline-box label{font-size:.72em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.acct-inline-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.acct-inline-row input,.acct-inline-row select{flex:1;min-width:120px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:.86em}
+.acct-mini-list{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto;margin-top:6px}
+.acct-mini-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:var(--card-2,rgba(15,25,45,.03));border:1px solid var(--line);font-size:.84em}
+.acct-mini-item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-mini-item span{display:block;font-size:.84em;color:var(--muted)}
+
 </style>
 <script src="./pwa.js?v=205" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1605,9 +1650,9 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./css/statute-theme.css?v=210">
 <link rel="stylesheet" href="./css/elite-theme.css?v=207">
-<link rel="stylesheet" href="./css/cirrel-theme.css?v=11">
+<link rel="stylesheet" href="./css/cirrel-theme.css?v=12">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-<script defer src="./js/cirrel-shell.js?v=5"></script>
+<script defer src="./js/cirrel-shell.js?v=8"></script>
 <script defer src="./js/focus-hub.js?v=4"></script>
 </head>
 <body>
@@ -1617,13 +1662,31 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   <div class="login-card">
     <div class="logo-big" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:46px;height:46px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
     <h1>AzubiHub</h1>
-    <p class="sub">Gib einen Nickname ein, um loszulegen.</p>
-    <p class="sub-cap">Deine Lernzeit wird erfasst — beim nächsten Login siehst du deine Quiz-Historie.</p>
+    <p class="sub" id="loginSubTitle">Melde dich an oder erstelle schnell ein Konto für Lernstand, AzubiNotes und eigene Dateien.</p>
     <div class="login-err" id="loginErr"></div>
+
+    <div class="auth-tabs" id="authTabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth-mode="login" role="tab" aria-selected="true">Anmelden</button>
+      <button type="button" class="auth-tab" data-auth-mode="register" role="tab" aria-selected="false">Konto erstellen</button>
+    </div>
+
     <div class="login-form" id="loginForm">
-      <label for="nickInput">Nickname</label>
-      <input id="nickInput" type="text" maxlength="32" placeholder="z. B. Linh, Alex, Phuc…" autocomplete="username">
-      <button class="btn-go" id="loginBtn" type="button">Loslegen <span class="arrow">→</span></button>
+      <label for="nickInput">Benutzername</label>
+      <input id="nickInput" type="text" maxlength="32" placeholder="z. B. linh, phuc, alex…" autocomplete="username">
+      <label for="passInput">Passwort</label>
+      <div class="pw-wrap">
+        <input id="passInput" type="password" maxlength="64" placeholder="Passwort eingeben (beliebig wählbar)" autocomplete="current-password">
+        <button type="button" class="pw-eye" id="passEyeBtn" aria-label="Passwort anzeigen oder verbergen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="auth-hint" id="authModeHint">Bestehende Nicknames können beim ersten Login direkt ein Passwort festlegen.</div>
+      <button class="btn-go" id="loginBtn" type="button">Anmelden <span class="arrow">→</span></button>
+      <div class="auth-or">oder</div>
+      <button type="button" class="btn-google" id="googleLoginBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12h8.5"/><path d="M12 3a9 9 0 0 0 0 18 9 9 0 0 0 8.5-6"/></svg>
+        <span>Mit Google fortfahren</span>
+      </button>
     </div>
     <!-- Schritt 2: nur für Super-Admin-Nicknames -->
     <div class="login-form" id="superForm" style="display:none">
@@ -1760,10 +1823,6 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         Prüfungs-Arena ↗
       </a>
-      <a class="btn ghost" href="notes.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        AzubiNotes ↗
-      </a>
     </div>
   </div>
 
@@ -1833,16 +1892,6 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
       <div class="home-today-body">
         <b>Prüfungs-Arena · Schriftliches Training</b>
         <span>Echte IHK- &amp; Lernfeld-Aufgaben mit Musterlösung üben</span>
-      </div>
-      <span class="home-today-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-    </div>
-    <div class="today-card home-today-card" id="tcNotes" onclick="location.href='notes.html'">
-      <div class="home-today-ic">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      </div>
-      <div class="home-today-body">
-        <b>AzubiNotes · Sổ tay viết tay theo Fach</b>
-        <span>Chia theo từng năm &amp; môn học · Viết tay, dịch nhanh DE↔VI &amp; máy tính nổi</span>
       </div>
       <span class="home-today-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
     </div>
@@ -5824,7 +5873,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   <div class="tb-tooltip" id="tbTooltip">Lernzeit heute</div>
 </div>
 
-<script src="./js/supabase.js?v=19"></script>
+<script src="./js/supabase.js?v=21"></script>
 <script src="./js/access.js?v=4"></script>
 <script src="./js/vocab.js?v=28"></script>
 <script src="./js/lang-split.js?v=8"></script>
@@ -10614,11 +10663,8 @@ function initBottomNav(){
       if(t==='#faecher'){ openFachSheet(); return; }
       if(t==='#profile'){
         const p=window.LearnDB && LearnDB.getPlayer();
-        if(!p){ toast('Bitte zuerst einloggen','info'); return; }
-        const panel=document.getElementById('homeHistPanel');
-        go('#/');
-        setTimeout(()=>{ if(panel) panel.scrollIntoView({behavior:'smooth',block:'start'}); }, 180);
-        toast('Profil · '+p,'info');
+        if(!p){ toast('Bitte zuerst anmelden','info'); return; }
+        openAccountSheet(p);
         return;
       }
       if(t.endsWith('.html') || (t && !t.startsWith('#'))){ location.href=t; return; }
@@ -10855,10 +10901,14 @@ function tierBadgeHtml(t){
 function renderUserChip(player){
   const chip=document.getElementById('userChip');
   if(!chip) return;
+  const acct=(window.LearnDB&&LearnDB.authGetAccount)?LearnDB.authGetAccount():null;
+  const shownName=(acct&&acct.displayName)||player;
   const t=(window.Access&&Access.tier)?Access.tier():'free';
   chip.style.display='inline-flex';
-  chip.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>'
-    +'<span>'+escHtml(player)+'</span>'+tierBadgeHtml(t);
+  const av=(acct&&acct.avatar)
+    ? '<img src="'+escHtml(acct.avatar)+'" alt="" style="width:18px;height:18px;border-radius:999px;object-fit:cover">'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
+  chip.innerHTML=av+'<span>'+escHtml(shownName)+'</span>'+tierBadgeHtml(t);
   chip.title='Stufe: '+((window.Access&&Access.tierLabel)?Access.tierLabel(t):'Basic')+' · tippen für Optionen';
   chip.onclick=()=>openAccountSheet(player);
 }
@@ -11325,16 +11375,48 @@ async function submitSuperPass(){
     if(btn){ btn.disabled=false; btn.textContent='Als Admin anmelden'; }
   }
 }
-async function doLogin(){
+let _authMode = 'login';
+function setAuthMode(mode){
+  _authMode = (mode === 'register') ? 'register' : 'login';
+  document.querySelectorAll('#authTabs .auth-tab').forEach(b=>{
+    const on = b.getAttribute('data-auth-mode') === _authMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const btn = document.getElementById('loginBtn');
+  const hint = document.getElementById('authModeHint');
+  const pw = document.getElementById('passInput');
+  if(btn) btn.innerHTML = (_authMode === 'register' ? 'Konto erstellen' : 'Anmelden') + ' <span class="arrow">→</span>';
+  if(hint) hint.textContent = _authMode === 'register'
+    ? 'Schnellstart ohne E-Mail — jedes Passwort wird akzeptiert.'
+    : 'Bestehende Nicknames können beim ersten Login direkt ein Passwort festlegen.';
+  if(pw) pw.setAttribute('autocomplete', _authMode === 'register' ? 'new-password' : 'current-password');
+  showLoginError('');
+}
+
+async function doLogin(opts){
+  const isSilentBg = !!(opts && opts.silentBg);
   const input=document.getElementById('nickInput');
+  const passEl=document.getElementById('passInput');
   const btn=document.getElementById('loginBtn');
   const nick=(input && input.value || '').trim();
-  showLoginError('');
-  if(!window.LearnDB){ showLoginError('supabase.js konnte nicht geladen werden'); return; }
-  if(!nick){ showLoginError('Bitte Nickname eingeben'); return; }
-  if(btn){ btn.disabled=true; btn.innerHTML='Wird angemeldet…'; }
+  const pass=(passEl && passEl.value) || '';
+  if(!isSilentBg) showLoginError('');
+  if(!window.LearnDB){ if(!isSilentBg) showLoginError('supabase.js konnte nicht geladen werden'); return; }
+  if(!nick){ if(!isSilentBg) showLoginError('Bitte Benutzernamen eingeben.'); return; }
+  if(!isSilentBg && !pass){ showLoginError('Bitte Passwort eingeben.'); if(passEl) passEl.focus(); return; }
+  if(!isSilentBg && btn){ btn.disabled=true; btn.innerHTML=_authMode==='register'?'Konto wird erstellt…':'Wird angemeldet…'; }
   try{
-    const res=await LearnDB.loginOrRegister(nick);
+    let res;
+    if(isSilentBg){
+      res = await LearnDB.loginOrRegister(nick);
+    } else if(_authMode === 'register' && LearnDB.authRegister){
+      res = await LearnDB.authRegister(nick, pass);
+    } else if(LearnDB.authLogin){
+      res = await LearnDB.authLogin(nick, pass);
+    } else {
+      res = await LearnDB.loginOrRegister(nick);
+    }
     renderLoginHistory(res.history);
     try{
       const updated=applyCloudThemeProgress(res.history && res.history.profile && res.history.profile.themes);
@@ -11347,29 +11429,51 @@ async function doLogin(){
     // short pause so user can glance history if returning (only when loginGate is still visible)
     if(!_appUnlockedOnce && !res.isNew && res.history && res.history.quizzes && res.history.quizzes.length){
       if(btn) btn.innerHTML='Willkommen zurück, '+res.player+'!';
-      setTimeout(()=>unlockApp(res.player), 700);
+      setTimeout(()=>unlockApp(res.player), 650);
     }else{
       unlockApp(res.player);
     }
   }catch(e){
     const msg = e && e.message ? e.message : String(e);
-    if (nick.length >= 2 && (navigator.onLine === false || /fetch|network|offline/i.test(msg))) {
+    if (!isSilentBg && nick.length >= 2 && (navigator.onLine === false || /fetch|network|offline/i.test(msg))) {
       try { if (window.LearnDB && LearnDB.setPlayer) LearnDB.setPlayer(nick); } catch (_) {}
       unlockApp(nick);
       return;
     }
-    showLoginError(msg);
-    if(btn){ btn.disabled=false; btn.innerHTML="Los geht's <span class=\"arrow\">→</span>"; }
+    if(!isSilentBg){
+      showLoginError(msg);
+      if(btn){ btn.disabled=false; btn.innerHTML=(_authMode==='register'?'Konto erstellen':'Anmelden')+' <span class="arrow">→</span>'; }
+    }
   }
 }
 function initAuthGate(){
   const input=document.getElementById('nickInput');
+  const passEl=document.getElementById('passInput');
   const btn=document.getElementById('loginBtn');
-  if(btn) btn.addEventListener('click', doLogin);
+  const eyeBtn=document.getElementById('passEyeBtn');
+  const gBtn=document.getElementById('googleLoginBtn');
+
+  document.querySelectorAll('#authTabs .auth-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=> setAuthMode(tab.getAttribute('data-auth-mode')));
+  });
+  if(eyeBtn && passEl){
+    eyeBtn.addEventListener('click', ()=>{
+      passEl.type = passEl.type === 'password' ? 'text' : 'password';
+    });
+  }
+  if(gBtn){
+    gBtn.addEventListener('click', ()=>{
+      if(window.LearnDB && LearnDB.authStartGoogle) LearnDB.authStartGoogle();
+    });
+  }
+  if(btn) btn.addEventListener('click', ()=>doLogin());
   if(input){
-    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); doLogin(); } });
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); if(passEl) passEl.focus(); else doLogin(); } });
     const known=window.LearnDB && LearnDB.getPlayer();
     if(known) input.value=known;
+  }
+  if(passEl){
+    passEl.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); doLogin(); } });
   }
   const sBtn=document.getElementById('superBtn');
   if(sBtn) sBtn.addEventListener('click', submitSuperPass);
@@ -11382,20 +11486,46 @@ function initAuthGate(){
     hideSuperStep();
     if(p) unlockApp(p);   // bleibt in der Basic-Stufe
   });
-  // auto-login if nickname already saved
+
+  // Handle Google OAuth return callback if access_token is in hash
+  if(window.LearnDB && LearnDB.authHandleGoogleCallback && (location.hash||'').includes('access_token=')){
+    LearnDB.authHandleGoogleCallback().then(cb=>{
+      if(cb && cb.loginRes && cb.loginRes.player){
+        unlockApp(cb.loginRes.player);
+      }
+    }).catch(()=>{});
+    return;
+  }
+
+  // auto-login if account already saved on this device
   const known=window.LearnDB && LearnDB.getPlayer();
   if(known){
-    // Mở khóa app ngay lập tức và hiển thị bảng chọn Lernbereich không để người dùng chờ đợi
     unlockApp(known);
-    // Vẫn gọi doLogin() ngầm để cập nhật lịch sử, cấp độ và visit
-    doLogin();
+    doLogin({ silentBg: true });
   }
 }
 
-/* ============ ACCOUNT-SHEET (Stufe / Code einlösen) ============ */
+/* ============ INSTANT IN-APP PROFILE & ACCOUNT POPUP ============ */
+function _openProfileFilesDB(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){ reject(new Error('No IDB')); return; }
+    const req=window.indexedDB.open('AzubiProfileFilesDB',1);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('files')) db.createObjectStore('files',{keyPath:'id'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
 function openAccountSheet(player){
   const t=(window.Access&&Access.tier)?Access.tier():'free';
   const lbl=(window.Access&&Access.tierLabel)?Access.tierLabel(t):'Basic';
+  const acct=(window.LearnDB&&LearnDB.authGetAccount)?LearnDB.authGetAccount():null;
+  const streak=localStorage.getItem('azubi_streak')||'1';
+  const curLang=(window.AzubiLang&&AzubiLang.get)?AzubiLang.get():'de';
+  const L=(de,vi)=>curLang==='vi'?vi:de;
   let sheet=document.getElementById('acctSheet');
   if(!sheet){
     sheet=document.createElement('div');
@@ -11403,45 +11533,399 @@ function openAccountSheet(player){
     sheet.className='sheet';
     document.body.appendChild(sheet);
   }
-  const desc = t==='super'
-    ? 'Vollzugriff + Admin-Dashboard.'
-    : t==='paid'
-      ? 'Vollzugriff auf alle Inhalte, Quiz und Zusammenfassungen.'
-      : 'Alle Themen mit Grundwissen. Volle Inhalte, Quiz und Zusammenfassungen sind in Pro.';
+  const shownName=(acct&&acct.displayName)||player;
+  const providerLbl=(acct&&acct.provider==='google')?L('Google-Konto','Tài khoản Google'):L('Passwort-Konto','Tài khoản mật khẩu');
+  const avHtml=(acct&&acct.avatar)
+    ? '<img src="'+escHtml(acct.avatar)+'" alt="Profilbild">'
+    : escHtml(String(shownName||'AZ').trim().slice(0,2).toUpperCase());
+  const bmKey='azubi_saved_items_'+(player||'guest').toLowerCase();
+  const loadBms=()=>{ try{ return JSON.parse(localStorage.getItem(bmKey)||'[]'); }catch(_){ return []; } };
+  const saveBms=list=>{ try{ localStorage.setItem(bmKey,JSON.stringify(list)); }catch(_){} };
+
   sheet.innerHTML='<div class="sheet-card">'
-    +'<div class="sheet-head"><b>'+escHtml(player)+'</b>'+tierBadgeHtml(t)
-    +'<button type="button" class="sheet-x" id="acctX" aria-label="Schließen">✕</button></div>'
-    +'<p class="muted" style="font-size:.85em;margin:0 0 14px">Stufe: <b>'+lbl+'</b> · '+desc+'</p>'
-    +(t==='free'
-      ? '<div class="acct-code"><label for="acctCode">Pro-Code</label>'
-        +'<input id="acctCode" type="text" placeholder="Code eingeben" autocomplete="off">'
-        +'<button type="button" class="btn" id="acctRedeem">Freischalten</button>'
-        +'<div class="acct-msg" id="acctMsg"></div></div>'
-      : '')
-    +(t==='super' ? '<a class="btn ghost" href="admin.html" style="width:100%;text-align:center;margin-bottom:8px">Admin-Dashboard →</a>' : '')
-    +'<a class="btn ghost" href="https://wa.me/4917676640277?text=' + encodeURIComponent('Chào Linh, mình là ' + (player || 'học viên Azubi') + ' (Nickname: ' + (player || 'chưa đặt') + '), mình có góp ý / bổ sung cho AzubiHub: ') + '" target="_blank" rel="noopener" style="width:100%;text-align:center;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px">'
-    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
-    +'<span>Góp ý qua WhatsApp' + (player ? ' (' + escHtml(player) + ')' : '') + ': 0176 7664 0277</span></a>'
-    +'<div class="acct-backup-row">'
-      +'<button type="button" class="btn ghost" onclick="exportProgressBackup()">'
-        +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
-        +'<span>Export (.json)</span></button>'
-      +'<button type="button" class="btn ghost" onclick="triggerBackupImport()">'
-        +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
-        +'<span>Import (.json)</span></button>'
+    +'<div class="acct-profile-top">'
+      +'<button type="button" class="acct-av" id="acctAvBtn" title="'+L('Profilbild ändern','Đổi ảnh đại diện')+'" style="border:none;cursor:pointer">'+avHtml+'</button>'
+      +'<div class="acct-user-info"><b id="acctDisplayTitle">'+escHtml(shownName)+tierBadgeHtml(t)+'</b>'
+      +'<small>@'+escHtml(player)+' · '+providerLbl+(acct&&acct.email?(' · '+escHtml(acct.email)):'')+'</small></div>'
+      +'<button type="button" class="sheet-x" id="acctX" aria-label="'+L('Schließen','Đóng')+'">✕</button>'
     +'</div>'
-    +'<button type="button" class="btn ghost" onclick="showWelcomeModal();document.getElementById(\'acctSheet\').classList.remove(\'show\')" style="width:100%;margin-bottom:8px">Về dự án AzubiHub (Community)</button>'
-    +'<button type="button" class="btn ghost" id="acctSwitch" style="width:100%">Nickname wechseln</button>'
+    +'<input type="file" id="acctAvInp" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">'
+    +'<div class="acct-kpis">'
+      +'<div class="acct-kpi"><b id="acctKpiTime">—</b><span>'+L('Lernzeit','Thời gian học')+'</span></div>'
+      +'<div class="acct-kpi"><b>'+escHtml(streak)+' '+L('Tage','ngày')+'</b><span>'+L('Serie','Chuỗi học')+'</span></div>'
+      +'<div class="acct-kpi"><b id="acctKpiQuiz">0</b><span>'+L('Quizze','Bài kiểm tra')+'</span></div>'
+      +'<div class="acct-kpi"><b id="acctKpiNotes">0 '+L('Hefte','sổ')+'</b><span>AzubiNotes</span></div>'
+    +'</div>'
+    +'<div class="acct-tabs" id="acctTabs">'
+      +'<button type="button" class="acct-tab active" data-atab="acct">'+L('Konto','Tài khoản')+'</button>'
+      +'<button type="button" class="acct-tab" data-atab="learned">'+L('Gelernt','Đã học')+'</button>'
+      +'<button type="button" class="acct-tab" data-atab="saved">'+L('Gespeichert','Đã lưu')+'</button>'
+      +'<button type="button" class="acct-tab" data-atab="files">'+L('Dateien','Tài liệu')+'</button>'
+    +'</div>'
+
+    // PANE 1: KONTO & ALLGEMEINE EINSTELLUNGEN
+    +'<div class="acct-pane active" id="apane-acct">'
+      +'<div class="acct-inline-box">'
+        +'<label>'+L('Allgemeine Einstellungen · Oberflächensprache','Cài đặt chung · Ngôn ngữ giao diện')+'</label>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+          +'<button type="button" class="btn'+(curLang==='de'?'':' ghost')+'" id="acctLangDe" style="padding:8px 12px;font-size:.84em">Deutsch (DE)</button>'
+          +'<button type="button" class="btn'+(curLang==='vi'?'':' ghost')+'" id="acctLangVi" style="padding:8px 12px;font-size:.84em">Tiếng Việt (VI)</button>'
+        +'</div>'
+      +'</div>'
+      +'<div class="acct-inline-box">'
+        +'<label for="acctDisplayNameIn">'+L('Anzeigename &amp; Profilbild (synchronisiert, kein Datenverlust)','Tên hiển thị &amp; Ảnh đại diện (đồng bộ, không mất dữ liệu)')+'</label>'
+        +'<div class="acct-inline-row">'
+          +'<input id="acctDisplayNameIn" type="text" maxlength="36" value="'+escHtml(shownName)+'" placeholder="'+L('Anzeigename eingeben…','Nhập tên hiển thị…')+'">'
+          +'<button type="button" class="btn" id="acctSaveName" style="padding:9px 14px;font-size:.84em">'+L('Speichern','Lưu')+'</button>'
+        +'</div>'
+        +'<div style="display:flex;gap:7px;flex-wrap:wrap">'
+          +'<button type="button" class="btn ghost" id="acctPickAvBtn" style="font-size:.8em;padding:6px 12px">'+L('Profilbild ändern','Đổi ảnh đại diện')+'</button>'
+          +(acct&&acct.avatar?'<button type="button" class="btn ghost" id="acctClearAvBtn" style="font-size:.8em;padding:6px 12px;color:var(--bad)">'+L('Bild entfernen','Xóa ảnh')+'</button>':'')
+        +'</div>'
+        +'<div class="acct-msg" id="acctProfMsg"></div>'
+      +'</div>'
+      +'<div class="acct-inline-box">'
+        +'<label for="acctNewPw">'+L('Passwort direkt ändern (beliebig wählbar)','Đổi mật khẩu trực tiếp (đặt tùy ý)')+'</label>'
+        +'<div class="acct-inline-row">'
+          +'<input id="acctNewPw" type="password" placeholder="'+L('Neues Passwort eingeben…','Nhập mật khẩu mới…')+'" autocomplete="new-password">'
+          +'<button type="button" class="btn" id="acctSavePw" style="padding:9px 14px;font-size:.84em">'+L('Speichern','Lưu')+'</button>'
+        +'</div>'
+        +'<div class="acct-msg" id="acctPwMsg"></div>'
+      +'</div>'
+      +(t==='free'
+        ? '<div class="acct-inline-box"><label for="acctCode">'+L('Pro-Code','Mã kích hoạt Pro')+'</label>'
+          +'<div class="acct-inline-row"><input id="acctCode" type="text" placeholder="'+L('Code eingeben','Nhập mã')+'" autocomplete="off">'
+          +'<button type="button" class="btn" id="acctRedeem" style="padding:9px 14px;font-size:.84em">'+L('Freischalten','Kích hoạt')+'</button></div>'
+          +'<div class="acct-msg" id="acctMsg"></div></div>'
+        : '')
+      +(t==='super' ? '<a class="btn ghost" href="admin.html" style="width:100%;text-align:center;margin-bottom:8px">'+L('Admin-Dashboard →','Trang quản trị →')+'</a>' : '')
+      +'<div class="acct-backup-row" style="margin-bottom:8px">'
+        +'<button type="button" class="btn ghost" onclick="exportProgressBackup()"><span>'+L('Export (.json)','Xuất (.json)')+'</span></button>'
+        +'<button type="button" class="btn ghost" onclick="triggerBackupImport()"><span>'+L('Import (.json)','Nhập (.json)')+'</span></button>'
+      +'</div>'
+      +'<button type="button" class="btn ghost" id="acctSwitch" style="width:100%;color:var(--bad)">'+L('Abmelden / Konto wechseln','Đăng xuất / Đổi tài khoản')+'</button>'
+    +'</div>'
+
+    // PANE 2: GELERNT
+    +'<div class="acct-pane" id="apane-learned">'
+      +'<div class="acct-inline-box">'
+        +'<label>'+L('Abgeschlossene Lernfelder / Themen','Lernfeld / Thema đã hoàn thành')+'</label>'
+        +'<div class="acct-mini-list" id="acctDoneThemes"><div class="muted" style="font-size:.82em">'+L('Wird geladen…','Đang tải…')+'</div></div>'
+      +'</div>'
+      +'<div class="acct-inline-box">'
+        +'<label>'+L('Quiz-Historie (Supabase)','Lịch sử làm bài kiểm tra (Supabase)')+'</label>'
+        +'<div class="acct-mini-list" id="acctQuizHist"><div class="muted" style="font-size:.82em">'+L('Wird geladen…','Đang tải…')+'</div></div>'
+      +'</div>'
+    +'</div>'
+
+    // PANE 3: GESPEICHERT & HEFTE
+    +'<div class="acct-pane" id="apane-saved">'
+      +'<div class="acct-inline-box">'
+        +'<label>'+L('Deine AzubiNotes &amp; Berichtsheft','Sổ AzubiNotes &amp; Berichtsheft của bạn')+'</label>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+          +'<a class="btn ghost" href="notes.html" style="text-align:center;font-size:.84em" id="acctLinkNotes">AzubiNotes →</a>'
+          +'<a class="btn ghost" href="berichtsheft.html" style="text-align:center;font-size:.84em" id="acctLinkBh">Berichtsheft →</a>'
+        +'</div>'
+        +'<div class="acct-mini-list" id="acctNotesPreview"></div>'
+      +'</div>'
+      +'<div class="acct-inline-box">'
+        +'<label for="acctBmIn">'+L('Gespeicherte Begriffe &amp; Notizen (DE ↔ VI)','Từ vựng &amp; Ghi chú đã lưu (DE ↔ VI)')+'</label>'
+        +'<div class="acct-inline-row">'
+          +'<input id="acctBmIn" type="text" placeholder="'+L('z. B. Wareneinsatz = chi phí nguyên liệu','VD: Wareneinsatz = chi phí nguyên liệu')+'">'
+          +'<button type="button" class="btn" id="acctBmAdd" style="padding:9px 12px;font-size:.82em">'+L('Speichern','Lưu')+'</button>'
+        +'</div>'
+        +'<div class="acct-mini-list" id="acctBmList"></div>'
+      +'</div>'
+    +'</div>'
+
+    // PANE 4: DATEIEN
+    +'<div class="acct-pane" id="apane-files">'
+      +'<div class="acct-inline-box">'
+        +'<label>'+L('PDF oder Bilder hochladen (direkt in AzubiNotes öffnen)','Tải lên PDF hoặc Ảnh (mở trực tiếp trong AzubiNotes)')+'</label>'
+        +'<div class="acct-inline-row">'
+          +'<select id="acctFileFach" style="max-width:110px"><option>BfK-1</option><option>BfK-2</option><option>WiKO</option><option>GK</option><option>Deutsch</option><option>'+L('Sonstiges','Khác')+'</option></select>'
+          +'<button type="button" class="btn" id="acctUploadBtn" style="flex:1;font-size:.84em">'+L('PDF / Bild auswählen…','Chọn PDF / Ảnh…')+'</button>'
+        +'</div>'
+        +'<input type="file" id="acctFileInp" accept="application/pdf,.pdf,image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">'
+        +'<div class="acct-mini-list" id="acctFileList"></div>'
+      +'</div>'
+    +'</div>'
     +'</div>';
+
   sheet.classList.add('show');
   const close=()=>sheet.classList.remove('show');
   sheet.onclick=e=>{ if(e.target===sheet) close(); };
   const x=document.getElementById('acctX'); if(x) x.onclick=close;
+
+  // General Settings: UI Language switch (DE / VI)
+  const langDeBtn=document.getElementById('acctLangDe');
+  const langViBtn=document.getElementById('acctLangVi');
+  if(langDeBtn) langDeBtn.onclick=()=>{ if(window.AzubiLang) AzubiLang.set('de'); openAccountSheet(player); toast('Sprache: Deutsch','ok'); };
+  if(langViBtn) langViBtn.onclick=()=>{ if(window.AzubiLang) AzubiLang.set('vi'); openAccountSheet(player); toast('Ngôn ngữ: Tiếng Việt','ok'); };
+
+  // Switch popup tabs
+  sheet.querySelectorAll('#acctTabs .acct-tab').forEach(btn=>{
+    btn.onclick=()=>{
+      const tab=btn.getAttribute('data-atab');
+      sheet.querySelectorAll('#acctTabs .acct-tab').forEach(b=>b.classList.toggle('active',b.getAttribute('data-atab')===tab));
+      sheet.querySelectorAll('.acct-pane').forEach(p=>p.classList.toggle('active',p.id==='apane-'+tab));
+    };
+  });
+
+  // Load Tab 2 (Learned themes + Cloud Quiz History + Study Time)
+  (async()=>{
+    try{
+      const doneHost=document.getElementById('acctDoneThemes');
+      const doneList=[];
+      for(let i=0;i<localStorage.length;i++){
+        const k=localStorage.key(i)||'';
+        if(/^(bfk1_status|fach_status)/.test(k)){
+          try{
+            const obj=JSON.parse(localStorage.getItem(k)||'{}');
+            Object.keys(obj).forEach(tid=>{ if(obj[tid]===2) doneList.push(tid); });
+          }catch(_){}
+        }
+      }
+      if(doneHost){
+        doneHost.innerHTML=doneList.length
+          ? doneList.slice(0,12).map(id=>'<div class="acct-mini-item"><b>'+escHtml(id)+'</b><span style="color:var(--ok);font-weight:700">Erledigt</span></div>').join('')
+          : '<div class="muted" style="font-size:.82em;text-align:center;padding:6px">Noch keine Themen als erledigt markiert.</div>';
+      }
+      if(window.LearnDB && LearnDB.loadPlayerHistory){
+        const hist=await LearnDB.loadPlayerHistory(player);
+        const prof=hist.profile||{};
+        const qs=hist.quizzes||[];
+        const sec=Number(prof.total_duration_sec)||0;
+        const elT=document.getElementById('acctKpiTime');
+        const elQ=document.getElementById('acctKpiQuiz');
+        if(elT) elT.textContent=LearnDB.formatDuration?LearnDB.formatDuration(sec):(Math.round(sec/60)+'m');
+        if(elQ) elQ.textContent=String(qs.length);
+        const qHost=document.getElementById('acctQuizHist');
+        if(qHost){
+          qHost.innerHTML=qs.length
+            ? qs.slice(0,12).map(q=>'<div class="acct-mini-item"><div style="min-width:0;flex:1"><b>'+escHtml(q.subject||'Quiz')+' · '+escHtml(q.quiz||'')+'</b><span>'+escHtml((q.at||'').slice(0,10))+'</span></div><b style="color:var(--accent)">'+Number(q.correct||0)+'/'+Number(q.total||0)+' ('+Number(q.pct||0)+'%)</b></div>').join('')
+            : '<div class="muted" style="font-size:.82em;text-align:center;padding:6px">Noch keine Quiz-Ergebnisse.</div>';
+        }
+      }
+    }catch(_){}
+  })();
+
+  // Load AzubiNotes & Berichtsheft live summary
+  (async()=>{
+    try{
+      let wkN=0;
+      const rawBh=localStorage.getItem('azubi_ihk_berichtsheft_v2');
+      if(rawBh){ const pBh=JSON.parse(rawBh); wkN=Object.keys(pBh.weeks||{}).length; }
+      const lkBh=document.getElementById('acctLinkBh');
+      if(lkBh) lkBh.textContent='Berichtsheft ('+wkN+' Wo.) →';
+
+      let books=[];
+      if(window.indexedDB){
+        books=await new Promise(res=>{
+          const rq=window.indexedDB.open('AzubiNotesDB',1);
+          rq.onerror=()=>res([]);
+          rq.onsuccess=()=>{
+            try{
+              const db=rq.result;
+              if(!db.objectStoreNames.contains('appState')){ res([]); return; }
+              const tx=db.transaction('appState','readonly');
+              const g=tx.objectStore('appState').get('azubinotes_state_v2');
+              g.onsuccess=()=>res((g.result&&g.result.notebooks)||[]);
+              g.onerror=()=>res([]);
+            }catch(_){ res([]); }
+          };
+        });
+      }
+      const kpiN=document.getElementById('acctKpiNotes');
+      if(kpiN) kpiN.textContent=books.length+' Hefte';
+      const np=document.getElementById('acctNotesPreview');
+      if(np && books.length){
+        np.innerHTML=books.slice(0,4).map(b=>'<div class="acct-mini-item"><div style="min-width:0;flex:1"><b>'+escHtml(b.title)+'</b><span>'+((b.pages&&b.pages.length)||1)+' Seiten</span></div><a class="btn ghost" href="notes.html" style="padding:4px 8px;font-size:.76em">Öffnen →</a></div>').join('');
+      }
+    }catch(_){}
+  })();
+
+  // Direct Display Name & Avatar Sync inside popup (preserves all Quiz, Notes & Berichtsheft data!)
+  function syncAllNameAvUI(newName, newAv){
+    const titleEl=document.getElementById('acctDisplayTitle');
+    if(titleEl) titleEl.innerHTML=escHtml(newName)+tierBadgeHtml(t);
+    const avBtn=document.getElementById('acctAvBtn');
+    if(avBtn) avBtn.innerHTML=newAv?'<img src="'+escHtml(newAv)+'" alt="Avatar">':escHtml(String(newName||'AZ').trim().slice(0,2).toUpperCase());
+    renderUserChip(player);
+    if(window.CirrelShell&&CirrelShell.syncAccount) CirrelShell.syncAccount();
+    // Sync display name into Berichtsheft Stammdaten so PDF header matches automatically
+    try{
+      const rawBh=localStorage.getItem('azubi_ihk_berichtsheft_v2');
+      if(rawBh){
+        const bh=JSON.parse(rawBh);
+        const parts=String(newName||'').trim().split(/\s+/);
+        bh.profile=bh.profile||{};
+        bh.profile.vorname=parts.length>1?parts.slice(0,-1).join(' '):parts[0];
+        bh.profile.nachname=parts.length>1?parts[parts.length-1]:'';
+        localStorage.setItem('azubi_ihk_berichtsheft_v2',JSON.stringify(bh));
+      }
+    }catch(_){}
+  }
+
+  const saveNameBtn=document.getElementById('acctSaveName');
+  if(saveNameBtn) saveNameBtn.onclick=async()=>{
+    const inp=document.getElementById('acctDisplayNameIn');
+    const msg=document.getElementById('acctProfMsg');
+    const nn=(inp&&inp.value||'').trim();
+    if(nn.length<2){ if(msg){ msg.className='acct-msg bad'; msg.textContent='Anzeigename muss mindestens 2 Zeichen lang sein.'; } return; }
+    saveNameBtn.disabled=true;
+    try{
+      const updated=await LearnDB.authUpdateProfile(player,{displayName:nn});
+      syncAllNameAvUI(updated.displayName, updated.avatar);
+      if(msg){ msg.className='acct-msg ok'; msg.textContent='Anzeigename synchronisiert!'; }
+      toast('Name geändert zu '+nn,'ok');
+    }catch(e){
+      if(msg){ msg.className='acct-msg bad'; msg.textContent=e.message||String(e); }
+    }finally{ saveNameBtn.disabled=false; }
+  };
+
+  const avInp=document.getElementById('acctAvInp');
+  const triggerAv=()=>{ if(avInp){ avInp.value=''; avInp.click(); } };
+  const avBtnEl=document.getElementById('acctAvBtn');
+  const pickAvEl=document.getElementById('acctPickAvBtn');
+  if(avBtnEl) avBtnEl.onclick=triggerAv;
+  if(pickAvEl) pickAvEl.onclick=triggerAv;
+  if(avInp) avInp.onchange=()=>{
+    const file=avInp.files[0]; if(!file) return;
+    const objUrl=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=async()=>{
+      try{
+        const size=180;
+        const c=document.createElement('canvas'); c.width=size; c.height=size;
+        const ctx=c.getContext('2d');
+        const minSide=Math.min(img.naturalWidth||img.width, img.naturalHeight||img.height);
+        const sx=((img.naturalWidth||img.width)-minSide)/2;
+        const sy=((img.naturalHeight||img.height)-minSide)/2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        URL.revokeObjectURL(objUrl);
+        const dataUrl=c.toDataURL('image/jpeg', 0.82);
+        const curName=(document.getElementById('acctDisplayNameIn')&&document.getElementById('acctDisplayNameIn').value.trim())||shownName;
+        const updated=await LearnDB.authUpdateProfile(player,{displayName:curName, avatar:dataUrl});
+        syncAllNameAvUI(updated.displayName, updated.avatar);
+        toast('Profilbild aktualisiert!','ok');
+      }catch(e){ URL.revokeObjectURL(objUrl); toast('Bild konnte nicht verarbeitet werden','bad'); }
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(objUrl); toast('Bild konnte nicht geladen werden','bad'); };
+    img.src=objUrl;
+  };
+
+  const clearAvEl=document.getElementById('acctClearAvBtn');
+  if(clearAvEl) clearAvEl.onclick=async()=>{
+    const curName=(document.getElementById('acctDisplayNameIn')&&document.getElementById('acctDisplayNameIn').value.trim())||shownName;
+    const updated=await LearnDB.authUpdateProfile(player,{displayName:curName, avatar:''});
+    syncAllNameAvUI(updated.displayName, '');
+    clearAvEl.remove();
+    toast('Profilbild entfernt','ok');
+  };
+
+  // Direct Password Change inside popup
+  const pwBtn=document.getElementById('acctSavePw');
+  if(pwBtn) pwBtn.onclick=async()=>{
+    const inp=document.getElementById('acctNewPw');
+    const msg=document.getElementById('acctPwMsg');
+    const np=(inp&&inp.value)||'';
+    if(!np){ if(msg){ msg.className='acct-msg bad'; msg.textContent='Bitte neues Passwort eingeben.'; } return; }
+    pwBtn.disabled=true;
+    try{
+      await LearnDB.authChangePassword(player, np);
+      if(inp) inp.value='';
+      if(msg){ msg.className='acct-msg ok'; msg.textContent='Passwort erfolgreich geändert!'; }
+      toast('Passwort aktualisiert','ok');
+    }catch(e){
+      if(msg){ msg.className='acct-msg bad'; msg.textContent=e.message||String(e); }
+    }finally{ pwBtn.disabled=false; }
+  };
+
+  // Render & add bookmarks inline
+  function renderBm(){
+    const host=document.getElementById('acctBmList'); if(!host) return;
+    const list=loadBms();
+    if(!list.length){ host.innerHTML='<div class="muted" style="font-size:.82em;text-align:center;padding:8px">Noch keine Einträge gespeichert.</div>'; return; }
+    host.innerHTML=list.map(it=>'<div class="acct-mini-item"><div style="min-width:0;flex:1"><b>'+escHtml(it.title)+'</b></div><button type="button" class="btn ghost" data-dbm="'+escHtml(it.id)+'" style="padding:4px 8px;font-size:.76em">Löschen</button></div>').join('');
+    host.querySelectorAll('[data-dbm]').forEach(b=>b.onclick=()=>{
+      saveBms(loadBms().filter(i=>i.id!==b.getAttribute('data-dbm')));
+      renderBm();
+    });
+  }
+  renderBm();
+  const bmAdd=document.getElementById('acctBmAdd');
+  if(bmAdd) bmAdd.onclick=()=>{
+    const inp=document.getElementById('acctBmIn');
+    const val=(inp&&inp.value||'').trim();
+    if(!val) return;
+    const list=loadBms();
+    list.unshift({id:'bm_'+Date.now(),title:val,createdAt:Date.now()});
+    saveBms(list);
+    if(inp) inp.value='';
+    renderBm();
+    toast('Notiz gespeichert','ok');
+  };
+
+  // Render & upload personal files inline
+  async function renderFiles(){
+    const host=document.getElementById('acctFileList'); if(!host) return;
+    try{
+      const db=await _openProfileFilesDB();
+      const all=await new Promise((res,rej)=>{
+        const tx=db.transaction('files','readonly');
+        const rq=tx.objectStore('files').getAll();
+        rq.onsuccess=()=>res(rq.result||[]);
+        rq.onerror=()=>rej(rq.error);
+      });
+      const mine=all.filter(f=>!f.owner||f.owner===player).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      if(!mine.length){ host.innerHTML='<div class="muted" style="font-size:.82em;text-align:center;padding:8px">Noch keine Dateien hochgeladen.</div>'; return; }
+      host.innerHTML=mine.map(f=>'<div class="acct-mini-item"><div style="min-width:0;flex:1"><b>'+escHtml(f.name)+'</b><span>'+escHtml(f.fach||'Sonstiges')+' · '+Math.max(1,Math.round((f.size||0)/1024))+' KB</span></div>'
+        +'<div style="display:flex;gap:4px;flex-wrap:wrap">'
+        +'<button type="button" class="btn ghost" data-of="'+escHtml(f.id)+'" style="padding:4px 8px;font-size:.74em">Öffnen</button>'
+        +'<a class="btn" href="notes.html?openFile='+encodeURIComponent(f.id)+'" style="padding:4px 8px;font-size:.74em">Notieren</a>'
+        +'<button type="button" class="btn ghost" data-df="'+escHtml(f.id)+'" style="padding:4px 8px;font-size:.74em">Löschen</button></div></div>').join('');
+      host.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{
+        const f=mine.find(i=>i.id===b.getAttribute('data-of')); if(!f||!f.dataUrl) return;
+        const a=document.createElement('a'); a.href=f.dataUrl; a.download=f.name||'file'; a.target='_blank'; a.click();
+      });
+      host.querySelectorAll('[data-df]').forEach(b=>b.onclick=async()=>{
+        const db2=await _openProfileFilesDB();
+        await new Promise((res,rej)=>{ const tx=db2.transaction('files','readwrite'); tx.objectStore('files').delete(b.getAttribute('data-df')); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
+        renderFiles();
+      });
+    }catch(_){ host.innerHTML=''; }
+  }
+  renderFiles();
+  const upBtn=document.getElementById('acctUploadBtn');
+  const upInp=document.getElementById('acctFileInp');
+  if(upBtn&&upInp){
+    upBtn.onclick=()=>{ upInp.value=''; upInp.click(); };
+    upInp.onchange=()=>{
+      const file=upInp.files[0]; if(!file) return;
+      if(file.size>15*1024*1024){ toast('Maximale Dateigröße: 15 MB','bad'); return; }
+      const fach=(document.getElementById('acctFileFach')&&document.getElementById('acctFileFach').value)||'Sonstiges';
+      const reader=new FileReader();
+      reader.onload=async()=>{
+        const db=await _openProfileFilesDB();
+        await new Promise((res,rej)=>{
+          const tx=db.transaction('files','readwrite');
+          tx.objectStore('files').put({id:'file_'+Date.now(),owner:player,name:file.name,type:file.type||'',size:file.size||0,fach:fach,dataUrl:reader.result,createdAt:Date.now()});
+          tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
+        });
+        renderFiles();
+        toast('Hochgeladen: '+file.name,'ok');
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
   const sw=document.getElementById('acctSwitch');
   if(sw) sw.onclick=()=>{
-    if(confirm('Nickname wechseln? Du meldest dich neu an.')){
+    if(confirm('Vom aktuellen Konto abmelden?')){
       try{ if(window.Access) Access.reset(); }catch(_){}
-      LearnDB.clearPlayer(); location.reload();
+      if(LearnDB.authLogout) LearnDB.authLogout(); else LearnDB.clearPlayer();
+      location.reload();
     }
   };
   const rd=document.getElementById('acctRedeem');
@@ -11460,7 +11944,7 @@ function openAccountSheet(player){
       setTimeout(()=>{ close(); router(); }, 800);
     }catch(e){
       if(msg){ msg.className='acct-msg bad'; msg.textContent=e.message||String(e); }
-      rd.disabled=false; rd.textContent='Freischalten';
+      rd.disabled=false; rd.textContent='Mở Pro';
     }
   };
 }

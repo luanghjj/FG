@@ -7,6 +7,7 @@
 
   const THEME_KEY = 'azubi_cirrel_theme';
   const RAIL_KEY = 'azubi_cirrel_rail';
+  const LANG_KEY = 'azubi_ui_lang';
 
   const IC = {
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
@@ -40,7 +41,76 @@
     syncThemeControls(t);
   }
 
-  // Apply theme as early as possible to prevent flash
+  function getSavedLang() {
+    try { return localStorage.getItem(LANG_KEY) === 'vi' ? 'vi' : 'de'; } catch (_) { return 'de'; }
+  }
+
+  function t(de, vi) {
+    return getSavedLang() === 'vi' ? vi : de;
+  }
+
+  function applyLangImmediate(lang, emit) {
+    const l = lang === 'vi' ? 'vi' : 'de';
+    document.documentElement.setAttribute('lang', l);
+    document.documentElement.setAttribute('data-ui-lang', l);
+    try { localStorage.setItem(LANG_KEY, l); } catch (_) {}
+    syncLangControls(l);
+    syncThemeControls(getSavedTheme());
+    if (emit !== false) {
+      try { window.dispatchEvent(new CustomEvent('azubi:langchange', { detail: { lang: l } })); } catch (_) {}
+    }
+  }
+
+  function toggleLang() {
+    applyLangImmediate(getSavedLang() === 'vi' ? 'de' : 'vi', true);
+  }
+
+  function syncLangControls(lang) {
+    const isVi = lang === 'vi';
+    const fLang = document.getElementById('cirrelFloatLang');
+    if (fLang) {
+      fLang.innerHTML = IC.globe + '<span>' + (isVi ? 'VI' : 'DE') + '</span>';
+      fLang.title = isVi ? 'Đổi ngôn ngữ giao diện (Đang: Tiếng Việt)' : 'Oberflächensprache wechseln (Aktiv: Deutsch)';
+    }
+    const fStart = document.getElementById('cirrelFloatStart');
+    if (fStart) {
+      fStart.innerHTML = IC.home + '<span>' + (isVi ? 'Trang chủ' : 'Start') + '</span>';
+      fStart.title = isVi ? 'Về trang chủ' : 'Zur Startseite';
+    }
+    const sideLangLbl = document.getElementById('cirrelLangLbl');
+    if (sideLangLbl) sideLangLbl.textContent = isVi ? 'Ngôn ngữ' : 'Sprache';
+    document.querySelectorAll('[data-ui-lang-btn]').forEach(function (btn) {
+      const active = btn.getAttribute('data-ui-lang-btn') === lang;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const darkLbl = document.getElementById('cirrelThemeLbl');
+    if (darkLbl) darkLbl.textContent = isVi ? 'Chế độ tối' : 'Dunkelmodus';
+    const srchLbl = document.querySelector('#csideSearch .cside__search-lbl');
+    if (srchLbl) srchLbl.textContent = isVi ? 'Tìm nhanh…' : 'Schnellsuche…';
+    // Update sidebar groups & items
+    document.querySelectorAll('#cirrelSideNav .csnav__group').forEach(function (el) {
+      const de = el.getAttribute('data-de');
+      const vi = el.getAttribute('data-vi');
+      if (de && vi) el.textContent = isVi ? vi : de;
+    });
+    document.querySelectorAll('#cirrelSideNav .csnav__item').forEach(function (el) {
+      const de = el.getAttribute('data-de');
+      const vi = el.getAttribute('data-vi');
+      if (de && vi) {
+        const lbl = el.querySelector('.csnav__label');
+        if (lbl) lbl.textContent = isVi ? vi : de;
+        el.title = isVi ? vi : de;
+      }
+      const b = el.querySelector('.csnav__badge');
+      if (b && b.getAttribute('data-bde')) {
+        b.textContent = isVi ? (b.getAttribute('data-bvi') || b.getAttribute('data-bde')) : b.getAttribute('data-bde');
+      }
+    });
+  }
+
+  // Apply theme & language as early as possible to prevent flash
+  applyLangImmediate(getSavedLang(), false);
   applyThemeImmediate(getSavedTheme());
 
   function syncThemeControls(theme) {
@@ -51,8 +121,11 @@
     if (ico) ico.innerHTML = isDark ? IC.moon : IC.sun;
     const fBtn = document.getElementById('cirrelFloatTheme');
     if (fBtn) {
-      fBtn.innerHTML = (isDark ? IC.sun : IC.moon) + '<span>' + (isDark ? 'Hell' : 'Dunkel') + '</span>';
-      fBtn.title = isDark ? 'Zum hellen Modus wechseln' : 'Zum dunklen Modus wechseln';
+      const isVi = getSavedLang() === 'vi';
+      fBtn.innerHTML = (isDark ? IC.sun : IC.moon) + '<span>' + (isDark ? (isVi ? 'Sáng' : 'Hell') : (isVi ? 'Tối' : 'Dunkel')) + '</span>';
+      fBtn.title = isDark
+        ? (isVi ? 'Chuyển sang chế độ sáng' : 'Zum hellen Modus wechseln')
+        : (isVi ? 'Chuyển sang chế độ tối' : 'Zum dunklen Modus wechseln');
     }
   }
 
@@ -97,24 +170,27 @@
   const SIDE_SECTIONS = [
     {
       group: 'LERNEN',
+      groupVi: 'HỌC TẬP',
       items: [
-        { id: 'home', label: 'Startseite', icon: 'home', hash: '#/' },
-        { id: 'bfk1', label: 'BfK-1 (LF 2·3·6·9)', icon: 'book', hash: '#/bfk/1' },
-        { id: 'bfk2', label: 'BfK-2 (Service·Waren)', icon: 'layers', hash: '#/bfk/2' },
-        { id: 'wiko', label: 'WiKO · Recht', icon: 'scale', hash: '#/fach/wiko' },
-        { id: 'gk', label: 'GK · Politik', icon: 'globe', hash: '#/fach/gk' },
-        { id: 'symbole', label: 'Symbole & Servietten', icon: 'shield', hash: '#/fach/symbole' },
-        { id: 'notes', label: 'AzubiNotes', icon: 'pen', href: 'notes.html', badge: 'NEU' }
+        { id: 'home', label: 'Startseite', labelVi: 'Trang chủ', icon: 'home', hash: '#/' },
+        { id: 'bfk1', label: 'BfK-1 (LF 2·3·6·9)', labelVi: 'BfK-1 (LF 2·3·6·9)', icon: 'book', hash: '#/bfk/1' },
+        { id: 'bfk2', label: 'BfK-2 (Service·Waren)', labelVi: 'BfK-2 (Service·Waren)', icon: 'layers', hash: '#/bfk/2' },
+        { id: 'wiko', label: 'WiKO · Recht', labelVi: 'WiKO · Luật', icon: 'scale', hash: '#/fach/wiko' },
+        { id: 'gk', label: 'GK · Politik', labelVi: 'GK · Chính trị', icon: 'globe', hash: '#/fach/gk' },
+        { id: 'symbole', label: 'Symbole & Servietten', labelVi: 'Ký hiệu & Khăn ăn', icon: 'shield', hash: '#/fach/symbole' },
+        { id: 'notes', label: 'AzubiNotes', labelVi: 'AzubiNotes', icon: 'pen', href: 'notes.html', badge: 'NEU', badgeVi: 'MỚI' },
+        { id: 'berichtsheft', label: 'Berichtsheft', labelVi: 'Berichtsheft', icon: 'calendar', href: 'berichtsheft.html', badge: 'IHK', badgeVi: 'IHK' }
       ]
     },
     {
       group: 'PRÜFUNGEN',
+      groupVi: 'ÔN THI',
       items: [
-        { id: 'abschluss', label: 'Abschluss · GVW', icon: 'award', hash: '#/abschluss', badge: 'IHK' },
-        { id: 'zwischen', label: 'Zwischenprüfung', icon: 'clock', hash: '#/zwischen' },
-        { id: 'plan', label: 'Prüfungsplan', icon: 'calendar', hash: '#/plan' },
-        { id: 'training', label: 'Klassenarbeiten', icon: 'target', hash: '#/on-thi' },
-        { id: 'arena', label: 'Prüfungs-Arena', icon: 'pen', href: 'arena.html' }
+        { id: 'abschluss', label: 'Abschluss · GVW', labelVi: 'Thi tốt nghiệp · GVW', icon: 'award', hash: '#/abschluss', badge: 'IHK', badgeVi: 'IHK' },
+        { id: 'zwischen', label: 'Zwischenprüfung', labelVi: 'Thi giữa khóa (ZP)', icon: 'clock', hash: '#/zwischen' },
+        { id: 'plan', label: 'Prüfungsplan', labelVi: 'Lịch ôn thi', icon: 'calendar', hash: '#/plan' },
+        { id: 'training', label: 'Klassenarbeiten', labelVi: 'Đề kiểm tra', icon: 'target', hash: '#/on-thi' },
+        { id: 'arena', label: 'Prüfungs-Arena', labelVi: 'Đấu trường thi', icon: 'pen', href: 'arena.html' }
       ]
     }
   ];
@@ -174,12 +250,19 @@
     const tierEl = document.getElementById('csideAcctTier');
     const avEl = document.getElementById('csideAcctAv');
     if (!nameEl) return;
-    const player = (w.LearnDB && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) || 'Azubi';
+    const acct = (w.LearnDB && w.LearnDB.authGetAccount && w.LearnDB.authGetAccount()) || null;
+    const player = (acct && acct.displayName) || (w.LearnDB && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) || 'Azubi';
     const tier = (w.Access && w.Access.tier && w.Access.tier()) || 'free';
     const tierLbl = (w.Access && w.Access.tierLabel) ? w.Access.tierLabel(tier) : 'Basic';
     nameEl.textContent = player;
     if (tierEl) tierEl.textContent = tierLbl + ' · AzubiHub';
-    if (avEl) avEl.textContent = String(player).trim().slice(0, 2).toUpperCase() || 'AZ';
+    if (avEl) {
+      if (acct && acct.avatar) {
+        avEl.innerHTML = '<img src="' + acct.avatar.replace(/"/g, '&quot;') + '" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:999px">';
+      } else {
+        avEl.textContent = String(player).trim().slice(0, 2).toUpperCase() || 'AZ';
+      }
+    }
   }
 
   function animateActiveView() {
@@ -234,17 +317,19 @@
     aside.setAttribute('aria-label', 'Hauptnavigation');
 
     let navHtml = '<div class="csnav__pill" id="csnavPill" aria-hidden="true"></div>';
+    const curLang = getSavedLang();
     SIDE_SECTIONS.forEach(function (sec) {
-      navHtml += '<div class="csnav__group">' + sec.group + '</div>';
+      const grpTxt = curLang === 'vi' ? (sec.groupVi || sec.group) : sec.group;
+      navHtml += '<div class="csnav__group" data-de="' + sec.group + '" data-vi="' + (sec.groupVi || sec.group) + '">' + grpTxt + '</div>';
       sec.items.forEach(function (it) {
+        const lbl = curLang === 'vi' ? (it.labelVi || it.label) : it.label;
+        const bdg = it.badge ? ('<span class="csnav__badge" data-bde="' + it.badge + '" data-bvi="' + (it.badgeVi || it.badge) + '">' + (curLang === 'vi' ? (it.badgeVi || it.badge) : it.badge) + '</span>') : '';
         if (it.href) {
-          navHtml += '<a class="csnav__item" data-cnav="' + it.id + '" href="' + it.href + '" title="' + it.label + '">' +
-            IC[it.icon] + '<span class="csnav__label">' + it.label + '</span>' +
-            (it.badge ? '<span class="csnav__badge">' + it.badge + '</span>' : '') + '</a>';
+          navHtml += '<a class="csnav__item" data-cnav="' + it.id + '" data-de="' + it.label + '" data-vi="' + (it.labelVi || it.label) + '" href="' + it.href + '" title="' + lbl + '">' +
+            IC[it.icon] + '<span class="csnav__label">' + lbl + '</span>' + bdg + '</a>';
         } else {
-          navHtml += '<button type="button" class="csnav__item" data-cnav="' + it.id + '" data-hash="' + it.hash + '" title="' + it.label + '">' +
-            IC[it.icon] + '<span class="csnav__label">' + it.label + '</span>' +
-            (it.badge ? '<span class="csnav__badge">' + it.badge + '</span>' : '') + '</button>';
+          navHtml += '<button type="button" class="csnav__item" data-cnav="' + it.id + '" data-de="' + it.label + '" data-vi="' + (it.labelVi || it.label) + '" data-hash="' + it.hash + '" title="' + lbl + '">' +
+            IC[it.icon] + '<span class="csnav__label">' + lbl + '</span>' + bdg + '</button>';
         }
       });
     });
@@ -258,12 +343,19 @@
         '<button type="button" class="cside__collapse" id="csideCollapse" title="Seitenleiste einklappen" aria-label="Seitenleiste einklappen">' + IC.panel + '</button>' +
       '</div>' +
       '<button type="button" class="cside__search" id="csideSearch" aria-label="Schnellsuche">' +
-        IC.search + '<span class="cside__search-lbl">Schnellsuche…</span><kbd>⌘K</kbd>' +
+        IC.search + '<span class="cside__search-lbl">' + (curLang === 'vi' ? 'Tìm nhanh…' : 'Schnellsuche…') + '</span><kbd>⌘K</kbd>' +
       '</button>' +
       '<nav class="csnav" id="cirrelSideNav">' + navHtml + '</nav>' +
       '<div class="cside__foot">' +
         '<div class="ctheme-row">' +
-          '<span class="ctheme-row__lbl"><span id="cirrelThemeIco">' + IC.sun + '</span><span>Dunkelmodus</span></span>' +
+          '<span class="ctheme-row__lbl">' + IC.globe + '<span id="cirrelLangLbl">' + (curLang === 'vi' ? 'Ngôn ngữ' : 'Sprache') + '</span></span>' +
+          '<div class="clang-seg" role="group" aria-label="Sprache">' +
+            '<button type="button" class="clang-btn' + (curLang === 'de' ? ' is-active' : '') + '" data-ui-lang-btn="de" aria-pressed="' + (curLang === 'de') + '">DE</button>' +
+            '<button type="button" class="clang-btn' + (curLang === 'vi' ? ' is-active' : '') + '" data-ui-lang-btn="vi" aria-pressed="' + (curLang === 'vi') + '">VI</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ctheme-row">' +
+          '<span class="ctheme-row__lbl"><span id="cirrelThemeIco">' + IC.sun + '</span><span id="cirrelThemeLbl">' + (curLang === 'vi' ? 'Chế độ tối' : 'Dunkelmodus') + '</span></span>' +
           '<button type="button" class="cswitch" id="cirrelThemeSwitch" role="switch" aria-checked="false" aria-label="Darstellung umschalten"><span class="cswitch__thumb"></span></button>' +
         '</div>' +
         '<button type="button" class="cacct" id="csideAcct">' +
@@ -322,6 +414,11 @@
     });
 
     aside.querySelector('#cirrelThemeSwitch').addEventListener('click', toggleTheme);
+    aside.querySelectorAll('[data-ui-lang-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyLangImmediate(btn.getAttribute('data-ui-lang-btn'), true);
+      });
+    });
 
     aside.querySelector('#csideAcct').addEventListener('click', function () {
       closeMobileDrawer();
@@ -370,10 +467,13 @@
     const homeHref = isSubDir ? '../index.html' : './index.html';
 
     bar.innerHTML =
-      '<a class="cirrel-float-btn" href="' + homeHref + '" title="Zur Startseite">' + IC.home + '<span>Start</span></a>' +
+      '<a class="cirrel-float-btn" id="cirrelFloatStart" href="' + homeHref + '" title="Zur Startseite">' + IC.home + '<span>Start</span></a>' +
+      '<button type="button" class="cirrel-float-btn" id="cirrelFloatLang" aria-label="Sprache wechseln"></button>' +
       '<button type="button" class="cirrel-float-btn" id="cirrelFloatTheme" aria-label="Darstellung umschalten"></button>';
     document.body.appendChild(bar);
+    bar.querySelector('#cirrelFloatLang').addEventListener('click', toggleLang);
     bar.querySelector('#cirrelFloatTheme').addEventListener('click', toggleTheme);
+    syncLangControls(getSavedLang());
     syncThemeControls(getSavedTheme());
 
     // Gentle GSAP entrance on standalone cards
@@ -400,9 +500,20 @@
     }
   }
 
+  w.AzubiLang = {
+    get: getSavedLang,
+    set: function (l) { applyLangImmediate(l, true); },
+    toggle: toggleLang,
+    t: t,
+    isVi: function () { return getSavedLang() === 'vi'; }
+  };
+
   w.CirrelShell = {
     toggleTheme: toggleTheme,
     applyTheme: applyThemeImmediate,
+    toggleLang: toggleLang,
+    setLang: function (l) { applyLangImmediate(l, true); },
+    getLang: getSavedLang,
     syncAccount: syncSidebarAccount,
     syncNav: syncMainSidebarActive
   };

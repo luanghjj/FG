@@ -2280,8 +2280,280 @@ function clean(s) {
     }
   }
 
+  /* ============================================================
+     ACCOUNT AUTH (Username + Any Password & Google OAuth)
+     ============================================================ */
+  const ACCT_PREFIX = 'learn:acct:';
+  const ACCT_LOCAL_KEY = 'azubi_account_v1';
+
+  // Pure-JS SHA-256 (works on HTTPS, localhost, AND HTTP LAN on iPhone/iPad where crypto.subtle is unavailable)
+  function sha256Hex(ascii) {
+    const rightRotate = function (value, amount) { return (value >>> amount) | (value << (32 - amount)); };
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    let result = '';
+    const words = [];
+    const asciiBitLength = ascii.length * 8;
+    const hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while ((ascii.length % 64) - 56) ascii += '\x00';
+    for (let i = 0; i < ascii.length; i++) {
+      const j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (let j = 0; j < words.length; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = hash[0], e = hash[4];
+        const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+          (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+        const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash.unshift((temp1 + temp2) | 0);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += (b < 16 ? '0' : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  function hashPassword(username, password) {
+    const salt = 'azubihub::v1::' + clean(String(username || '').toLowerCase());
+    return sha256Hex(salt + '::' + String(password || ''));
+  }
+
+  function authGetAccount() {
+    try {
+      const raw = localStorage.getItem(ACCT_LOCAL_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function authSetLocalAccount(acct) {
+    try {
+      if (acct) localStorage.setItem(ACCT_LOCAL_KEY, JSON.stringify(acct));
+      else localStorage.removeItem(ACCT_LOCAL_KEY);
+    } catch (_) {}
+  }
+
+  function authLogout() {
+    authSetLocalAccount(null);
+    clearPlayer();
+  }
+
+  async function authRegister(username, password) {
+    const rawUser = String(username || '').trim();
+    const rawPass = String(password || '');
+    if (rawUser.length < 2) throw new Error('Benutzername muss mindestens 2 Zeichen lang sein.');
+    if (rawPass.length < 1) throw new Error('Bitte ein Passwort eingeben.');
+
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    const pwHash = hashPassword(slug, rawPass);
+
+    let existing = null;
+    try { existing = await getConfig(key); } catch (_) {}
+    if (existing && existing.pwHash) {
+      throw new Error('Dieser Benutzername existiert bereits — bitte zu „Anmelden“ wechseln.');
+    }
+
+    const acct = {
+      username: rawUser,
+      slug: slug,
+      provider: 'password',
+      pwHash: pwHash,
+      avatar: '',
+      email: '',
+      createdAt: new Date().toISOString()
+    };
+
+    try { await upsertConfig(key, acct); } catch (_) {}
+    authSetLocalAccount({ username: acct.username, slug: acct.slug, provider: 'password', avatar: '', email: '', createdAt: acct.createdAt });
+    return await loginOrRegister(rawUser);
+  }
+
+  async function authLogin(username, password) {
+    const rawUser = String(username || '').trim();
+    const rawPass = String(password || '');
+    if (rawUser.length < 2) throw new Error('Bitte Benutzernamen eingeben.');
+    if (rawPass.length < 1) throw new Error('Bitte Passwort eingeben.');
+
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    const pwHash = hashPassword(slug, rawPass);
+
+    let existing = null;
+    try { existing = await getConfig(key); } catch (_) {}
+
+    if (existing && existing.pwHash) {
+      if (existing.pwHash !== pwHash) {
+        throw new Error('Passwort ist nicht korrekt — bitte prüfen.');
+      }
+      authSetLocalAccount({
+        username: existing.username || rawUser,
+        slug: slug,
+        provider: existing.provider || 'password',
+        avatar: existing.avatar || '',
+        email: existing.email || '',
+        createdAt: existing.createdAt || new Date().toISOString()
+      });
+      return await loginOrRegister(existing.username || rawUser);
+    }
+
+    // Backwards-compatible: if this nickname existed before password auth, attach password seamlessly
+    let legacyProfile = null;
+    try { legacyProfile = await getPlayerProfile(rawUser); } catch (_) {}
+    if (legacyProfile && legacyProfile.player) {
+      const migrated = {
+        username: legacyProfile.player,
+        slug: slug,
+        provider: 'password',
+        pwHash: pwHash,
+        avatar: '',
+        email: '',
+        createdAt: new Date().toISOString()
+      };
+      try { await upsertConfig(key, migrated); } catch (_) {}
+      authSetLocalAccount({ username: migrated.username, slug: slug, provider: 'password', avatar: '', email: '', createdAt: migrated.createdAt });
+      return await loginOrRegister(migrated.username);
+    }
+
+    throw new Error('Konto nicht gefunden — bitte zuerst „Konto erstellen“ wählen.');
+  }
+
+  async function authChangePassword(username, newPassword) {
+    const rawUser = String(username || '').trim();
+    const rawPass = String(newPassword || '');
+    if (!rawUser || rawPass.length < 1) throw new Error('Bitte neues Passwort eingeben.');
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    let existing = null;
+    try { existing = await getConfig(key); } catch (_) {}
+    const updated = Object.assign({
+      username: rawUser,
+      slug: slug,
+      provider: 'password',
+      avatar: '',
+      email: '',
+      createdAt: new Date().toISOString()
+    }, existing || {}, {
+      pwHash: hashPassword(slug, rawPass),
+      updatedAt: new Date().toISOString()
+    });
+    await upsertConfig(key, updated);
+    return true;
+  }
+
+  async function authUpdateProfile(username, patch) {
+    const rawUser = String(username || '').trim();
+    if (!rawUser) throw new Error('Nicht angemeldet.');
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    let existing = null;
+    try { existing = await getConfig(key); } catch (_) {}
+    const localCur = authGetAccount() || {};
+    const merged = Object.assign({
+      username: rawUser,
+      displayName: localCur.displayName || rawUser,
+      slug: slug,
+      provider: localCur.provider || 'password',
+      avatar: localCur.avatar || '',
+      email: localCur.email || '',
+      createdAt: localCur.createdAt || new Date().toISOString()
+    }, existing || {}, patch || {}, {
+      updatedAt: new Date().toISOString()
+    });
+    try { await upsertConfig(key, merged); } catch (_) {}
+    authSetLocalAccount({
+      username: merged.username,
+      displayName: merged.displayName || merged.username,
+      slug: merged.slug,
+      provider: merged.provider,
+      avatar: merged.avatar || '',
+      email: merged.email || '',
+      createdAt: merged.createdAt
+    });
+    return merged;
+  }
+
+  function authStartGoogle() {
+    const redirectTo = encodeURIComponent(window.location.origin + window.location.pathname);
+    window.location.href = SB_URL + '/auth/v1/authorize?provider=google&redirect_to=' + redirectTo;
+  }
+
+  async function authHandleGoogleCallback() {
+    const hash = window.location.hash || '';
+    if (!hash.includes('access_token=')) return null;
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    const token = params.get('access_token');
+    if (!token) return null;
+
+    try {
+      const res = await fetch(SB_URL + '/auth/v1/user', {
+        headers: {
+          apikey: SB_ANON,
+          Authorization: 'Bearer ' + token
+        }
+      });
+      if (!res.ok) return null;
+      const user = await res.json();
+      const meta = user.user_metadata || {};
+      const displayName = (meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Azubi')).trim().slice(0, 32);
+      const slug = clean(displayName.toLowerCase());
+      const acct = {
+        username: displayName,
+        slug: slug,
+        provider: 'google',
+        email: user.email || '',
+        avatar: meta.avatar_url || meta.picture || '',
+        googleId: user.id || '',
+        createdAt: new Date().toISOString()
+      };
+      try { await upsertConfig(ACCT_PREFIX + slug, acct); } catch (_) {}
+      authSetLocalAccount(acct);
+      // Clean OAuth token from URL hash
+      try { history.replaceState(null, '', window.location.pathname + '#/'); } catch (_) {}
+      const loginRes = await loginOrRegister(displayName);
+      return { account: acct, loginRes: loginRes };
+    } catch (e) {
+      console.warn('Google OAuth callback error:', e);
+      return null;
+    }
+  }
+
   global.LearnDB = {
     url: SB_URL,
+    authRegister,
+    authLogin,
+    authChangePassword,
+    authUpdateProfile,
+    authGetAccount,
+    authSetLocalAccount,
+    authLogout,
+    authStartGoogle,
+    authHandleGoogleCallback,
     getConfig,
     upsertConfig,
     listConfig,
