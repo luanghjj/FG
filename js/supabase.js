@@ -2673,8 +2673,57 @@ function clean(s) {
     return updated;
   }
 
+  /* ===== Cloud Sync for Berichtsheft & Saved Bookmarks per User ===== */
+  async function syncSaveBerichtsheft(username, data) {
+    const slug = clean(String(username || getPlayer() || '').toLowerCase());
+    if (!slug || !data) return false;
+    try {
+      await upsertConfig('learn:bh:' + slug, {
+        player: username || getPlayer() || slug,
+        updatedAt: new Date().toISOString(),
+        data: data
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function syncLoadBerichtsheft(username) {
+    const slug = clean(String(username || getPlayer() || '').toLowerCase());
+    if (!slug) return null;
+    try {
+      const row = await getConfig('learn:bh:' + slug);
+      return (row && row.value && row.value.data) ? row.value.data : null;
+    } catch (_) { return null; }
+  }
+
+  async function syncSaveBookmarks(username, list) {
+    const slug = clean(String(username || getPlayer() || '').toLowerCase());
+    if (!slug || !Array.isArray(list)) return false;
+    try {
+      await upsertConfig('learn:bm:' + slug, {
+        player: username || getPlayer() || slug,
+        updatedAt: new Date().toISOString(),
+        list: list.slice(0, 120)
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function syncLoadBookmarks(username) {
+    const slug = clean(String(username || getPlayer() || '').toLowerCase());
+    if (!slug) return null;
+    try {
+      const row = await getConfig('learn:bm:' + slug);
+      return (row && row.value && Array.isArray(row.value.list)) ? row.value.list : null;
+    } catch (_) { return null; }
+  }
+
   global.LearnDB = {
     url: SB_URL,
+    syncSaveBerichtsheft,
+    syncLoadBerichtsheft,
+    syncSaveBookmarks,
+    syncLoadBookmarks,
     authRegister,
     authLogin,
     authChangePassword,

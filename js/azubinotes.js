@@ -659,10 +659,34 @@
   }
 
   function fullPageTemplateSvg(id) {
-    const ln = 'rgba(15,25,45,0.12)';
-    const acc = 'rgba(0,122,255,0.34)';
+    const ln = 'rgba(15,25,45,0.16)';
+    const acc = 'rgba(0,122,255,0.38)';
+    const red = 'rgba(220,38,38,0.34)';
     const fill = 'rgba(0,122,255,0.05)';
-    const txt = 'rgba(15,25,45,0.48)';
+    const txt = 'rgba(15,25,45,0.52)';
+    if (id === 'lined' || id === 'lined-wide') {
+      const step = id === 'lined-wide' ? 42 : 32;
+      let lines = '<line x1="72" y1="0" x2="72" y2="1123" stroke="' + (id === 'lined-wide' ? acc : red) + '" stroke-width="1.3"/>';
+      for (let y = 76; y < 1095; y += step) {
+        lines += '<line x1="0" y1="' + y + '" x2="794" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + lines + '</svg>';
+    }
+    if (id === 'grid') {
+      let grid = '';
+      for (let x = 28; x < 794; x += 28) grid += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="1123" stroke="' + ln + '" stroke-width="0.9"/>';
+      for (let y = 28; y < 1123; y += 28) grid += '<line x1="0" y1="' + y + '" x2="794" y2="' + y + '" stroke="' + ln + '" stroke-width="0.9"/>';
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + grid + '</svg>';
+    }
+    if (id === 'dotted') {
+      let dots = '';
+      for (let y = 32; y < 1100; y += 28) {
+        for (let x = 32; x < 770; x += 28) {
+          dots += '<circle cx="' + x + '" cy="' + y + '" r="1.4" fill="rgba(15,25,45,0.28)"/>';
+        }
+      }
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + dots + '</svg>';
+    }
     if (id === 'cornell') {
       let rows = '';
       for (let y = 172; y < 868; y += 34) {
@@ -1195,6 +1219,12 @@
 
     const activePaperLbl = document.getElementById('anActivePaperLbl');
     if (activePaperLbl) activePaperLbl.textContent = paperLabel(pg.paper || 'lined');
+
+    const srcBtn = document.getElementById('anEdSourceBtn');
+    if (srcBtn) {
+      srcBtn.style.display = book.sourceHash ? '' : 'none';
+      srcBtn.setAttribute('data-source-hash', book.sourceHash || '');
+    }
 
     const bgImg = document.getElementById('anBgImg');
     if (bgImg) {
@@ -3132,7 +3162,8 @@
       const book = getBook(activeBookId);
       const cur = getCurrentPage();
       if (!book) return;
-      book.pages.push({ id: uid('pg'), paper: (cur && cur.paper) || 'lined', bgImage: null, strokes: [], textBoxes: [] });
+      const nextPaper = (cur && cur.paper && cur.paper !== 'blank') ? cur.paper : 'lined';
+      book.pages.push({ id: uid('pg'), paper: nextPaper, bgImage: null, strokes: [], textBoxes: [], stickyNotes: [], images: [] });
       activePageIdx = book.pages.length - 1;
       book.updatedAt = Date.now();
       undoStack = [];
@@ -3439,6 +3470,320 @@
     setTxt('#anPopExpPageLbl', 'Diese Seite exportieren', 'Xuất trang này');
     setTxt('#anPopExpAllLbl', 'Alle Seiten exportieren (PDF)', 'Xuất tất cả (PDF)');
     setTxt('#anPopPrintLbl', 'Drucken', 'In');
+    setTxt('#anPopSendBhLbl', 'In Berichtsheft übernehmen', 'Chuyển vào Berichtsheft');
+    setTxt('#anPopSendBhSub', 'Als Berufsschule-Eintrag für heute speichern', 'Lưu làm buổi học Berufsschule hôm nay');
+    setTxt('#anEdSourceLbl', 'Thema öffnen', 'Mở bài gốc');
+    setTxt('#anSplitClipLbl', 'In Notiz', 'Gửi sang Note');
+    setTxt('#anTrSaveBm', 'Merken', 'Lưu từ');
+  }
+
+  /* ===== Split-View Study Mode, Clipping, Berichtsheft & Deep-Link ===== */
+  function openSplitView(targetHash) {
+    const ws = document.getElementById('anWorkspace');
+    const btn = document.getElementById('anToggleSplit');
+    const frame = document.getElementById('anHubFrame');
+    const sel = document.getElementById('anSplitRoute');
+    if (!ws || !frame) return;
+    ws.classList.add('is-split');
+    if (btn) btn.classList.add('is-active');
+    const h = targetHash || (sel && sel.value) || '#/';
+    const desired = './index.html?embed=1' + (h.startsWith('#') ? h : ('#/' + h.replace(/^\/+/, '')));
+    if (frame.getAttribute('data-loaded-url') !== desired) {
+      frame.src = desired;
+      frame.setAttribute('data-loaded-url', desired);
+    }
+    if (sel) {
+      for (let i = 0; i < sel.options.length; i++) {
+        if (h.startsWith(sel.options[i].value) && sel.options[i].value !== '#/') {
+          sel.selectedIndex = i;
+          break;
+        }
+      }
+    }
+    setTimeout(fitZoomToStage, 120);
+  }
+
+  function closeSplitView() {
+    const ws = document.getElementById('anWorkspace');
+    const btn = document.getElementById('anToggleSplit');
+    if (ws) ws.classList.remove('is-split');
+    if (btn) btn.classList.remove('is-active');
+    setTimeout(fitZoomToStage, 120);
+  }
+
+  function sendCurrentNoteToBerichtsheft() {
+    const book = getBook(activeBookId);
+    const pg = getCurrentPage();
+    if (!book || !pg) return;
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    try {
+      const key = 'azubi_ihk_berichtsheft_v2';
+      let bh = null;
+      try { bh = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) {}
+      if (!bh || typeof bh !== 'object') {
+        bh = { profile: { vorname: 'Azubi', nachname: '', betrieb: 'Ausbildungsbetrieb' }, weeks: {}, history: [] };
+      }
+      bh.weeks = bh.weeks || {};
+
+      // Compute current week Monday ISO and day index (0=Mon..6=Sun)
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      const monIso = mon.getFullYear() + '-' + pad(mon.getMonth() + 1) + '-' + pad(mon.getDate());
+
+      if (!bh.weeks[monIso]) {
+        bh.weeks[monIso] = {
+          status: 'entwurf',
+          abteilung: 'Berufsschule',
+          days: [0, 1, 2, 3, 4, 5, 6].map(function () { return { type: 'Keine Auswahl', entries: [] }; }),
+          sigAzubi: '',
+          sigBetrieb: ''
+        };
+      }
+      const wk = bh.weeks[monIso];
+      const dayRec = wk.days[dayOfWeek] || { type: 'Berufsschule', entries: [] };
+      if (dayRec.type === 'Keine Auswahl') dayRec.type = 'Berufsschule';
+      dayRec.entries = dayRec.entries || [];
+
+      const textSnippets = []
+        .concat((pg.textBoxes || []).map(function (tb) { return String(tb.text || '').trim(); }))
+        .concat((pg.stickyNotes || []).map(function (sn) { return String(sn.text || '').trim(); }))
+        .filter(Boolean);
+      const summary = textSnippets.length
+        ? (book.title + ': ' + textSnippets.slice(0, 3).join(' · ').slice(0, 220))
+        : ('Berufsschule · ' + book.title + ' (AzubiNotes)');
+
+      dayRec.entries.push({ id: 'bh_' + Date.now(), text: summary, hours: 1, mins: 30 });
+      wk.days[dayOfWeek] = dayRec;
+      localStorage.setItem(key, JSON.stringify(bh));
+      toast(isVi ? 'Đã chuyển nội dung vào Berichtsheft hôm nay!' : 'Als Berufsschule-Eintrag ins Berichtsheft übernommen!');
+    } catch (_) {
+      toast(isVi ? 'Không thể lưu vào Berichtsheft' : 'Speichern ins Berichtsheft fehlgeschlagen');
+    }
+  }
+
+  function bindHubBridge() {
+    const splitBtn = document.getElementById('anToggleSplit');
+    const splitClose = document.getElementById('anSplitClose');
+    const splitRoute = document.getElementById('anSplitRoute');
+    const splitClip = document.getElementById('anSplitClipBtn');
+    const srcBtn = document.getElementById('anEdSourceBtn');
+    const sendBhBtn = document.getElementById('anPopSendBh');
+    const saveBmBtn = document.getElementById('anTrSaveBm');
+
+    if (splitBtn) {
+      splitBtn.addEventListener('click', function () {
+        const ws = document.getElementById('anWorkspace');
+        if (ws && ws.classList.contains('is-split')) closeSplitView();
+        else {
+          const book = getBook(activeBookId);
+          openSplitView((book && book.sourceHash) || (splitRoute && splitRoute.value) || '#/');
+        }
+      });
+    }
+    if (splitClose) splitClose.addEventListener('click', closeSplitView);
+    if (splitRoute) {
+      splitRoute.addEventListener('change', function () { openSplitView(splitRoute.value); });
+    }
+    if (srcBtn) {
+      srcBtn.addEventListener('click', function () {
+        const h = srcBtn.getAttribute('data-source-hash');
+        if (h) openSplitView(h);
+      });
+    }
+    if (sendBhBtn) {
+      sendBhBtn.addEventListener('click', function () {
+        const sp = document.getElementById('anSharePop');
+        if (sp) sp.classList.remove('is-open');
+        const spBtn = document.getElementById('anToggleSharePop');
+        if (spBtn) spBtn.classList.remove('is-active');
+        sendCurrentNoteToBerichtsheft();
+      });
+    }
+    if (saveBmBtn) {
+      saveBmBtn.addEventListener('click', function () {
+        const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+        if (!lastTranslation) {
+          toast(isVi ? 'Chưa có bản dịch để lưu' : 'Noch keine Übersetzung zum Merken');
+          return;
+        }
+        try {
+          const pl = (localStorage.getItem(PLAYER_LS_KEY) || 'guest').trim().toLowerCase();
+          const k = 'azubi_saved_items_' + pl;
+          const list = JSON.parse(localStorage.getItem(k) || '[]');
+          list.unshift({ id: 'bm_' + Date.now(), title: lastTranslation, text: lastTranslation, createdAt: Date.now() });
+          localStorage.setItem(k, JSON.stringify(list.slice(0, 80)));
+          toast(isVi ? 'Đã lưu từ vựng vào Hồ sơ (Đã lưu)!' : 'Im Profil unter „Gespeichert“ gemerkt!');
+        } catch (_) {}
+      });
+    }
+
+    // Clip selected text from Split-View iframe into active note
+    if (splitClip) {
+      splitClip.addEventListener('click', function () {
+        const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+        const frame = document.getElementById('anHubFrame');
+        let txt = '';
+        try {
+          const sel = frame && frame.contentWindow && frame.contentWindow.getSelection();
+          txt = sel ? String(sel.toString() || '').trim() : '';
+          if (!txt && frame && frame.contentDocument) {
+            const hEl = frame.contentDocument.querySelector('.view.active h1, .view.active h2, .view.active h3, .view.active p');
+            if (hEl) txt = (hEl.textContent || '').trim();
+          }
+        } catch (_) {}
+        if (!txt) {
+          toast(isVi ? 'Bôi đen đoạn chữ bên bài học rồi bấm lại' : 'Text im Thema markieren und erneut klicken');
+          return;
+        }
+        addTextBox(70, 90 + ((getCurrentPage() && (getCurrentPage().textBoxes || []).length) % 6) * 44, txt.slice(0, 420));
+        toast(isVi ? 'Đã chèn đoạn trích vào sổ!' : 'Ausschnitt in die Notiz eingefügt!');
+      });
+    }
+
+    // Receive clip messages from embedded index.html (?embed=1)
+    w.addEventListener('message', function (e) {
+      if (e.origin !== w.location.origin) return;
+      const d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'azubi:clip' && d.text) {
+        const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+        addTextBox(70, 90 + ((getCurrentPage() && (getCurrentPage().textBoxes || []).length) % 6) * 44, String(d.text).trim().slice(0, 420));
+        toast(isVi ? 'Đã gửi từ bài học sang Note!' : 'Aus dem Thema in die Notiz eingefügt!');
+      }
+    });
+
+    // Draggable Split-View divider (mouse + touch)
+    const div = document.getElementById('anSplitDivider');
+    const hub = document.getElementById('anSplitHub');
+    const ws = document.getElementById('anWorkspace');
+    if (div && hub && ws) {
+      let dragging = false;
+      function onMove(clientX) {
+        const rect = ws.getBoundingClientRect();
+        const pct = Math.max(25, Math.min(75, ((clientX - rect.left) / rect.width) * 100));
+        hub.style.width = pct.toFixed(1) + '%';
+      }
+      div.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        ws.classList.add('is-resizing');
+        div.setPointerCapture(e.pointerId);
+      });
+      div.addEventListener('pointermove', function (e) {
+        if (dragging) onMove(e.clientX);
+      });
+      div.addEventListener('pointerup', function () {
+        if (!dragging) return;
+        dragging = false;
+        ws.classList.remove('is-resizing');
+        fitZoomToStage();
+      });
+    }
+  }
+
+  function handleDeepLinkFromHub() {
+    const params = new URLSearchParams(w.location.search || '');
+    if (params.get('embed') === '1') {
+      document.body.classList.add('is-embed');
+    }
+    const topic = (params.get('topic') || '').trim();
+    const fachCode = (params.get('fach') || '').trim();
+    const titleParam = (params.get('title') || '').trim();
+    const sourceHash = (params.get('hash') || '').trim();
+    const wantSplit = params.get('split') === '1';
+
+    if (!topic && !sourceHash) return;
+
+    const y1 = state.years[0] || defaultState().years[0];
+    if (!state.years.length) state.years.push(y1);
+    const code = (fachCode || 'AzubiHub').slice(0, 14);
+    let targetFach = (y1.faecher || []).find(function (f) {
+      return String(f.code || '').toLowerCase() === code.toLowerCase();
+    });
+    if (!targetFach) {
+      targetFach = {
+        id: uid('fach'),
+        code: code,
+        name: code,
+        desc: 'AzubiHub · Verknüpfte Notizen',
+        icon: 'folder',
+        isDefault: false
+      };
+      y1.faecher.push(targetFach);
+    }
+
+    // Find existing notebook linked to this topic/hash, or create a fresh one
+    let book = state.notebooks.find(function (b) {
+      return (sourceHash && b.sourceHash === sourceHash) || (topic && b.sourceTopic === topic);
+    });
+    if (!book) {
+      const bookTitle = titleParam || (code + ' · ' + (topic || 'Notiz'));
+      book = createNotebook(targetFach.id, bookTitle, [
+        { id: uid('pg'), paper: 'lined', bgImage: null, strokes: [], textBoxes: [], stickyNotes: [], images: [] }
+      ]);
+      book.sourceHash = sourceHash || '';
+      book.sourceTopic = topic || '';
+      scheduleSave(true);
+    }
+    activeYearId = y1.id;
+    activeFachId = targetFach.id;
+    openEditor(book.id);
+    if (wantSplit && sourceHash) {
+      openSplitView(sourceHash);
+    }
+  }
+
+  function handleFehlerheftImport() {
+    const params = new URLSearchParams(w.location.search || '');
+    if (params.get('fehler') !== '1') return;
+    let items = [];
+    try {
+      items = JSON.parse(localStorage.getItem('azubi_fehler_queue') || '[]');
+      localStorage.removeItem('azubi_fehler_queue');
+    } catch (_) {}
+    if (!Array.isArray(items) || !items.length) return;
+
+    const y1 = state.years[0] || defaultState().years[0];
+    if (!state.years.length) state.years.push(y1);
+    let targetFach = (y1.faecher || []).find(function (f) {
+      return String(f.code || '').toLowerCase() === 'fehlerheft';
+    });
+    if (!targetFach) {
+      targetFach = { id: uid('fach'), code: 'Fehlerheft', name: 'Fehlerheft · Prüfungsfehler', desc: 'Gesammelte Quiz-Fehler zum Wiederholen', icon: 'folder', isDefault: false };
+      y1.faecher.push(targetFach);
+    }
+    let book = state.notebooks.find(function (b) { return b.sourceTopic === 'fehlerheft'; });
+    const headerBox = {
+      id: uid('tb'), x: 84, y: 38, w: 650,
+      text: 'Fehlerheft · ' + fmtDate(Date.now()) + ' (' + items.length + ' Fragen)',
+      font: 'ui', size: 20, bold: true, italic: false, color: '#DC2626'
+    };
+    const boxes = [headerBox].concat(items.slice(0, 8).map(function (txt, i) {
+      return {
+        id: uid('tb'), x: 84, y: 92 + i * 116, w: 660,
+        text: (i + 1) + '. ' + String(txt || '').slice(0, 260),
+        font: 'ui', size: 15, bold: false, italic: false, color: '#0F172A'
+      };
+    }));
+    const newPage = { id: uid('pg'), paper: 'lined', bgImage: null, strokes: [], textBoxes: boxes, stickyNotes: [], images: [] };
+    if (!book) {
+      book = createNotebook(targetFach.id, 'Fehlerheft · Prüfungsfehler', [newPage]);
+      book.sourceTopic = 'fehlerheft';
+    } else {
+      book.pages.push(newPage);
+      book.updatedAt = Date.now();
+    }
+    activeYearId = y1.id;
+    activeFachId = targetFach.id;
+    openEditor(book.id);
+    activePageIdx = book.pages.length - 1;
+    renderEditorPage();
+    scheduleSave(true);
+    try { history.replaceState(null, '', w.location.pathname); } catch (_) {}
+    toast((w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi())
+      ? ('Đã gom ' + items.length + ' câu sai vào Fehlerheft!')
+      : (items.length + ' Fehler ins Fehlerheft übernommen!'));
   }
 
   /* ===== Boot ===== */
@@ -3451,7 +3796,10 @@
   }
   document.addEventListener('DOMContentLoaded', async function () {
     bindEvents();
+    bindHubBridge();
     await bootState();
+    handleDeepLinkFromHub();
+    handleFehlerheftImport();
     handleOpenFileFromProfile();
     w.addEventListener('azubi:langchange', function () {
       renderShelf();

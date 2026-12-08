@@ -1,0 +1,287 @@
+/* ==========================================================================
+   AzubiHub · Study Overlay (Quick Note Drawer, Lesson Annotate & Embed Mode)
+   ========================================================================== */
+
+/* Clean Embed Mode when index.html?embed=1 is shown inside AzubiNotes Split-View */
+body.is-hub-embed,
+body.is-hub-embed * {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  user-select: text !important;
+}
+body.is-hub-embed #cirrelSide,
+body.is-hub-embed #cirrelScrim,
+body.is-hub-embed #bottomNav,
+body.is-hub-embed .bottom-nav,
+body.is-hub-embed #cirrelMobileMenuBtn,
+body.is-hub-embed #soNoteOpen { display: none !important; }
+body.is-hub-embed #appPage.page {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: 100% !important;
+  padding: 10px 14px 48px !important;
+}
+
+/* Selection Clip Pill (inside ?embed=1 Split-View) */
+.so-clip-pill {
+  position: fixed;
+  z-index: 260;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: var(--accent, #007aff);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -6px rgba(0, 122, 255, 0.55);
+  cursor: pointer;
+}
+.so-clip-pill.is-show { display: inline-flex; }
+.so-clip-pill svg { width: 14px; height: 14px; }
+
+/* Floating Study Dock (centered at bottom — never overlapped by Chatbox or Timer Bubble) */
+.so-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 20px;
+  z-index: 10020;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: var(--glass-solid, rgba(255, 255, 255, 0.96));
+  backdrop-filter: var(--blur, blur(18px));
+  -webkit-backdrop-filter: var(--blur, blur(18px));
+  border: 1px solid var(--rim, rgba(15, 25, 45, 0.16));
+  box-shadow: 0 14px 36px -10px rgba(15, 25, 45, 0.34);
+}
+.so-dock.is-show { display: inline-flex; }
+@media (max-width: 960px) {
+  .so-dock { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+.so-dock__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink, #0b1220);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+.so-dock__btn svg { width: 16px; height: 16px; }
+.so-dock__btn:hover { background: var(--accent-soft, rgba(0, 122, 255, 0.12)); color: var(--accent, #007aff); }
+.so-dock__btn--primary {
+  background: var(--accent-grad, linear-gradient(135deg, #007aff, #0055cc));
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(0, 122, 255, 0.65);
+}
+.so-dock__btn--primary:hover { color: #ffffff; opacity: 0.94; }
+.so-dock__btn.is-active {
+  background: rgba(250, 204, 21, 0.25);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #92400e;
+}
+html[data-theme="dark"] .so-dock__btn.is-active { color: #fde047; }
+
+/* Slide-over Quick Note Drawer */
+.so-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10035;
+  background: rgba(10, 16, 28, 0.36);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: none;
+}
+.so-drawer-scrim.is-open { display: block; }
+.so-drawer {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  bottom: 10px;
+  width: min(560px, calc(100vw - 20px));
+  z-index: 10040;
+  border-radius: 22px;
+  background: var(--glass-solid, #ffffff);
+  border: 1px solid var(--rim, rgba(15, 25, 45, 0.14));
+  box-shadow: 0 24px 64px -12px rgba(10, 16, 28, 0.45);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.so-drawer.is-open { display: flex; }
+.so-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #1e4b8f;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.so-drawer__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.so-drawer__acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.so-drawer__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.so-drawer__btn:hover { background: rgba(255, 255, 255, 0.24); }
+.so-drawer__btn svg { width: 14px; height: 14px; }
+.so-drawer__frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #f4f6fb;
+}
+
+/* Lesson Annotate Overlay Canvas & Floating Bar */
+.so-annot-host { position: relative !important; }
+.so-annot-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  touch-action: auto;
+}
+.so-annot-canvas.is-drawing {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.so-annot-canvas.is-hidden { opacity: 0; }
+
+.so-annot-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10030;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--glass-solid, rgba(255, 255, 255, 0.96));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px));
+  border: 1px solid var(--rim, rgba(15, 25, 45, 0.16));
+  box-shadow: 0 14px 36px -8px rgba(15, 25, 45, 0.34);
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+}
+.so-annot-bar.is-open { display: inline-flex; }
+.so-annot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink, #0b1220);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.so-annot-btn svg { width: 15px; height: 15px; }
+.so-annot-btn.is-active {
+  background: var(--accent-soft, rgba(0, 122, 255, 0.15));
+  border-color: var(--accent-border, rgba(0, 122, 255, 0.35));
+  color: var(--accent, #007aff);
+}
+.so-annot-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.so-annot-dot.is-active { border-color: var(--accent, #007aff); transform: scale(1.14); }
+.so-annot-sep { width: 1px; height: 18px; background: var(--rim, rgba(15, 25, 45, 0.14)); flex-shrink: 0; }
+
+/* Smart Home Reminder Strip (Berichtsheft KW + Recent AzubiNotes) */
+.so-home-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+@media (max-width: 640px) {
+  .so-home-strip { grid-template-columns: 1fr; }
+}
+.so-home-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 18px;
+  background: var(--glass, rgba(255, 255, 255, 0.78));
+  backdrop-filter: var(--blur, blur(18px));
+  -webkit-backdrop-filter: var(--blur, blur(18px));
+  border: 1px solid var(--rim, rgba(15, 25, 45, 0.12));
+  box-shadow: var(--shadow-sm, 0 6px 20px rgba(15, 25, 45, 0.08));
+  text-decoration: none;
+  color: var(--ink, #0b1220);
+  transition: transform 0.14s, border-color 0.14s;
+}
+.so-home-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-border, rgba(0, 122, 255, 0.35));
+}
+.so-home-card__left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.so-home-card__ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--accent-soft, rgba(0, 122, 255, 0.12));
+  color: var(--accent, #007aff);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.so-home-card__ico svg { width: 18px; height: 18px; }
+.so-home-card b { display: block; font-size: 0.88rem; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.so-home-card small { display: block; font-size: 0.76rem; color: var(--muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.so-home-card__go {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent, #007aff);
+  white-space: nowrap;
+  flex-shrink: 0;
+}

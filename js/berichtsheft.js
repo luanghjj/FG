@@ -154,8 +154,127 @@
     } catch (_) {}
   }
 
+  let _cloudSyncTimer = null;
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    if (w.LearnDB && w.LearnDB.syncSaveBerichtsheft && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) {
+      clearTimeout(_cloudSyncTimer);
+      _cloudSyncTimer = setTimeout(function () {
+        w.LearnDB.syncSaveBerichtsheft(w.LearnDB.getPlayer(), state);
+      }, 900);
+    }
+  }
+
+  async function syncFromCloud() {
+    if (!w.LearnDB || !w.LearnDB.syncLoadBerichtsheft || !w.LearnDB.getPlayer) return;
+    const pl = w.LearnDB.getPlayer();
+    if (!pl) return;
+    try {
+      const cloud = await w.LearnDB.syncLoadBerichtsheft(pl);
+      if (!cloud || typeof cloud !== 'object') return;
+      let changed = false;
+      if (cloud.profile) {
+        if (!state.profile.vorname || state.profile.vorname === 'Azubi') {
+          state.profile = Object.assign(state.profile, cloud.profile);
+          changed = true;
+        }
+      }
+      if (cloud.weeks && typeof cloud.weeks === 'object') {
+        Object.keys(cloud.weeks).forEach(function (wkKey) {
+          if (!state.weeks[wkKey]) {
+            state.weeks[wkKey] = cloud.weeks[wkKey];
+            changed = true;
+          }
+        });
+      }
+      if (changed) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        switchView(currentView);
+        toast((w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi()) ? 'Đã đồng bộ Berichtsheft từ Cloud' : 'Berichtsheft aus der Cloud synchronisiert');
+      }
+    } catch (_) {}
+  }
+
+  async function autoFillWeekFromAzubiHub() {
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    const rec = ensureWeekRecord(selectedWeekIso);
+    const items = [];
+
+    // 1. Pull recent AzubiNotes notebooks (matches azubinotes_state_v2::<slug>)
+    try {
+      if (w.indexedDB) {
+        const pl = (localStorage.getItem('learn_player_name') || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        const keysToTry = [
+          'azubinotes_state_v2::' + (pl || 'guest'),
+          'azubinotes_state_v2::guest',
+          'azubinotes_state_v2'
+        ];
+        const books = await new Promise(function (resolve) {
+          const rq = w.indexedDB.open('AzubiNotesDB', 1);
+          rq.onerror = function () { resolve([]); };
+          rq.onsuccess = function () {
+            try {
+              const db = rq.result;
+              if (!db.objectStoreNames.contains('appState')) { resolve([]); return; }
+              const store = db.transaction('appState', 'readonly').objectStore('appState');
+              let i = 0;
+              function nextKey() {
+                if (i >= keysToTry.length) { resolve([]); return; }
+                const g = store.get(keysToTry[i++]);
+                g.onsuccess = function () {
+                  if (g.result && g.result.notebooks && g.result.notebooks.length) resolve(g.result.notebooks);
+                  else nextKey();
+                };
+                g.onerror = nextKey;
+              }
+              nextKey();
+            } catch (_) { resolve([]); }
+          };
+        });
+        books.slice(0, 4).forEach(function (b) {
+          if (b && b.title) items.push('Berufsschule · Fachnotiz: ' + b.title);
+        });
+      }
+    } catch (_) {}
+
+    // 2. Pull completed themes from localStorage
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/^(bfk1_status|fach_status)/.test(k)) {
+          const obj = JSON.parse(localStorage.getItem(k) || '{}');
+          Object.keys(obj).forEach(function (tid) {
+            if (obj[tid] === 2 && items.length < 6) items.push('Berufsschule · Thema erarbeitet: ' + tid);
+          });
+        }
+      }
+    } catch (_) {}
+
+    if (!items.length) {
+      toast(isVi ? 'Chưa có sổ AzubiNotes hoặc bài học nào để tự điền' : 'Keine AzubiNotes oder Lernfelder zum Übernehmen gefunden');
+      return;
+    }
+
+    // Pick first Berufsschule day, or first empty weekday, else Monday
+    let dayIdx = rec.days.findIndex(function (d) { return d.type === 'Berufsschule'; });
+    if (dayIdx < 0) dayIdx = rec.days.findIndex(function (d) { return d.type === 'Keine Auswahl'; });
+    if (dayIdx < 0) dayIdx = 0;
+
+    rec.days[dayIdx].type = 'Berufsschule';
+    rec.days[dayIdx].entries = rec.days[dayIdx].entries || [];
+    const existingSet = new Set(rec.days[dayIdx].entries.map(function (e) { return e.text; }));
+    let added = 0;
+    items.slice(0, 4).forEach(function (txt) {
+      if (!existingSet.has(txt)) {
+        rec.days[dayIdx].entries.push({ id: 'af_' + Date.now() + '_' + added, text: txt, hours: 1, mins: 30 });
+        added++;
+      }
+    });
+    saveState();
+    renderWeekView();
+    toast(isVi
+      ? ('Đã tự điền ' + added + ' mục từ AzubiHub!')
+      : (added + ' Einträge aus AzubiHub übernommen!'));
   }
 
   function logHistory(status, weekIso) {
@@ -1053,6 +1172,7 @@
     setTxt('#bhLangLbl', 'Oberflächensprache (IHK-PDF bleibt Deutsch)', 'Ngôn ngữ giao diện (PDF IHK vẫn giữ tiếng Đức)');
     setTxt('#setCancel', 'Abbrechen', 'Hủy');
     setTxt('#setSave', 'Speichern', 'Lưu');
+    setTxt('#wkAutoFillLbl', 'Aus AzubiHub übernehmen', 'Lấy từ AzubiHub');
     const bDe = document.getElementById('bhLangDe');
     const bVi = document.getElementById('bhLangVi');
     if (bDe) bDe.classList.toggle('bh-btn--navy', !isVi);
@@ -1067,8 +1187,11 @@
     if (bDe) bDe.addEventListener('click', function () { if (w.AzubiLang) w.AzubiLang.set('de'); syncBhLang(); toast('Sprache: Deutsch'); });
     if (bVi) bVi.addEventListener('click', function () { if (w.AzubiLang) w.AzubiLang.set('vi'); syncBhLang(); toast('Ngôn ngữ: Tiếng Việt'); });
     w.addEventListener('azubi:langchange', syncBhLang);
+    const autoFillBtn = document.getElementById('wkAutoFillBtn');
+    if (autoFillBtn) autoFillBtn.addEventListener('click', autoFillWeekFromAzubiHub);
     syncBhLang();
     switchView('dashboard');
+    syncFromCloud();
   });
 
 })(window);

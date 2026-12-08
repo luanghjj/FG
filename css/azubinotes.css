@@ -1118,6 +1118,11 @@ html[data-theme="dark"] .an-pill-btn.is-active { color: #6cb4ff; }
   pointer-events: none;
   z-index: 1;
 }
+.an-tpl-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
 /* Template Picker Gallery (Visual Thumbnails) */
 .an-tpl-modal-card {
@@ -1842,4 +1847,102 @@ html[data-theme="dark"] .an-scan-preview { background: #0f141e; }
     object-fit: contain;
     display: block;
   }
+}
+
+/* ===== Split-View Study Mode (AzubiHub Reader + AzubiNotes Side-by-Side) ===== */
+.an-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+.an-workspace > .an-stage {
+  flex: 1;
+  min-width: 0;
+}
+.an-split-hub {
+  display: none;
+  flex-direction: column;
+  width: 46%;
+  min-width: 280px;
+  max-width: 75%;
+  background: var(--bg, #f4f6fb);
+  border-right: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+.an-workspace.is-split .an-split-hub { display: flex; }
+.an-split-hub__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--glass-solid, #ffffff);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.an-split-hub__frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: transparent;
+}
+.an-split-divider {
+  display: none;
+  width: 8px;
+  cursor: col-resize;
+  background: transparent;
+  position: relative;
+  flex-shrink: 0;
+  touch-action: none;
+}
+.an-split-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 44px;
+  border-radius: 99px;
+  background: rgba(15, 25, 45, 0.22);
+}
+html[data-theme="dark"] .an-split-divider::after { background: rgba(255, 255, 255, 0.24); }
+.an-workspace.is-split .an-split-divider { display: block; }
+.an-workspace.is-resizing iframe { pointer-events: none; }
+
+/* Source Thema Chip in GoodNotes Tab Strip */
+.an-ed-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.an-ed-source:hover { background: rgba(255, 255, 255, 0.24); }
+.an-ed-source svg { width: 13px; height: 13px; }
+
+/* Compact Embed Mode when opened inside Quick Note Drawer on index.html */
+body.is-embed .an-topbar,
+body.is-embed .an-shell,
+body.is-embed #cirrelFloatBar { display: none !important; }
+body.is-embed .an-gn-home { display: none !important; }
+
+@media (max-width: 780px) {
+  .an-workspace.is-split { flex-direction: column; }
+  .an-workspace.is-split .an-split-hub {
+    width: 100% !important;
+    max-width: 100%;
+    height: 44%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .an-workspace.is-split .an-split-divider { display: none; }
 }
