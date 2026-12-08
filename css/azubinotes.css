@@ -1857,9 +1857,15 @@ html[data-theme="dark"] .an-scan-preview { background: #0f141e; }
   position: relative;
   overflow: hidden;
 }
-.an-workspace > .an-stage {
+.an-workspace > .an-stage,
+.an-workspace > .an-stage-shell {
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 .an-split-hub {
   display: none;
