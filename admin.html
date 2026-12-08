@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./css/cirrel-theme.css?v=12">
   <link rel="stylesheet" href="./css/admin-v2.css?v=2">
   <script src="./js/supabase.js?v=22"></script>
-  <script src="./js/access.js?v=5"></script>
+  <script src="./js/access.js?v=6"></script>
   <script src="./faecher/bfk1/bfk1-catalog.js?v=1"></script>
   <script defer src="./js/cirrel-shell.js?v=8"></script>
 </head>
@@ -170,7 +170,7 @@
           <div class="adm-pills" id="userFilterPills">
             <button type="button" class="adm-pill is-active" data-ufilter="all" data-i18n="fAll">Alle</button>
             <button type="button" class="adm-pill" data-ufilter="today" data-i18n="fToday">Heute aktiv</button>
-            <button type="button" class="adm-pill" data-ufilter="pro">Pro</button>
+            <button type="button" class="adm-pill" data-ufilter="paid">Pro</button>
             <button type="button" class="adm-pill" data-ufilter="free">Basic</button>
             <button type="button" class="adm-pill" data-ufilter="super">Admin</button>
             <button type="button" class="adm-pill" data-ufilter="disabled" data-i18n="fDisabled">Gesperrt</button>
@@ -276,7 +276,7 @@
             <div class="adm-field">
               <label for="cuTier" data-i18n="cuTierLbl">Paket</label>
               <select id="cuTier" class="adm-select">
-                <option value="pro">Pro (Vollzugriff + KA + Excel)</option>
+                <option value="paid">Pro (Vollzugriff + KA + Excel)</option>
                 <option value="free">Basic (Standard)</option>
                 <option value="super">Admin</option>
               </select>
@@ -323,6 +323,10 @@
             <small data-i18n="setBatchSub">Für die ganze Klasse gleichzeitig schalten</small>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="adm-row">
+              <button type="button" class="adm-btn adm-btn--primary" id="batchProOn" style="flex:1" data-i18n="proAllOn">Pro: Alle EIN</button>
+              <button type="button" class="adm-btn adm-btn--danger" id="batchProOff" style="flex:1" data-i18n="proAllOff">Pro: Alle AUS (Basic)</button>
+            </div>
             <div class="adm-row">
               <button type="button" class="adm-btn adm-btn--primary" id="batchKaOn" style="flex:1" data-i18n="kaAllOn">Klassenarbeiten: Alle EIN</button>
               <button type="button" class="adm-btn adm-btn--danger" id="batchKaOff" style="flex:1" data-i18n="kaAllOff">Klassenarbeiten: Alle AUS</button>
@@ -374,6 +378,6 @@
 
 <div id="admToast" role="status" aria-live="polite"></div>
 
-<script src="./js/admin-v2.js?v=3" defer></script>
+<script src="./js/admin-v2.js?v=4" defer></script>
 </body>
 </html>

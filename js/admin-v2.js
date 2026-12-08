@@ -78,6 +78,8 @@
       save: 'Speichern',
       setBatchTitle: 'Massen-Berechtigungen (Alle Benutzer)',
       setBatchSub: 'Für die ganze Klasse gleichzeitig schalten',
+      proAllOn: 'Pro: Alle EIN',
+      proAllOff: 'Pro: Alle AUS (Basic)',
       kaAllOn: 'Klassenarbeiten: Alle EIN',
       kaAllOff: 'Klassenarbeiten: Alle AUS',
       exAllOn: 'Excel: Alle EIN',
@@ -141,6 +143,8 @@
       save: 'Lưu',
       setBatchTitle: 'Phân quyền hàng loạt (Cả lớp)',
       setBatchSub: 'Bật / tắt quyền cho toàn bộ học viên',
+      proAllOn: 'Pro: Mở tất cả',
+      proAllOff: 'Pro: Hủy tất cả (Basic)',
       kaAllOn: 'Klassenarbeiten: Mở tất cả',
       kaAllOff: 'Klassenarbeiten: Khóa tất cả',
       exAllOn: 'Excel: Mở tất cả',
@@ -399,7 +403,7 @@
     // 5. Roles & Whitelists
     state.roles.forEach(function (r) {
       const u = ensure(r.player || r.nick || r.key);
-      if (u && r.tier) u.tier = r.tier;
+      if (u && r.tier) u.tier = (r.tier === 'pro' ? 'paid' : r.tier);
     });
 
     Object.keys(map).forEach(function (slug) {
@@ -423,7 +427,7 @@
     const accts = state.users.filter(function (u) { return u.hasAccount; }).length;
     const activeToday = state.users.filter(function (u) { return u.activeToday; }).length;
     const online = state.users.filter(function (u) { return u.isOnline; }).length;
-    const proCnt = state.users.filter(function (u) { return u.tier === 'pro' || u.tier === 'super'; }).length;
+    const proCnt = state.users.filter(function (u) { return u.tier === 'paid' || u.tier === 'pro' || u.tier === 'super'; }).length;
     const quizCnt = (state.stats && state.stats.quizzes ? state.stats.quizzes.length : 0);
     const openFb = state.feedbacks.filter(function (f) { return f.status !== 'resolved'; }).length;
 
@@ -486,7 +490,7 @@
   /* ===== Tab 2: Users Directory ===== */
   function tierTag(tier) {
     if (tier === 'super') return '<span class="adm-tag adm-tag--super">Admin</span>';
-    if (tier === 'pro') return '<span class="adm-tag adm-tag--pro">Pro</span>';
+    if (tier === 'paid' || tier === 'pro') return '<span class="adm-tag adm-tag--pro">Pro</span>';
     return '<span class="adm-tag">Basic</span>';
   }
 
@@ -496,7 +500,7 @@
     const q = state.userSearch.trim().toLowerCase();
     const list = state.users.filter(function (u) {
       if (state.userFilter === 'today' && !u.activeToday) return false;
-      if (state.userFilter === 'pro' && u.tier !== 'pro') return false;
+      if ((state.userFilter === 'paid' || state.userFilter === 'pro') && u.tier !== 'paid' && u.tier !== 'pro') return false;
       if (state.userFilter === 'free' && u.tier !== 'free') return false;
       if (state.userFilter === 'super' && u.tier !== 'super') return false;
       if (state.userFilter === 'disabled' && !u.disabled) return false;
@@ -520,7 +524,7 @@
         ? 'Google'
         : (u.provider === 'password' ? L('Passwort', 'Mật khẩu') : 'Legacy');
       const lockFlag = u.disabled ? ' <span class="adm-tag adm-tag--bad">' + L('Gesperrt', 'Đã khóa') + '</span>' : '';
-      const proActive = u.tier === 'pro' || u.tier === 'super';
+      const proActive = u.tier === 'paid' || u.tier === 'pro' || u.tier === 'super';
       const quickBtns = '<div class="adm-row" style="gap:5px">'
         + (u.tier === 'super'
           ? '<span class="adm-tag adm-tag--super">Admin</span>'
@@ -545,13 +549,14 @@
         e.stopPropagation();
         const u = state.users.find(function (x) { return x.slug === btn.getAttribute('data-q-pro'); });
         if (!u) return;
-        const nextTier = u.tier === 'pro' ? 'free' : 'pro';
+        const nextTier = (u.tier === 'paid' || u.tier === 'pro') ? 'free' : 'paid';
         try {
           await w.Access.setRole(u.username, nextTier, 'super:dashboard', '');
           u.tier = nextTier;
           renderUsersTable();
           renderOverview();
-          toast(u.displayName + ' → ' + (nextTier === 'pro' ? 'PRO' : 'BASIC'));
+          renderMatrix();
+          toast(u.displayName + ' → ' + (nextTier === 'paid' ? 'PRO (gespeichert)' : 'BASIC (gespeichert)'));
         } catch (err) { toast((err && err.message) || 'Fehler'); }
       });
     });
@@ -644,7 +649,7 @@
         + '<h3>' + L('Paket & Berechtigungen', 'Gói & Quyền truy cập') + '</h3>'
         + '<div class="adm-seg3">'
           + '<button type="button" class="adm-btn adm-btn--sm' + (u.tier === 'free' ? ' adm-btn--primary' : '') + '" data-dr-tier="free">Basic</button>'
-          + '<button type="button" class="adm-btn adm-btn--sm' + (u.tier === 'pro' ? ' adm-btn--primary' : '') + '" data-dr-tier="pro">Pro</button>'
+          + '<button type="button" class="adm-btn adm-btn--sm' + ((u.tier === 'paid' || u.tier === 'pro') ? ' adm-btn--primary' : '') + '" data-dr-tier="paid">Pro</button>'
           + '<button type="button" class="adm-btn adm-btn--sm' + (u.tier === 'super' ? ' adm-btn--primary' : '') + '" data-dr-tier="super">Admin</button>'
         + '</div>'
         + '<div class="adm-row">'
@@ -688,7 +693,8 @@
           renderDrawer(u.slug);
           renderUsersTable();
           renderOverview();
-          toast(u.displayName + ' → ' + nextTier.toUpperCase());
+          renderMatrix();
+          toast(u.displayName + ' → ' + (nextTier === 'paid' ? 'PRO' : nextTier.toUpperCase()));
         } catch (e) { toast((e && e.message) || 'Fehler'); }
       });
     });
@@ -905,7 +911,7 @@
           return '<div class="adm-field"><label>' + esc(k) + '</label>'
             + '<select class="adm-select" data-man-key="' + esc(k) + '">'
             + '<option value="free"' + (val === 'free' ? ' selected' : '') + '>Basic (Free)</option>'
-            + '<option value="pro"' + (val === 'pro' ? ' selected' : '') + '>Pro</option>'
+            + '<option value="paid"' + ((val === 'paid' || val === 'pro') ? ' selected' : '') + '>Pro</option>'
             + '<option value="super"' + (val === 'super' ? ' selected' : '') + '>Admin only</option>'
             + '</select></div>';
         }).join('');
@@ -1017,11 +1023,11 @@
       const u = (document.getElementById('cuUser').value || '').trim();
       const d = (document.getElementById('cuDisplay').value || '').trim() || u;
       const p = (document.getElementById('cuPass').value || '');
-      const tier = document.getElementById('cuTier').value || 'pro';
+      const tier = document.getElementById('cuTier').value || 'paid';
       try {
         await w.LearnDB.authAdminCreateAccount(u, p, d);
         if (w.Access && w.Access.setRole) await w.Access.setRole(u, tier, 'super:dashboard', 'Admin erstellt');
-        if (tier === 'pro' || tier === 'super') {
+        if (tier === 'paid' || tier === 'pro' || tier === 'super') {
           if (w.Access && w.Access.setKaAllowed) await w.Access.setKaAllowed(u, true, 'admin:dashboard');
           if (w.Access && w.Access.setExcelAllowed) await w.Access.setExcelAllowed(u, true, 'admin:dashboard');
         }
@@ -1064,15 +1070,31 @@
     });
 
     async function runBatch(kind, allowed) {
-      const nicks = state.users.map(function (u) { return u.username; });
+      const nicks = state.users.filter(function (u) { return kind !== 'pro' || u.tier !== 'super'; }).map(function (u) { return u.username; });
       if (!nicks.length) return;
       try {
-        if (kind === 'ka') await w.Access.batchSetKaAllowed(nicks, allowed, 'admin:dashboard');
-        else await w.Access.batchSetExcelAllowed(nicks, allowed, 'admin:dashboard');
-        toast(L('Für alle Benutzer aktualisiert', 'Đã cập nhật cho toàn bộ học viên'));
+        if (kind === 'pro') {
+          const targetTier = allowed ? 'paid' : 'free';
+          toast(L('Aktualisiere ' + nicks.length + ' Benutzer…', 'Đang cập nhật ' + nicks.length + ' học viên…'));
+          await Promise.all(nicks.map(function (nick) {
+            return w.Access.setRole(nick, targetTier, 'super:batch', allowed ? 'Batch Pro EIN' : 'Batch Basic');
+          }));
+        } else if (kind === 'ka') {
+          await w.Access.batchSetKaAllowed(nicks, allowed, 'admin:dashboard');
+        } else {
+          await w.Access.batchSetExcelAllowed(nicks, allowed, 'admin:dashboard');
+        }
+        toast(L('Für alle Benutzer gespeichert', 'Đã lưu thật lên Supabase cho toàn bộ học viên'));
         await loadAllData();
       } catch (e) { toast((e && e.message) || 'Fehler'); }
     }
+    const bProOn = document.getElementById('batchProOn');
+    const bProOff = document.getElementById('batchProOff');
+    if (bProOn) bProOn.addEventListener('click', function () { runBatch('pro', true); });
+    if (bProOff) bProOff.addEventListener('click', function () {
+      if (!confirm(L('Alle Nicht-Admin-Benutzer auf Basic zurücksetzen?', 'Đưa toàn bộ học viên (trừ Admin) về gói Basic?'))) return;
+      runBatch('pro', false);
+    });
     document.getElementById('batchKaOn').addEventListener('click', function () { runBatch('ka', true); });
     document.getElementById('batchKaOff').addEventListener('click', function () { runBatch('ka', false); });
     document.getElementById('batchExOn').addEventListener('click', function () { runBatch('ex', true); });

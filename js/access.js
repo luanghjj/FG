@@ -84,6 +84,7 @@
   }
   function normTier(t) {
     t = clean(t);
+    if (t === 'pro') return 'paid';
     return TIERS.hasOwnProperty(t) ? t : 'free';
   }
   function ss(key, val) {
