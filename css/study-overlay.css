@@ -238,6 +238,106 @@ html[data-theme="dark"] .so-dock__btn.is-active { color: #fde047; }
 .so-annot-dot.is-active { border-color: var(--accent, #007aff); transform: scale(1.14); }
 .so-annot-sep { width: 1px; height: 18px; background: var(--rim, rgba(15, 25, 45, 0.14)); flex-shrink: 0; }
 
+/* Draggable & Resizable Lesson Sticky Notes (Haftnotizen) */
+.so-sticky-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+}
+.so-sticky {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 25, 45, 0.14);
+  box-shadow: 0 12px 28px -10px rgba(15, 25, 45, 0.28);
+  overflow: hidden;
+  min-width: 150px;
+}
+.so-sticky.is-collapsed {
+  height: auto !important;
+  min-height: 0;
+}
+.so-sticky.is-collapsed .so-sticky__body,
+.so-sticky.is-collapsed .so-sticky__resize { display: none; }
+.so-sticky__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(15, 25, 45, 0.08);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.so-sticky__head:active { cursor: grabbing; }
+.so-sticky__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.so-sticky__dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 25, 45, 0.22);
+  cursor: pointer;
+  padding: 0;
+}
+.so-sticky__dot.is-active {
+  border-color: #0f172a;
+  transform: scale(1.16);
+}
+.so-sticky__acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.so-sticky__btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #1e293b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.so-sticky__btn:hover { background: rgba(15, 25, 45, 0.12); }
+.so-sticky__btn svg { width: 13px; height: 13px; }
+.so-sticky__body {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  padding: 8px 10px 14px;
+}
+.so-sticky__body::placeholder { color: rgba(15, 25, 45, 0.45); }
+.so-sticky__resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, rgba(15, 25, 45, 0.34) 50%, rgba(15, 25, 45, 0.34) 64%, transparent 64%, transparent 76%, rgba(15, 25, 45, 0.34) 76%);
+  border-radius: 0 0 10px 0;
+}
+
 /* Smart Home Reminder Strip (Berichtsheft KW + Recent AzubiNotes) */
 .so-home-strip {
   display: grid;

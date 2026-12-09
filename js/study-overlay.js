@@ -30,7 +30,9 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',
     split: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>'
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+    sticky: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><path d="M15 3v6h6"/><line x1="7" y1="10" x2="12" y2="10"/><line x1="7" y1="14" x2="16" y2="14"/></svg>',
+    minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>'
   };
 
   /* ===== 1. Selection Clipper inside ?embed=1 Split-View ===== */
@@ -325,6 +327,196 @@
     c.addEventListener('pointercancel', end);
   }
 
+  /* ===== 3B. Draggable & Resizable Lesson Sticky Notes (Haftnotizen) ===== */
+  const STICKY_COLORS = ['#FEF08A', '#FBCFE8', '#BBF7D0', '#BFDBFE'];
+  const stickyState = {
+    host: null,
+    storageKey: '',
+    items: []
+  };
+
+  function stickyKey(hash) {
+    const pl = (localStorage.getItem('learn_player_name') || 'guest').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+    const slug = String(hash || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+    return 'azubi_stickies_v1_' + pl + '_' + slug;
+  }
+
+  function loadStickies(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function saveStickies() {
+    if (!stickyState.storageKey) return;
+    try { localStorage.setItem(stickyState.storageKey, JSON.stringify(stickyState.items)); } catch (_) {}
+  }
+
+  function renderLessonStickies(ctxInfo, focusId) {
+    if (!ctxInfo || !ctxInfo.bodyEl) return;
+    const host = ctxInfo.bodyEl;
+    host.classList.add('so-annot-host');
+    const key = stickyKey(ctxInfo.hash);
+    if (stickyState.storageKey !== key || stickyState.host !== host) {
+      stickyState.host = host;
+      stickyState.storageKey = key;
+      stickyState.items = loadStickies(key);
+    }
+
+    let layer = host.querySelector('.so-sticky-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'so-sticky-layer';
+      layer.setAttribute('data-no-vocab', '1');
+      host.appendChild(layer);
+    }
+    layer.innerHTML = '';
+
+    stickyState.items.forEach(function (item) {
+      const card = document.createElement('div');
+      card.className = 'so-sticky' + (item.collapsed ? ' is-collapsed' : '');
+      card.setAttribute('data-no-vocab', '1');
+      card.setAttribute('data-sticky-id', item.id);
+      card.style.left = (item.x || 24) + 'px';
+      card.style.top = (item.y || 24) + 'px';
+      card.style.width = (item.w || 220) + 'px';
+      if (!item.collapsed) card.style.height = (item.h || 150) + 'px';
+      card.style.background = item.color || '#FEF08A';
+
+      const head = document.createElement('div');
+      head.className = 'so-sticky__head';
+      head.innerHTML = '<div class="so-sticky__dots">'
+        + STICKY_COLORS.map(function (col) {
+          return '<button type="button" class="so-sticky__dot' + (col === (item.color || '#FEF08A') ? ' is-active' : '') + '" data-scol="' + col + '" style="background:' + col + '" title="Farbe"></button>';
+        }).join('')
+        + '</div>'
+        + '<div class="so-sticky__acts">'
+        + '<button type="button" class="so-sticky__btn" data-smin="1" title="' + L('Einklappen', 'Thu gọn') + '">' + IC.minus + '</button>'
+        + '<button type="button" class="so-sticky__btn" data-sdel="1" title="' + L('Löschen', 'Xóa') + '">' + IC.x + '</button>'
+        + '</div>';
+
+      const body = document.createElement('textarea');
+      body.className = 'so-sticky__body';
+      body.setAttribute('data-no-vocab', '1');
+      body.placeholder = L('Notiz hier eintippen...', 'Ghi chú nhanh tại đây...');
+      body.value = item.text || '';
+      body.addEventListener('input', function () {
+        item.text = body.value;
+        saveStickies();
+      });
+
+      const resize = document.createElement('div');
+      resize.className = 'so-sticky__resize';
+      resize.title = L('Ziehen zum Skalieren', 'Kéo để chỉnh to nhỏ');
+
+      // Drag by header
+      head.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const sx = e.clientX, sy = e.clientY;
+        const ox = item.x || 24, oy = item.y || 24;
+        const maxX = Math.max(20, host.scrollWidth - (item.w || 220) - 8);
+        const maxY = Math.max(20, host.scrollHeight - 48);
+        function onMove(ev) {
+          item.x = Math.max(6, Math.min(maxX, Math.round(ox + (ev.clientX - sx))));
+          item.y = Math.max(6, Math.min(maxY, Math.round(oy + (ev.clientY - sy))));
+          card.style.left = item.x + 'px';
+          card.style.top = item.y + 'px';
+        }
+        function onUp() {
+          w.removeEventListener('pointermove', onMove);
+          w.removeEventListener('pointerup', onUp);
+          w.removeEventListener('pointercancel', onUp);
+          saveStickies();
+        }
+        w.addEventListener('pointermove', onMove);
+        w.addEventListener('pointerup', onUp);
+        w.addEventListener('pointercancel', onUp);
+      });
+
+      // Resize by bottom-right corner
+      resize.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const sx = e.clientX, sy = e.clientY;
+        const ow = item.w || 220, oh = item.h || 150;
+        function onMove(ev) {
+          item.w = Math.max(150, Math.min(520, Math.round(ow + (ev.clientX - sx))));
+          item.h = Math.max(100, Math.min(480, Math.round(oh + (ev.clientY - sy))));
+          card.style.width = item.w + 'px';
+          card.style.height = item.h + 'px';
+        }
+        function onUp() {
+          w.removeEventListener('pointermove', onMove);
+          w.removeEventListener('pointerup', onUp);
+          w.removeEventListener('pointercancel', onUp);
+          saveStickies();
+        }
+        w.addEventListener('pointermove', onMove);
+        w.addEventListener('pointerup', onUp);
+        w.addEventListener('pointercancel', onUp);
+      });
+
+      // Color dots, collapse & delete
+      head.querySelectorAll('[data-scol]').forEach(function (dot) {
+        dot.addEventListener('click', function (e) {
+          e.stopPropagation();
+          item.color = dot.getAttribute('data-scol') || '#FEF08A';
+          card.style.background = item.color;
+          head.querySelectorAll('[data-scol]').forEach(function (d) { d.classList.toggle('is-active', d === dot); });
+          saveStickies();
+        });
+      });
+      head.querySelector('[data-smin]').addEventListener('click', function (e) {
+        e.stopPropagation();
+        item.collapsed = !item.collapsed;
+        card.classList.toggle('is-collapsed', item.collapsed);
+        card.style.height = item.collapsed ? '' : ((item.h || 150) + 'px');
+        saveStickies();
+      });
+      head.querySelector('[data-sdel]').addEventListener('click', function (e) {
+        e.stopPropagation();
+        stickyState.items = stickyState.items.filter(function (x) { return x.id !== item.id; });
+        saveStickies();
+        renderLessonStickies(ctxInfo);
+      });
+
+      card.appendChild(head);
+      card.appendChild(body);
+      card.appendChild(resize);
+      layer.appendChild(card);
+
+      if (focusId && item.id === focusId) {
+        setTimeout(function () { body.focus(); }, 30);
+      }
+    });
+  }
+
+  function addLessonSticky(ctxInfo) {
+    if (!ctxInfo || !ctxInfo.bodyEl) return;
+    const host = ctxInfo.bodyEl;
+    renderLessonStickies(ctxInfo);
+    const rect = host.getBoundingClientRect();
+    const relY = Math.max(18, Math.round(Math.max(0, -rect.top) + 70 + (stickyState.items.length % 4) * 24));
+    const relX = Math.max(16, Math.min(Math.max(20, host.clientWidth - 245), Math.round(host.clientWidth - 250 - (stickyState.items.length % 3) * 18)));
+    const id = 'st_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    stickyState.items.push({
+      id: id,
+      x: relX,
+      y: Math.min(Math.max(20, host.scrollHeight - 160), relY),
+      w: 220,
+      h: 150,
+      color: STICKY_COLORS[stickyState.items.length % STICKY_COLORS.length],
+      text: '',
+      collapsed: false
+    });
+    saveStickies();
+    renderLessonStickies(ctxInfo, id);
+  }
+
   /* ===== 4. Build Study Dock, Quick Note Drawer & Annotate Bar ===== */
   function buildUI() {
     if (document.getElementById('studyDock')) return;
@@ -335,6 +527,7 @@
     dock.className = 'so-dock';
     dock.innerHTML =
       '<button type="button" class="so-dock__btn" id="soAnnotToggle">' + IC.hl + '<span id="soAnnotLbl">' + L('Markieren', 'Highlight / Vẽ') + '</span></button>'
+      + '<button type="button" class="so-dock__btn" id="soStickyAddBtn">' + IC.sticky + '<span id="soStickyLbl">' + L('Haftnotiz', 'Giấy note') + '</span></button>'
       + '<button type="button" class="so-dock__btn" id="soFehlerBtn" style="display:none">' + IC.split + '<span id="soFehlerLbl">' + L('Fehlerheft', 'Gom câu sai') + '</span></button>'
       + '<button type="button" class="so-dock__btn so-dock__btn--primary" id="soNoteOpen">' + IC.pen + '<span id="soNoteLbl">' + L('Notieren', 'Ghi chú bài này') + '</span></button>';
     document.body.appendChild(dock);
@@ -421,6 +614,12 @@
 
     document.getElementById('soAnnotToggle').addEventListener('click', function () {
       setAnnotMode(!annot.active);
+    });
+    document.getElementById('soStickyAddBtn').addEventListener('click', function () {
+      const ctx = getActiveLessonContext();
+      if (!ctx) return;
+      if (annot.active) setAnnotMode(false);
+      addLessonSticky(ctx);
     });
     document.getElementById('soAnnotDone').addEventListener('click', function () {
       setAnnotMode(false);
@@ -620,7 +819,10 @@
         fehlerBtn.style.display = isQuizView ? '' : 'none';
       }
       if (ctx) {
-        setTimeout(function () { mountAnnotCanvas(ctx); }, 120);
+        setTimeout(function () {
+          mountAnnotCanvas(ctx);
+          renderLessonStickies(ctx);
+        }, 120);
       } else {
         setAnnotMode(false);
         renderHomeStrip();
@@ -630,10 +832,12 @@
     w.addEventListener('hashchange', syncOverlay);
     w.addEventListener('azubi:langchange', function () {
       const aL = document.getElementById('soAnnotLbl');
+      const sL = document.getElementById('soStickyLbl');
       const nL = document.getElementById('soNoteLbl');
       const fL = document.getElementById('soFehlerLbl');
       const dL = document.getElementById('soAnnotDone');
       if (aL) aL.textContent = L('Markieren', 'Highlight / Vẽ');
+      if (sL) sL.textContent = L('Haftnotiz', 'Giấy note');
       if (nL) nL.textContent = L('Notieren', 'Ghi chú bài này');
       if (fL) fL.textContent = L('Fehlerheft', 'Gom câu sai');
       if (dL) dL.textContent = L('Fertig', 'Xong');
