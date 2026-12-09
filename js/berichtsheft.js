@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AzubiHub · IHK Berichtsheft Portal Engine
+   AzubiHub · Digitaler Ausbildungsnachweis (Berichtsheft) Engine
    Übersicht (Dashboard) · Jahresübersicht (12-Month Cal) · Wochenübersicht
    ========================================================================== */
 (function (w) {
@@ -596,7 +596,7 @@
     });
   }
 
-  /* ===== RENDER VIEW 3: WOCHENÜBERSICHT (EXACT IHK WEEK DETAIL) ===== */
+  /* ===== RENDER VIEW 3: WOCHENÜBERSICHT (WEEK DETAIL) ===== */
   function renderWeekView() {
     const info = getIsoWeekInfo(selectedWeekIso);
     const sunIso = addDays(selectedWeekIso, 6);
@@ -916,7 +916,7 @@
     }
   }
 
-  /* ===== OFFICIAL IHK A4 PDF EXPORT (EXACT MATCH TO SCREENSHOT 8) ===== */
+  /* ===== A4 PDF EXPORT (AUSDBILDUNGSNACHWEIS) ===== */
   function openPdfModal() {
     const info = getIsoWeekInfo(selectedWeekIso);
     const sunIso = addDays(selectedWeekIso, 6);
