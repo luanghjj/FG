@@ -3094,7 +3094,7 @@
 .section-head .term::after, .b1-topic .term::after, .q-topic .term::after, .topic-pick .term::after,
 .theme-pick .term::after, .quiz-start .term::after, .mode-pill .term::after { content:none !important; }
 .theme-item .term-vi, .theme-list .term-vi, .section-head .term-vi { display:none !important; }
-#termPop{position:fixed;z-index:10000;max-width:min(310px,90vw);background:rgba(14,18,27,.94)!important;backdrop-filter:blur(24px) saturate(160%)!important;-webkit-backdrop-filter:blur(24px) saturate(160%)!important;color:#f2f5fa!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:12px 14px!important;font-size:.9em;line-height:1.45;box-shadow:0 18px 42px rgba(0,0,0,.45)!important;display:none}
+#termPop{position:fixed;z-index:10095;max-width:min(310px,90vw);background:rgba(14,18,27,.94)!important;backdrop-filter:blur(24px) saturate(160%)!important;-webkit-backdrop-filter:blur(24px) saturate(160%)!important;color:#f2f5fa!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:12px 14px!important;font-size:.9em;line-height:1.45;box-shadow:0 18px 42px rgba(0,0,0,.45)!important;display:none}
 #termPop.show{display:block!important}
 #termPop .de{font-weight:700;margin-bottom:5px;color:#f2f5fa!important;display:flex;align-items:center;gap:6px}
 #termPop .vi{font-weight:700;color:#4fdc78!important;font-size:1.04em;background:transparent!important;padding:0!important;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -3119,7 +3119,7 @@
 
   function hidePop(){
     const pop=document.getElementById("termPop");
-    if(pop) pop.classList.remove("show");
+    if(pop){ pop.classList.remove("show"); pop.setAttribute("aria-hidden", "true"); }
     document.querySelectorAll(".term.open").forEach(t=>t.classList.remove("open"));
     document.querySelectorAll(".term-vi").forEach(c=>c.classList.add("hidden"));
   }
@@ -3168,14 +3168,16 @@
     const localVi = lookupVi(de);
     if(localVi){
       const fromDict = !!(B1_VOCAB[de] || VOCAB_LOWER.has(de.toLowerCase()));
-      renderPopContent(pop, de, localVi, fromDict ? "Từ điển IHK · chạm ngoài để đóng" : "Đã lưu offline · chạm ngoài để đóng");
+      renderPopContent(pop, de, localVi, fromDict ? "Từ điển AzubiHub · chạm ngoài để đóng" : "Đã lưu offline · chạm ngoài để đóng");
       pop.classList.add("show");
+      pop.setAttribute("aria-hidden", "false");
       positionPop(pop, rect);
       return;
     }
     // Chưa có trong từ điển local -> dịch online & lưu cache
     renderPopContent(pop, de, "", "Đang tra dịch DE → VI…");
     pop.classList.add("show");
+    pop.setAttribute("aria-hidden", "false");
     positionPop(pop, rect);
     translateOnlineDeVi(de).then(function(vi){
       if(seq !== _activePopSeq || !pop.classList.contains("show")) return;
@@ -3211,8 +3213,9 @@
       el.insertAdjacentElement("afterend", chip);
     }
     if(vi){
-      renderPopContent(pop, de, vi, "Từ điển IHK · chạm lại để đóng");
+      renderPopContent(pop, de, vi, "Từ điển AzubiHub · chạm lại để đóng");
       pop.classList.add("show");
+      pop.setAttribute("aria-hidden", "false");
       chip.innerHTML = FLAG_VN + esc(vi);
       chip.classList.remove("hidden");
       positionPop(pop, r);
@@ -3220,6 +3223,7 @@
     }
     renderPopContent(pop, de, "", "Đang tra dịch DE → VI…");
     pop.classList.add("show");
+    pop.setAttribute("aria-hidden", "false");
     positionPop(pop, r);
     translateOnlineDeVi(de).then(function(onlineVi){
       if(seq !== _activePopSeq || !pop.classList.contains("show")) return;
@@ -3314,9 +3318,9 @@
       return;
     }
 
-    // Kiểm tra xem điểm chạm có nằm trong vùng nội dung bài học không (tránh nav/nút/tiếng Việt)
+    // Kiểm tra xem điểm chạm có nằm trong vùng nội dung bài học / đề thi không (tránh nav/nút/tiếng Việt)
     const targetEl = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
-    if(targetEl && targetEl.closest && targetEl.closest(CONTENT_SEL) && !targetEl.closest(SKIP_CLOSEST + ",.vi,.qa-vi,.qa-avi,.viet,.term-vi")){
+    if(targetEl && targetEl.closest && targetEl.closest(TAP_CONTENT_SEL) && !targetEl.closest(SKIP_CLOSEST + ",.vi,.qa-vi,.qa-avi,.viet,.vi-box,.term-vi")){
       const hit = extractWordAtPoint(e.clientX, e.clientY);
       if(hit){
         hidePop();
@@ -3343,7 +3347,8 @@
   }
   // Content containers where auto-wrapping is allowed (matches the CSS scope above,
   // so every wrapped .term is styled and behaves consistently — never in nav/lists).
-  var CONTENT_SEL = "#bfk1ThemeBody,#fachThemeBody,#v-kueche,#v-fleisch,#v-abschluss,#quizArea,#bfk1QuizArea,#fachQuizArea,[data-vocab-content]";
+  var CONTENT_SEL = "#bfk1ThemeBody,#fachThemeBody,#v-kueche,#v-fleisch,#v-abschluss,#v-zwischen,#v-plan,#v-quick-drill,#quizArea,#bfk1QuizArea,#fachQuizArea,[data-vocab-content]";
+  var TAP_CONTENT_SEL = CONTENT_SEL + ",#v-home,.view.active,.a4-page,.exam-body,.card,.panel";
   var SKIP_TAGS = { SCRIPT:1, STYLE:1, TEXTAREA:1, INPUT:1, SELECT:1, OPTION:1, BUTTON:1, A:1, CODE:1, PRE:1 };
   var SKIP_CLOSEST = ".term,.theme-item,.theme-list,.subject-card,.tile,.learn-item,.ka-card,.fach-item,.bottom-nav,.nav,.crumbs,.section-head,.b1-topic,.q-topic,.topic-pick,.topic-card,.b1-topics,.quiz-topics,.q-cat,.theme-pick,.quiz-start,.mode-pill,button,a,input,textarea,select,code,pre,[data-no-vocab]";
 
