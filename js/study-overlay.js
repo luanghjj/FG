@@ -118,11 +118,49 @@
     tool: 'highlighter', // 'highlighter' | 'pen' | 'eraser'
     color: '#FACC15',
     strokes: [],
+    undoStack: [],
+    redoStack: [],
     current: null,
     canvas: null,
     host: null,
     storageKey: ''
   };
+
+  function cloneStrokes(arr) {
+    try { return JSON.parse(JSON.stringify(arr || [])); } catch (_) { return []; }
+  }
+
+  function pushAnnotUndo() {
+    annot.undoStack.push(cloneStrokes(annot.strokes));
+    if (annot.undoStack.length > 40) annot.undoStack.shift();
+    annot.redoStack = [];
+    syncAnnotHistoryBtns();
+  }
+
+  function syncAnnotHistoryBtns() {
+    const u = document.getElementById('soAnnotUndo');
+    const r = document.getElementById('soAnnotRedo');
+    const c = document.getElementById('soAnnotClear');
+    if (u) u.disabled = annot.undoStack.length === 0 && annot.strokes.length === 0;
+    if (r) r.disabled = annot.redoStack.length === 0;
+    if (c) c.disabled = annot.strokes.length === 0;
+  }
+
+  function eraseStrokesNear(p) {
+    const rad = 24;
+    const rad2 = rad * rad;
+    const before = annot.strokes.length;
+    annot.strokes = annot.strokes.filter(function (st) {
+      if (!st || !st.pts || !st.pts.length) return false;
+      for (let i = 0; i < st.pts.length; i++) {
+        const dx = st.pts[i][0] - p[0];
+        const dy = st.pts[i][1] - p[1];
+        if (dx * dx + dy * dy <= rad2) return false;
+      }
+      return true;
+    });
+    return annot.strokes.length !== before;
+  }
 
   function annotKey(hash) {
     const pl = (localStorage.getItem('learn_player_name') || 'guest').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
@@ -198,10 +236,14 @@
     if (annot.storageKey !== key) {
       annot.storageKey = key;
       annot.strokes = loadAnnot(key);
+      annot.undoStack = [];
+      annot.redoStack = [];
     }
     c.classList.toggle('is-drawing', annot.active);
+    c.classList.toggle('is-erasing', annot.active && annot.tool === 'eraser');
     c.classList.toggle('is-hidden', annot.hidden);
     redrawAnnot();
+    syncAnnotHistoryBtns();
     if (!host._soResizeObs && typeof ResizeObserver !== 'undefined') {
       host._soResizeObs = new ResizeObserver(function () {
         if (annot.host === host && annot.canvas === c) {
@@ -222,6 +264,7 @@
 
   function bindAnnotPointer(c) {
     let down = false;
+    let erasedInDrag = false;
     function pt(e) {
       const r = c.getBoundingClientRect();
       return [Math.round((e.clientX - r.left) * (c.width / r.width)), Math.round((e.clientY - r.top) * (c.height / r.height))];
@@ -229,14 +272,46 @@
     c.addEventListener('pointerdown', function (e) {
       if (!annot.active) return;
       down = true;
-      c.setPointerCapture(e.pointerId);
-      annot.current = { tool: annot.tool, color: annot.color, pts: [pt(e)] };
+      erasedInDrag = false;
+      try { c.setPointerCapture(e.pointerId); } catch (_) {}
+      const p = pt(e);
+      if (annot.tool === 'eraser') {
+        const snap = cloneStrokes(annot.strokes);
+        if (eraseStrokesNear(p)) {
+          annot.undoStack.push(snap);
+          if (annot.undoStack.length > 40) annot.undoStack.shift();
+          annot.redoStack = [];
+          erasedInDrag = true;
+          redrawAnnot();
+          syncAnnotHistoryBtns();
+        }
+        return;
+      }
+      pushAnnotUndo();
+      annot.current = { tool: annot.tool, color: annot.color, pts: [p, [p[0] + 0.5, p[1] + 0.5]] };
       annot.strokes.push(annot.current);
       redrawAnnot();
+      syncAnnotHistoryBtns();
     });
     c.addEventListener('pointermove', function (e) {
-      if (!down || !annot.current) return;
-      annot.current.pts.push(pt(e));
+      if (!down) return;
+      const p = pt(e);
+      if (annot.tool === 'eraser') {
+        const snap = !erasedInDrag ? cloneStrokes(annot.strokes) : null;
+        if (eraseStrokesNear(p)) {
+          if (snap) {
+            annot.undoStack.push(snap);
+            if (annot.undoStack.length > 40) annot.undoStack.shift();
+            annot.redoStack = [];
+            erasedInDrag = true;
+          }
+          redrawAnnot();
+          syncAnnotHistoryBtns();
+        }
+        return;
+      }
+      if (!annot.current) return;
+      annot.current.pts.push(p);
       redrawAnnot();
     });
     function end() {
@@ -244,6 +319,7 @@
       down = false;
       annot.current = null;
       saveAnnot();
+      syncAnnotHistoryBtns();
     }
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
@@ -284,22 +360,24 @@
     document.body.appendChild(drawer);
 
     // Annotate Toolbar
+    const redoSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>';
     const bar = document.createElement('div');
     bar.id = 'studyAnnotBar';
     bar.className = 'so-annot-bar';
     bar.innerHTML =
       '<button type="button" class="so-annot-btn is-active" data-atool="highlighter">' + IC.hl + '<span>Marker</span></button>'
       + '<button type="button" class="so-annot-btn" data-atool="pen">' + IC.pen + '<span>Stift</span></button>'
-      + '<button type="button" class="so-annot-btn" data-atool="eraser">' + IC.eraser + '</button>'
+      + '<button type="button" class="so-annot-btn" data-atool="eraser">' + IC.eraser + '<span>' + L('Radierer', 'Tẩy nét') + '</span></button>'
       + '<span class="so-annot-sep"></span>'
       + '<button type="button" class="so-annot-dot is-active" data-acol="#FACC15" style="background:#FACC15" title="Gelb"></button>'
       + '<button type="button" class="so-annot-dot" data-acol="#2563EB" style="background:#2563EB" title="Blau"></button>'
       + '<button type="button" class="so-annot-dot" data-acol="#DC2626" style="background:#DC2626" title="Rot"></button>'
       + '<button type="button" class="so-annot-dot" data-acol="#16A34A" style="background:#16A34A" title="Grün"></button>'
       + '<span class="so-annot-sep"></span>'
-      + '<button type="button" class="so-annot-btn" id="soAnnotUndo" title="Undo">' + IC.undo + '</button>'
-      + '<button type="button" class="so-annot-btn" id="soAnnotEye" title="Ein/Aus">' + IC.eye + '</button>'
-      + '<button type="button" class="so-annot-btn" id="soAnnotClear" title="Leeren">' + IC.trash + '</button>'
+      + '<button type="button" class="so-annot-btn" id="soAnnotUndo" title="Rückgängig (Ctrl+Z)">' + IC.undo + '<span>' + L('Zurück', 'Back') + '</span></button>'
+      + '<button type="button" class="so-annot-btn" id="soAnnotRedo" title="Wiederholen">' + redoSvg + '</button>'
+      + '<button type="button" class="so-annot-btn" id="soAnnotEye" title="Ein/Ausblenden">' + IC.eye + '</button>'
+      + '<button type="button" class="so-annot-btn so-annot-btn--danger" id="soAnnotClear" title="Alle Markierungen löschen">' + IC.trash + '<span>' + L('Löschen', 'Xóa hết') + '</span></button>'
       + '<button type="button" class="so-annot-btn is-active" id="soAnnotDone">' + L('Fertig', 'Xong') + '</button>';
     document.body.appendChild(bar);
 
@@ -353,6 +431,7 @@
         bar.querySelectorAll('[data-atool]').forEach(function (x) {
           x.classList.toggle('is-active', x.getAttribute('data-atool') === annot.tool);
         });
+        if (annot.canvas) annot.canvas.classList.toggle('is-erasing', annot.active && annot.tool === 'eraser');
       });
     });
     bar.querySelectorAll('[data-acol]').forEach(function (b) {
@@ -361,24 +440,59 @@
         bar.querySelectorAll('[data-acol]').forEach(function (x) {
           x.classList.toggle('is-active', x.getAttribute('data-acol') === annot.color);
         });
+        if (annot.tool === 'eraser') {
+          annot.tool = 'highlighter';
+          bar.querySelectorAll('[data-atool]').forEach(function (x) {
+            x.classList.toggle('is-active', x.getAttribute('data-atool') === annot.tool);
+          });
+          if (annot.canvas) annot.canvas.classList.remove('is-erasing');
+        }
       });
     });
-    document.getElementById('soAnnotUndo').addEventListener('click', function () {
-      if (!annot.strokes.length) return;
-      annot.strokes.pop();
+    function doAnnotUndo() {
+      if (annot.undoStack.length) {
+        annot.redoStack.push(cloneStrokes(annot.strokes));
+        annot.strokes = annot.undoStack.pop();
+      } else if (annot.strokes.length) {
+        annot.redoStack.push(cloneStrokes(annot.strokes));
+        annot.strokes.pop();
+      } else {
+        return;
+      }
       redrawAnnot();
       saveAnnot();
-    });
+      syncAnnotHistoryBtns();
+    }
+    function doAnnotRedo() {
+      if (!annot.redoStack.length) return;
+      annot.undoStack.push(cloneStrokes(annot.strokes));
+      annot.strokes = annot.redoStack.pop();
+      redrawAnnot();
+      saveAnnot();
+      syncAnnotHistoryBtns();
+    }
+    document.getElementById('soAnnotUndo').addEventListener('click', doAnnotUndo);
+    document.getElementById('soAnnotRedo').addEventListener('click', doAnnotRedo);
     document.getElementById('soAnnotEye').addEventListener('click', function () {
       annot.hidden = !annot.hidden;
       if (annot.canvas) annot.canvas.classList.toggle('is-hidden', annot.hidden);
       this.classList.toggle('is-active', annot.hidden);
     });
     document.getElementById('soAnnotClear').addEventListener('click', function () {
-      if (!confirm(L('Alle Markierungen auf diesem Thema löschen?', 'Xóa toàn bộ nét gạch/ghi chú trên bài này?'))) return;
+      if (!annot.strokes.length) return;
+      pushAnnotUndo();
       annot.strokes = [];
       redrawAnnot();
       saveAnnot();
+      syncAnnotHistoryBtns();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!annot.active) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) doAnnotRedo();
+        else doAnnotUndo();
+      }
     });
 
     // Collect wrong quiz items into Fehlerheft in AzubiNotes
