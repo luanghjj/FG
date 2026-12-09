@@ -1441,6 +1441,371 @@
     if (b) { b.save(true); b.renderShelf(); }
   }
 
+  /* ========================================================================
+     7. LIVE COLLABORATIVE SHARED NOTEBOOKS (Supabase learn:room:<CODE>)
+     ======================================================================== */
+  let collabPollId = null;
+  let collabPushTimer = null;
+  let collabModalEl = null;
+  let collabPresenceMap = {};
+  let collabMode = 'edit'; // 'edit' | 'view'
+  let lastPushedRev = 0;
+
+  function myCollabName() {
+    try {
+      const p = (w.LearnDB && w.LearnDB.getPlayer && w.LearnDB.getPlayer()) || localStorage.getItem('learn_player_name') || '';
+      if (p && p.trim()) return p.trim();
+    } catch (_) {}
+    return 'Azubi-' + String(Math.floor(100 + Math.random() * 899));
+  }
+
+  function genRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  function roomKey(code) { return 'learn:room:' + String(code || '').trim().toUpperCase(); }
+
+  function roomShareUrl(code) {
+    const base = location.origin && location.origin !== 'null'
+      ? (location.origin + location.pathname)
+      : (location.href.split('?')[0].split('#')[0]);
+    return base + '?room=' + encodeURIComponent(String(code || '').toUpperCase());
+  }
+
+  function unwrapConfigRow(row) {
+    return (row && row.value && typeof row.value === 'object') ? row.value : row;
+  }
+
+  function mergeById(localArr, remoteArr) {
+    const map = new Map();
+    (localArr || []).forEach(function (it, idx) {
+      const k = (it && it.id) ? it.id : ('loc_' + idx);
+      map.set(k, it);
+    });
+    (remoteArr || []).forEach(function (it, idx) {
+      const k = (it && it.id) ? it.id : ('rem_' + idx);
+      map.set(k, it);
+    });
+    return Array.from(map.values());
+  }
+
+  function mergeBookFromRemote(localBook, remoteBook) {
+    if (!localBook || !remoteBook) return false;
+    let changed = false;
+    if (remoteBook.title && remoteBook.title !== localBook.title) {
+      localBook.title = remoteBook.title;
+      changed = true;
+    }
+    const localPages = localBook.pages || [];
+    const remotePages = remoteBook.pages || [];
+    const byId = new Map();
+    localPages.forEach(function (p) { if (p && p.id) byId.set(p.id, p); });
+
+    const nextPages = [];
+    remotePages.forEach(function (rp) {
+      if (!rp || !rp.id) return;
+      const lp = byId.get(rp.id);
+      if (!lp) {
+        nextPages.push(JSON.parse(JSON.stringify(rp)));
+        changed = true;
+      } else {
+        const merged = Object.assign({}, lp, {
+          paper: rp.paper || lp.paper,
+          paperTheme: rp.paperTheme || lp.paperTheme,
+          bgImage: rp.bgImage || lp.bgImage || null,
+          strokes: mergeById(lp.strokes, rp.strokes),
+          textBoxes: mergeById(lp.textBoxes, rp.textBoxes),
+          stickies: mergeById(lp.stickies, rp.stickies),
+          images: mergeById(lp.images, rp.images)
+        });
+        if (JSON.stringify(merged) !== JSON.stringify(lp)) changed = true;
+        nextPages.push(merged);
+        byId.delete(rp.id);
+      }
+    });
+    // Keep any brand-new local pages not yet on remote
+    byId.forEach(function (lp) { nextPages.push(lp); });
+    if (nextPages.length) localBook.pages = nextPages;
+    localBook.updatedAt = Math.max(localBook.updatedAt || 0, remoteBook.updatedAt || 0);
+    return changed;
+  }
+
+  function activeOnlineNames(pres) {
+    const now = Date.now();
+    return Object.keys(pres || {}).filter(function (k) {
+      return now - (Number(pres[k]) || 0) < 40000;
+    });
+  }
+
+  function syncLiveBadgeUI() {
+    const b = B();
+    const badge = document.getElementById('anLiveBadge');
+    const txt = document.getElementById('anLiveBadgeTxt');
+    if (!badge || !txt || !b) return;
+    const book = b.getActiveBook();
+    if (book && book.roomId) {
+      const names = activeOnlineNames(collabPresenceMap);
+      const cnt = Math.max(1, names.length);
+      txt.textContent = 'Live · ' + book.roomId + ' · ' + cnt + ' online';
+      badge.style.display = '';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+
+  async function pushRoomState(book, force) {
+    if (!book || !book.roomId || !w.LearnDB || !w.LearnDB.setConfig) return;
+    if (collabMode === 'view' && book.roomOwner && book.roomOwner !== myCollabName() && !force) return;
+    try {
+      const me = myCollabName();
+      collabPresenceMap[me] = Date.now();
+      const rev = Date.now();
+      lastPushedRev = rev;
+      const payload = {
+        roomId: book.roomId,
+        mode: book.roomMode || collabMode || 'edit',
+        owner: book.roomOwner || me,
+        rev: rev,
+        presence: collabPresenceMap,
+        book: {
+          id: book.id,
+          kind: book.kind || 'notebook',
+          title: book.title,
+          cover: book.cover || 'bright',
+          coverColor: book.coverColor || '#38BDF8',
+          showCover: book.showCover !== false,
+          orientation: book.orientation || 'portrait',
+          updatedAt: rev,
+          pages: book.pages || []
+        }
+      };
+      await w.LearnDB.setConfig(roomKey(book.roomId), payload);
+      syncLiveBadgeUI();
+    } catch (_) {}
+  }
+
+  async function pullRoomState(book) {
+    if (!book || !book.roomId || !w.LearnDB || !w.LearnDB.getConfig) return;
+    const b = B();
+    if (!b || (b.isDrawingNow && b.isDrawingNow())) return;
+    try {
+      const raw = await w.LearnDB.getConfig(roomKey(book.roomId));
+      const data = unwrapConfigRow(raw);
+      if (!data || !data.book) return;
+      collabMode = data.mode || 'edit';
+      book.roomMode = collabMode;
+      collabPresenceMap = Object.assign({}, data.presence || {});
+      collabPresenceMap[myCollabName()] = Date.now();
+      syncLiveBadgeUI();
+      if ((data.rev || 0) > lastPushedRev) {
+        const changed = mergeBookFromRemote(book, data.book);
+        if (changed) {
+          b.save(false);
+          if (b.getActiveBookId && b.getActiveBookId() === book.id && b.renderEditorPage) {
+            b.renderEditorPage();
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  function startCollabPolling() {
+    clearInterval(collabPollId);
+    collabPollId = setInterval(function () {
+      const b = B();
+      if (!b) return;
+      const ed = document.getElementById('anEditor');
+      const book = b.getActiveBook();
+      if (ed && ed.classList.contains('is-open') && book && book.roomId) {
+        pullRoomState(book);
+      } else {
+        syncLiveBadgeUI();
+      }
+    }, 2400);
+  }
+
+  function ensureCollabModal() {
+    if (collabModalEl) return collabModalEl;
+    const el = document.createElement('div');
+    el.id = 'anCollabModal';
+    el.className = 'an-collab-modal';
+    el.innerHTML = '<div class="an-collab-card" id="anCollabCard"></div>';
+    document.body.appendChild(el);
+    collabModalEl = el;
+    el.addEventListener('click', function (e) {
+      if (e.target === el) el.classList.remove('is-open');
+    });
+    return el;
+  }
+
+  async function openCollabModal() {
+    const b = B();
+    if (!b) return;
+    const book = b.getActiveBook();
+    if (!book) { b.toast(t('Bitte zuerst ein Notizbuch öffnen', 'Hãy mở một quyển sổ trước')); return; }
+
+    // Close share popover if open
+    const sp = document.getElementById('anSharePop');
+    if (sp) sp.classList.remove('is-open');
+
+    if (!book.roomId) {
+      book.roomId = genRoomCode();
+      book.roomOwner = myCollabName();
+      book.roomMode = 'edit';
+      b.save(true);
+      await pushRoomState(book, true);
+      b.toast(t('Live-Raum erstellt: ', 'Đã tạo sổ nhóm Live: ') + book.roomId);
+    } else {
+      await pullRoomState(book);
+    }
+
+    const modal = ensureCollabModal();
+    const card = document.getElementById('anCollabCard');
+    const url = roomShareUrl(book.roomId);
+    const names = activeOnlineNames(collabPresenceMap);
+    const mode = book.roomMode || 'edit';
+
+    card.innerHTML = ''
+      + '<div class="an-collab-head">'
+      + '  <h3>' + t('Gemeinsames Live-Notizbuch', 'Sổ nhóm đồng bộ trực tiếp') + '</h3>'
+      + '  <button type="button" class="an-meet-icon" id="anCollabClose">' + I.x + '</button>'
+      + '</div>'
+      + '<div class="an-collab-code">'
+      + '  <div><small style="display:block;font-size:.68rem;color:#166534;font-weight:700">' + t('RAUM-CODE', 'MÃ PHÒNG NHÓM') + '</small><strong>' + b.esc(book.roomId) + '</strong></div>'
+      + '  <button type="button" class="an-btn an-btn--primary" id="anCollabCopyCode">' + t('Code kopieren', 'Chép mã') + '</button>'
+      + '</div>'
+      + '<div class="an-collab-link-row">'
+      + '  <input type="text" id="anCollabUrlInp" readonly value="' + b.esc(url) + '">'
+      + '  <button type="button" class="an-btn" id="anCollabCopyUrl">' + t('Link kopieren', 'Chép Link') + '</button>'
+      + '</div>'
+      + '<div style="margin-bottom:10px">'
+      + '  <label style="display:block;font-size:.76rem;font-weight:700;margin-bottom:4px">' + t('Berechtigung für Gruppe', 'Quyền của nhóm') + '</label>'
+      + '  <select id="anCollabModeSel" class="an-select-sm" style="width:100%">'
+      + '    <option value="edit"' + (mode === 'edit' ? ' selected' : '') + '>' + t('Alle dürfen gleichzeitig bearbeiten', 'Cả nhóm cùng viết / vẽ trực tiếp') + '</option>'
+      + '    <option value="view"' + (mode === 'view' ? ' selected' : '') + '>' + t('Nur ansehen (Schreibschutz für Gäste)', 'Chỉ xem (khóa sửa với khách)') + '</option>'
+      + '  </select>'
+      + '</div>'
+      + '<div style="font-size:.76rem;font-weight:700;color:#475569">' + t('Gerade online', 'Đang mở sổ cùng bạn') + ' (' + Math.max(1, names.length) + ')</div>'
+      + '<div class="an-collab-members">'
+      + (names.length ? names : [myCollabName()]).map(function (n) {
+        return '<span class="an-collab-pill"><span class="an-live-dot" style="width:6px;height:6px;box-shadow:none"></span>' + b.esc(n) + '</span>';
+      }).join('')
+      + '</div>'
+      + '<div class="an-collab-foot">'
+      + '  <button type="button" class="an-btn" id="anCollabLeave" style="color:#dc2626">' + t('Live-Sync trennen', 'Ngắt đồng bộ nhóm') + '</button>'
+      + '  <button type="button" class="an-btn an-btn--primary" id="anCollabDone">' + t('Fertig', 'Xong') + '</button>'
+      + '</div>';
+
+    modal.classList.add('is-open');
+    syncLiveBadgeUI();
+
+    document.getElementById('anCollabClose').addEventListener('click', function () { modal.classList.remove('is-open'); });
+    document.getElementById('anCollabDone').addEventListener('click', function () { modal.classList.remove('is-open'); });
+    document.getElementById('anCollabCopyCode').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(book.roomId).catch(function () {});
+      b.toast(t('Raum-Code kopiert: ', 'Đã chép mã phòng: ') + book.roomId);
+    });
+    document.getElementById('anCollabCopyUrl').addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(function () {});
+      b.toast(t('Live-Link kopiert! Jetzt in WhatsApp/Zalo teilen.', 'Đã chép link nhóm! Gửi vào WhatsApp/Zalo để học chung.'));
+    });
+    document.getElementById('anCollabModeSel').addEventListener('change', async function (e) {
+      book.roomMode = e.target.value || 'edit';
+      collabMode = book.roomMode;
+      b.save(true);
+      await pushRoomState(book, true);
+      b.toast(t('Berechtigung aktualisiert', 'Đã cập nhật quyền nhóm'));
+    });
+    document.getElementById('anCollabLeave').addEventListener('click', function () {
+      delete book.roomId;
+      delete book.roomMode;
+      b.save(true);
+      syncLiveBadgeUI();
+      modal.classList.remove('is-open');
+      b.toast(t('Live-Sync getrennt (lokale Kopie bleibt erhalten)', 'Đã ngắt đồng bộ nhóm (bản sổ vẫn được giữ trên máy)'));
+    });
+  }
+
+  async function joinRoomByCode(rawInput) {
+    const b = B();
+    if (!b) return false;
+    let code = String(rawInput || '').trim();
+    const m = code.match(/[?&]room=([A-Za-z0-9_-]+)/i);
+    if (m) code = m[1];
+    code = code.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+    if (!code) { b.toast(t('Bitte gültigen Raum-Code eingeben', 'Nhập mã phòng hợp lệ')); return false; }
+
+    if (!w.LearnDB || !w.LearnDB.getConfig) {
+      b.toast(t('Cloud-Verbindung nicht verfügbar', 'Không kết nối được Cloud'));
+      return false;
+    }
+    try {
+      const raw = await w.LearnDB.getConfig(roomKey(code));
+      const data = unwrapConfigRow(raw);
+      if (!data || !data.book) {
+        b.toast(t('Raum nicht gefunden: ', 'Không tìm thấy phòng: ') + code);
+        return false;
+      }
+      const st = b.getState();
+      let existing = (st.notebooks || []).find(function (nb) { return nb.roomId === code; });
+      if (existing) {
+        mergeBookFromRemote(existing, data.book);
+        existing.roomMode = data.mode || 'edit';
+      } else {
+        const fid = ensureTargetFachId() || 'bfk1';
+        existing = JSON.parse(JSON.stringify(data.book));
+        existing.id = b.uid('nb');
+        existing.fachId = fid;
+        existing.roomId = code;
+        existing.roomOwner = data.owner || '';
+        existing.roomMode = data.mode || 'edit';
+        st.notebooks.unshift(existing);
+      }
+      collabPresenceMap = Object.assign({}, data.presence || {});
+      collabPresenceMap[myCollabName()] = Date.now();
+      collabMode = data.mode || 'edit';
+      b.save(true);
+      b.openEditor(existing.id);
+      syncLiveBadgeUI();
+      pushRoomState(existing, false);
+      b.toast(t('Live-Notizbuch beigetreten: ', 'Đã vào sổ nhóm Live: ') + code);
+      return true;
+    } catch (err) {
+      b.toast(t('Fehler beim Beitreten', 'Lỗi khi vào phòng nhóm'));
+      return false;
+    }
+  }
+
+  function openJoinRoomModal() {
+    const modal = ensureCollabModal();
+    const card = document.getElementById('anCollabCard');
+    card.innerHTML = ''
+      + '<div class="an-collab-head">'
+      + '  <h3>' + t('Gemeinsamem Notizbuch beitreten', 'Vào sổ nhóm Live') + '</h3>'
+      + '  <button type="button" class="an-meet-icon" id="anJoinClose">' + I.x + '</button>'
+      + '</div>'
+      + '<p style="font-size:.82rem;color:#475569;margin-bottom:12px">' + t('Gib den 6-stelligen Raum-Code oder den geteilten Link deiner Lerngruppe ein.', 'Nhập mã phòng 6 ký tự hoặc dán link sổ nhóm bạn bè vừa gửi.') + '</p>'
+      + '<div class="an-collab-link-row">'
+      + '  <input type="text" id="anJoinCodeInp" placeholder="z. B. K7M4P2 oder Link..." autocomplete="off">'
+      + '</div>'
+      + '<div class="an-collab-foot">'
+      + '  <button type="button" class="an-btn" id="anJoinCancel">' + t('Abbrechen', 'Hủy') + '</button>'
+      + '  <button type="button" class="an-btn an-btn--primary" id="anJoinGo">' + t('Beitreten', 'Vào sổ ngay') + '</button>'
+      + '</div>';
+    modal.classList.add('is-open');
+    const inp = document.getElementById('anJoinCodeInp');
+    setTimeout(function () { if (inp) inp.focus(); }, 40);
+    document.getElementById('anJoinClose').addEventListener('click', function () { modal.classList.remove('is-open'); });
+    document.getElementById('anJoinCancel').addEventListener('click', function () { modal.classList.remove('is-open'); });
+    document.getElementById('anJoinGo').addEventListener('click', async function () {
+      const ok = await joinRoomByCode(inp ? inp.value : '');
+      if (ok) modal.classList.remove('is-open');
+    });
+  }
+
   /* Wire toolbar buttons on DOMContentLoaded */
   document.addEventListener('DOMContentLoaded', function () {
     const recBtn = document.getElementById('anToggleRecAudio');
@@ -1449,6 +1814,33 @@
     if (fpBtn) fpBtn.addEventListener('click', toggleFocusPill);
     const shelfFpBtn = document.getElementById('anShelfFocusBtn');
     if (shelfFpBtn) shelfFpBtn.addEventListener('click', toggleFocusPill);
+
+    const livePopBtn = document.getElementById('anPopLiveCollab');
+    if (livePopBtn) livePopBtn.addEventListener('click', openCollabModal);
+    const liveBadge = document.getElementById('anLiveBadge');
+    if (liveBadge) liveBadge.addEventListener('click', openCollabModal);
+    const joinBtn = document.getElementById('anJoinRoomBtn');
+    if (joinBtn) joinBtn.addEventListener('click', openJoinRoomModal);
+
+    // Push local edits to Supabase room ~700ms after save
+    w.addEventListener('azubinotes:saved', function () {
+      const b = B();
+      const book = b ? b.getActiveBook() : null;
+      syncLiveBadgeUI();
+      if (!book || !book.roomId) return;
+      clearTimeout(collabPushTimer);
+      collabPushTimer = setTimeout(function () { pushRoomState(book, false); }, 700);
+    });
+
+    startCollabPolling();
+
+    // Auto-join if URL contains ?room=CODE
+    try {
+      const roomParam = new URLSearchParams(location.search).get('room');
+      if (roomParam) {
+        setTimeout(function () { joinRoomByCode(roomParam); }, 650);
+      }
+    } catch (_) {}
   });
 
   w.AzubiNotesStudio = {
@@ -1460,6 +1852,9 @@
     createAndOpenDeck: createAndOpenDeck,
     openLecture: openLecture,
     createAndOpenLecture: createAndOpenLecture,
+    openCollabModal: openCollabModal,
+    openJoinRoomModal: openJoinRoomModal,
+    joinRoomByCode: joinRoomByCode,
     parseCsvText: parseCsvText,
     toggleAudioRecording: toggleAudioRecording,
     startAudioRecording: startAudioRecording,

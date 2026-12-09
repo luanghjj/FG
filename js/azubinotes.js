@@ -254,6 +254,7 @@
     } else {
       _saveTimer = setTimeout(persistState, 420);
     }
+    try { w.dispatchEvent(new CustomEvent('azubinotes:saved', { detail: { bookId: activeBookId } })); } catch (_) {}
   }
 
   let _cloudNotesTimer = null;
@@ -635,8 +636,9 @@
           const hasCover = b.showCover !== false && b.cover;
           coverHtml = '<div class="an-book__cover">'
             + '<div class="an-book__spine"></div>'
-            + '<div class="an-book__cover-paper" style="padding:0;overflow:hidden">'
+            + '<div class="an-book__cover-paper" style="padding:0;overflow:hidden;position:relative">'
             + (hasCover ? coverThumbSvg(b.cover, b.coverColor || '#38BDF8', b.title) : templateThumbSvg(firstPaper, firstTheme))
+            + (b.roomId ? '<span class="an-kind-badge an-kind-badge--live">Live · ' + esc(b.roomId) + '</span>' : '')
             + '</div></div>';
           metaText = pCount + (pCount === 1 ? ' Seite' : ' Seiten') + ' · ' + esc(paperLabel(firstPaper));
         }
@@ -2394,6 +2396,7 @@
       pushUndo();
       if (tool === 'shape') {
         currentStroke = {
+          id: uid('st'),
           type: 'shape',
           shape: activeShape,
           color: penColor,
@@ -2403,6 +2406,7 @@
         };
       } else {
         currentStroke = {
+          id: uid('st'),
           type: tool === 'highlighter' ? 'highlighter' : 'pen',
           nib: tool === 'highlighter' ? 'highlighter' : penNib,
           color: penColor,
@@ -5065,6 +5069,9 @@
     toast: toast,
     renderShelf: renderShelf,
     openEditor: openEditor,
+    renderEditorPage: renderEditorPage,
+    isDrawingNow: function () { return !!isDrawing; },
+    getActiveBookId: function () { return activeBookId; },
     openNewBookModal: openNewBookModal,
     openNewWhiteboardModal: openNewWhiteboardModal,
     openAddFachModal: openAddFachModal,
