@@ -362,9 +362,18 @@
           '<span class="cacct__av" id="csideAcctAv">AZ</span>' +
           '<span class="cacct__info"><b id="csideAcctName">Azubi</b><small id="csideAcctTier">Basic · AzubiHub</small></span>' +
         '</button>' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;font-size:.7rem;opacity:.72">' +
+          '<a href="./rechtliches.html#impressum" style="color:inherit;text-decoration:none">Impressum</a>' +
+          '<span>·</span>' +
+          '<a href="./rechtliches.html#datenschutz" style="color:inherit;text-decoration:none">Datenschutz</a>' +
+          '<span>·</span>' +
+          '<button type="button" id="csideCookieBtn" style="background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline">Cookies</button>' +
+        '</div>' +
       '</div>';
 
     document.body.appendChild(aside);
+    const ckBtn = aside.querySelector('#csideCookieBtn');
+    if (ckBtn) ckBtn.addEventListener('click', function () { closeMobileDrawer(); initPrivacyBanner(true); });
 
     // Inject Mobile menu button into .nav-row
     const navRow = document.querySelector('.nav .nav-row');
