@@ -2161,3 +2161,48 @@ html[data-theme="dark"] .an-thumb-rail { background: #141923; }
   }
   .an-workspace.is-split .an-split-divider { display: none; }
 }
+
+/* Pastel & Dark Mode Paper Theme Bar in Template Gallery */
+.an-theme-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 6px 0 14px;
+}
+.an-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 25, 45, 0.12);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.14s, box-shadow 0.14s;
+}
+.an-theme-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.an-theme-chip.is-active {
+  border-color: var(--accent);
+  background: rgba(0, 122, 255, 0.08);
+  color: var(--accent);
+  box-shadow: 0 3px 10px -4px rgba(0, 122, 255, 0.35);
+}
+.an-theme-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 25, 45, 0.22);
+  flex-shrink: 0;
+}
+.an-page-wrap[data-paper-theme="dark"] .an-tbox__body {
+  color: #E2E8F0;
+}
+.an-page-wrap[data-paper-theme="dark"] .an-tbox__body:empty::before {
+  color: rgba(226, 232, 240, 0.45);
+}

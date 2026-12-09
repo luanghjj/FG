@@ -672,16 +672,82 @@
     { id: 'focus', group: 'planner', name: 'Fokus / ADHD Planer', sub: 'Brain Dump · Pomodoro · Top 3' }
   ];
 
+  const PAPER_THEMES = [
+    {
+      id: 'classic', name: 'Klassisch',
+      swatch: '#FFFFFF', bg: '#FFFFFF',
+      ln: 'rgba(15,25,45,0.16)', acc: 'rgba(0,122,255,0.38)', red: 'rgba(220,38,38,0.34)',
+      fill: 'rgba(0,122,255,0.06)', txt: 'rgba(15,25,45,0.56)',
+      cardBgs: null, tabs: null, isDark: false
+    },
+    {
+      id: 'sakura', name: 'Sakura Pink',
+      swatch: '#F9A8D4', bg: '#FFF5F9',
+      ln: 'rgba(219,39,119,0.16)', acc: 'rgba(236,72,153,0.50)', red: 'rgba(244,63,94,0.44)',
+      fill: 'rgba(244,114,182,0.18)', txt: '#9D174D',
+      cardBgs: ['#FCE7F3', '#FFE4E6', '#F3E8FF', '#FDF2F8'],
+      tabs: ['#F9A8D4', '#FBCFE8', '#DDD6FE', '#FDE68A', '#A7F3D0', '#BFDBFE'],
+      isDark: false
+    },
+    {
+      id: 'rainbow', name: 'Lavender Rainbow',
+      swatch: 'linear-gradient(135deg,#F9A8D4,#C4B5FD,#93C5FD,#86EFAC)', bg: '#FAF8FF',
+      ln: 'rgba(124,58,237,0.15)', acc: 'rgba(139,92,246,0.48)', red: 'rgba(236,72,153,0.40)',
+      fill: 'rgba(167,139,250,0.18)', txt: '#5B21B6',
+      cardBgs: ['#EDE9FE', '#FCE7F3', '#E0F2FE', '#DCFCE7', '#FEF3C7', '#FFE4E6', '#F3E8FF', '#DBEAFE'],
+      tabs: ['#C4B5FD', '#F9A8D4', '#93C5FD', '#86EFAC', '#FDE047', '#FDBA74'],
+      isDark: false
+    },
+    {
+      id: 'matcha', name: 'Matcha Sage',
+      swatch: '#86EFAC', bg: '#F4F9F4',
+      ln: 'rgba(22,101,52,0.15)', acc: 'rgba(34,197,94,0.46)', red: 'rgba(234,88,12,0.36)',
+      fill: 'rgba(134,239,172,0.24)', txt: '#166534',
+      cardBgs: ['#DCFCE7', '#ECFDF5', '#FEF9C3', '#E0F2FE'],
+      tabs: ['#86EFAC', '#BBF7D0', '#BEF264', '#FDE68A', '#99F6E4', '#A7F3D0'],
+      isDark: false
+    },
+    {
+      id: 'peach', name: 'Warm Peach',
+      swatch: '#FDBA74', bg: '#FFF9F2',
+      ln: 'rgba(180,83,9,0.15)', acc: 'rgba(245,158,11,0.46)', red: 'rgba(239,68,68,0.36)',
+      fill: 'rgba(253,186,116,0.24)', txt: '#9A3412',
+      cardBgs: ['#FFEDD5', '#FEF3C7', '#FFE4E6', '#FEF9C3'],
+      tabs: ['#FDBA74', '#FDE68A', '#FCA5A5', '#F9A8D4', '#FCD34D', '#FED7AA'],
+      isDark: false
+    },
+    {
+      id: 'dark', name: 'Midnight Dark',
+      swatch: '#131A26', bg: '#131A26',
+      ln: 'rgba(148,163,184,0.22)', acc: 'rgba(56,189,248,0.54)', red: 'rgba(251,113,133,0.48)',
+      fill: 'rgba(56,189,248,0.15)', txt: '#7DD3FC',
+      cardBgs: ['rgba(56,189,248,0.12)', 'rgba(167,139,250,0.13)', 'rgba(52,211,153,0.12)', 'rgba(251,191,36,0.12)'],
+      tabs: ['#38BDF8', '#A78BFA', '#34D399', '#FBBF24', '#FB7185', '#60A5FA'],
+      isDark: true
+    }
+  ];
+
+  function getPaperTheme(themeId) {
+    return PAPER_THEMES.find(function (t) { return t.id === themeId; }) || PAPER_THEMES[0];
+  }
+
   function paperLabel(p) {
     const f = PAPER_TEMPLATES.find(function (t) { return t.id === p; });
     return f ? f.name : 'Liniert (Standard)';
   }
 
-  function templateThumbSvg(id) {
-    const stroke = 'rgba(15,25,45,0.22)';
-    const accent = 'rgba(0,122,255,0.45)';
-    const soft = 'rgba(0,122,255,0.08)';
-    let inner = '';
+  function templateThumbSvg(id, themeId) {
+    const th = getPaperTheme(themeId);
+    const stroke = th.ln;
+    const accent = th.acc;
+    const soft = th.fill;
+    function cBg(i) { return th.cardBgs ? th.cardBgs[i % th.cardBgs.length] : 'none'; }
+    let inner = '<rect x="0" y="0" width="78" height="104" fill="' + th.bg + '"/>';
+    if (th.tabs) {
+      for (let ti = 0; ti < th.tabs.length; ti++) {
+        inner += '<rect x="73.5" y="' + (10 + ti * 14) + '" width="4.5" height="11" rx="1.5" fill="' + th.tabs[ti] + '"/>';
+      }
+    }
     if (id === 'lined' || id === 'lined-wide') {
       const step = id === 'lined-wide' ? 14 : 9;
       inner += '<line x1="16" y1="0" x2="16" y2="104" stroke="' + accent + '" stroke-width="0.9"/>';
@@ -727,66 +793,83 @@
     } else if (id === 'weekly') {
       for (let r = 0; r < 4; r++) {
         for (let c = 0; c < 2; c++) {
-          inner += '<rect x="' + (6 + c * 35) + '" y="' + (8 + r * 23) + '" width="31" height="19" rx="2" fill="' + (r === 3 && c === 1 ? soft : 'none') + '" stroke="' + (r === 3 && c === 1 ? accent : stroke) + '" stroke-width="0.8"/>';
+          const idx = r * 2 + c;
+          const bf = th.cardBgs ? cBg(idx) : (r === 3 && c === 1 ? soft : 'none');
+          inner += '<rect x="' + (6 + c * 33) + '" y="' + (8 + r * 23) + '" width="30" height="19" rx="2" fill="' + bf + '" stroke="' + (r === 3 && c === 1 ? accent : stroke) + '" stroke-width="0.8"/>';
         }
       }
     } else if (id === 'spaced' || id === 'habit') {
-      inner += '<rect x="5" y="6" width="68" height="10" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
-      for (let y = 22; y < 98; y += 11) inner += '<line x1="5" y1="' + y + '" x2="73" y2="' + y + '" stroke="' + stroke + '" stroke-width="0.6"/>';
-      for (let x = 28; x < 74; x += 9) inner += '<line x1="' + x + '" y1="18" x2="' + x + '" y2="96" stroke="' + stroke + '" stroke-width="0.6"/>';
+      inner += '<rect x="5" y="6" width="66" height="10" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
+      for (let y = 22; y < 98; y += 11) inner += '<line x1="5" y1="' + y + '" x2="71" y2="' + y + '" stroke="' + stroke + '" stroke-width="0.6"/>';
+      for (let x = 28; x < 72; x += 9) inner += '<line x1="' + x + '" y1="18" x2="' + x + '" y2="96" stroke="' + stroke + '" stroke-width="0.6"/>';
     } else if (id === 'recall' || id === 'grammatik') {
-      inner += '<rect x="5" y="6" width="68" height="12" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
-        + '<line x1="39" y1="18" x2="39" y2="98" stroke="' + accent + '" stroke-width="0.9"/>';
-      for (let y = 26; y < 98; y += 10) inner += '<line x1="5" y1="' + y + '" x2="73" y2="' + y + '" stroke="' + stroke + '" stroke-width="0.6"/>';
+      inner += '<rect x="5" y="6" width="66" height="12" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
+        + '<line x1="38" y1="18" x2="38" y2="98" stroke="' + accent + '" stroke-width="0.9"/>';
+      for (let y = 26; y < 98; y += 10) inner += '<line x1="5" y1="' + y + '" x2="71" y2="' + y + '" stroke="' + stroke + '" stroke-width="0.6"/>';
     } else if (id === 'feynman' || id === 'focus') {
-      inner += '<rect x="5" y="6" width="68" height="18" rx="3" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
-        + '<rect x="5" y="28" width="32" height="32" rx="3" fill="none" stroke="' + stroke + '" stroke-width="0.8"/>'
-        + '<rect x="41" y="28" width="32" height="32" rx="3" fill="none" stroke="' + stroke + '" stroke-width="0.8"/>'
-        + '<rect x="5" y="64" width="68" height="32" rx="3" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
+      inner += '<rect x="5" y="6" width="66" height="18" rx="3" fill="' + (th.cardBgs ? cBg(0) : soft) + '" stroke="' + accent + '" stroke-width="0.8"/>'
+        + '<rect x="5" y="28" width="31" height="32" rx="3" fill="' + cBg(1) + '" stroke="' + stroke + '" stroke-width="0.8"/>'
+        + '<rect x="40" y="28" width="31" height="32" rx="3" fill="' + cBg(2) + '" stroke="' + stroke + '" stroke-width="0.8"/>'
+        + '<rect x="5" y="64" width="66" height="32" rx="3" fill="' + (th.cardBgs ? cBg(3) : soft) + '" stroke="' + accent + '" stroke-width="0.8"/>';
     } else if (id === 'daily') {
-      inner += '<rect x="5" y="6" width="68" height="12" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
-        + '<rect x="5" y="22" width="32" height="76" rx="2" fill="none" stroke="' + accent + '" stroke-width="0.7"/>'
-        + '<rect x="41" y="22" width="32" height="34" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.7"/>'
-        + '<rect x="41" y="60" width="32" height="38" rx="2" fill="none" stroke="' + stroke + '" stroke-width="0.7"/>';
+      inner += '<rect x="5" y="6" width="66" height="12" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>'
+        + '<rect x="5" y="22" width="31" height="76" rx="2" fill="' + cBg(0) + '" stroke="' + accent + '" stroke-width="0.7"/>'
+        + '<rect x="40" y="22" width="31" height="34" rx="2" fill="' + (th.cardBgs ? cBg(1) : soft) + '" stroke="' + accent + '" stroke-width="0.7"/>'
+        + '<rect x="40" y="60" width="31" height="38" rx="2" fill="' + cBg(2) + '" stroke="' + stroke + '" stroke-width="0.7"/>';
     } else if (id === 'monthly') {
-      inner += '<rect x="5" y="6" width="68" height="10" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
+      inner += '<rect x="5" y="6" width="66" height="10" rx="2" fill="' + soft + '" stroke="' + accent + '" stroke-width="0.8"/>';
       for (let r = 0; r < 5; r++) {
         for (let c = 0; c < 7; c++) {
-          inner += '<rect x="' + (5 + c * 9.7) + '" y="' + (20 + r * 14) + '" width="8.5" height="12" rx="1" fill="none" stroke="' + stroke + '" stroke-width="0.5"/>';
+          inner += '<rect x="' + (5 + c * 9.5) + '" y="' + (20 + r * 14) + '" width="8.3" height="12" rx="1" fill="' + (th.cardBgs && r === 0 ? cBg(c) : 'none') + '" stroke="' + stroke + '" stroke-width="0.5"/>';
         }
       }
     }
     return '<svg viewBox="0 0 78 104" fill="none" aria-hidden="true">' + inner + '</svg>';
   }
 
-  function fullPageTemplateSvg(id) {
-    const ln = 'rgba(15,25,45,0.16)';
-    const acc = 'rgba(0,122,255,0.38)';
-    const red = 'rgba(220,38,38,0.34)';
-    const fill = 'rgba(0,122,255,0.05)';
-    const txt = 'rgba(15,25,45,0.52)';
+  function fullPageTemplateSvg(id, themeId) {
+    const th = getPaperTheme(themeId);
+    const ln = th.ln;
+    const acc = th.acc;
+    const red = th.red;
+    const fill = th.fill;
+    const txt = th.txt;
+    const dotCol = th.isDark ? 'rgba(148,163,184,0.42)' : (th.id === 'classic' ? 'rgba(15,25,45,0.28)' : th.acc);
+    function cBg(i) { return th.cardBgs ? th.cardBgs[i % th.cardBgs.length] : 'none'; }
+    let sideTabs = '';
+    if (th.tabs && id !== 'blank') {
+      const tabLabels = ['01', '02', '03', '04', '05', '06'];
+      for (let ti = 0; ti < th.tabs.length; ti++) {
+        const ty = 112 + ti * 136;
+        sideTabs += '<path d="M770,' + ty + ' L786,' + ty + ' Q794,' + ty + ' 794,' + (ty + 8) + ' L794,' + (ty + 114) + ' Q794,' + (ty + 122) + ' 786,' + (ty + 122) + ' L770,' + (ty + 122) + ' Z" fill="' + th.tabs[ti] + '" opacity="' + (th.isDark ? '0.88' : '0.92') + '"/>'
+          + '<text x="783" y="' + (ty + 66) + '" text-anchor="middle" fill="' + (th.isDark ? '#0B1220' : '#1E293B') + '" font-size="9.5" font-weight="800" transform="rotate(90 783 ' + (ty + 66) + ')">' + tabLabels[ti] + '</text>';
+      }
+    }
+    if (id === 'blank') {
+      return sideTabs ? ('<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + sideTabs + '</svg>') : '';
+    }
     if (id === 'lined' || id === 'lined-wide') {
       const step = id === 'lined-wide' ? 42 : 32;
       let lines = '<line x1="72" y1="0" x2="72" y2="1123" stroke="' + (id === 'lined-wide' ? acc : red) + '" stroke-width="1.3"/>';
       for (let y = 76; y < 1095; y += step) {
-        lines += '<line x1="0" y1="' + y + '" x2="794" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
+        lines += '<line x1="0" y1="' + y + '" x2="770" y2="' + y + '" stroke="' + ln + '" stroke-width="1"/>';
       }
-      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + lines + '</svg>';
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + lines + sideTabs + '</svg>';
     }
     if (id === 'grid') {
       let grid = '';
-      for (let x = 28; x < 794; x += 28) grid += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="1123" stroke="' + ln + '" stroke-width="0.9"/>';
-      for (let y = 28; y < 1123; y += 28) grid += '<line x1="0" y1="' + y + '" x2="794" y2="' + y + '" stroke="' + ln + '" stroke-width="0.9"/>';
-      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + grid + '</svg>';
+      for (let x = 28; x < 770; x += 28) grid += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="1123" stroke="' + ln + '" stroke-width="0.9"/>';
+      for (let y = 28; y < 1123; y += 28) grid += '<line x1="0" y1="' + y + '" x2="770" y2="' + y + '" stroke="' + ln + '" stroke-width="0.9"/>';
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + grid + sideTabs + '</svg>';
     }
     if (id === 'dotted') {
       let dots = '';
       for (let y = 32; y < 1100; y += 28) {
-        for (let x = 32; x < 770; x += 28) {
-          dots += '<circle cx="' + x + '" cy="' + y + '" r="1.4" fill="rgba(15,25,45,0.28)"/>';
+        for (let x = 32; x < 762; x += 28) {
+          dots += '<circle cx="' + x + '" cy="' + y + '" r="1.4" fill="' + dotCol + '"/>';
         }
       }
-      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + dots + '</svg>';
+      return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">' + dots + sideTabs + '</svg>';
     }
     if (id === 'cornell') {
       let rows = '';
@@ -804,9 +887,9 @@
         + '<text x="42" y="152" fill="' + txt + '" font-size="12" font-weight="700">SCHLÜSSELWÖRTER</text>'
         + '<text x="254" y="152" fill="' + txt + '" font-size="12" font-weight="700">NOTIZEN</text>'
         + rows
-        + '<rect x="36" y="886" width="722" height="202" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="36" y="886" width="722" height="202" rx="10" fill="' + (th.cardBgs ? cBg(1) : fill) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="912" fill="' + txt + '" font-size="12" font-weight="700">ZUSAMMENFASSUNG</text>'
-        + '</svg>';
+        + sideTabs + '</svg>';
     }
     if (id === 'vocab') {
       let rows = '';
@@ -845,17 +928,17 @@
         + '<line x1="397" y1="540" x2="604" y2="210" stroke="' + acc + '" stroke-width="2" stroke-dasharray="6 5"/>'
         + '<line x1="397" y1="540" x2="190" y2="870" stroke="' + acc + '" stroke-width="2" stroke-dasharray="6 5"/>'
         + '<line x1="397" y1="540" x2="604" y2="870" stroke="' + acc + '" stroke-width="2" stroke-dasharray="6 5"/>'
-        + '<rect x="44" y="64" width="300" height="230" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="44" y="64" width="300" height="230" rx="16" fill="' + cBg(0) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="64" y="92" fill="' + txt + '" font-size="12" font-weight="700">1. HAUPTAST</text>'
-        + '<rect x="450" y="64" width="300" height="230" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="450" y="64" width="300" height="230" rx="16" fill="' + cBg(1) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="470" y="92" fill="' + txt + '" font-size="12" font-weight="700">2. HAUPTAST</text>'
-        + '<rect x="44" y="790" width="300" height="260" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="44" y="790" width="300" height="260" rx="16" fill="' + cBg(2) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="64" y="818" fill="' + txt + '" font-size="12" font-weight="700">3. HAUPTAST</text>'
-        + '<rect x="450" y="790" width="300" height="260" rx="16" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="450" y="790" width="300" height="260" rx="16" fill="' + cBg(3) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="470" y="818" fill="' + txt + '" font-size="12" font-weight="700">4. HAUPTAST</text>'
         + '<rect x="247" y="458" width="300" height="164" rx="22" fill="' + fill + '" stroke="' + acc + '" stroke-width="2"/>'
         + '<text x="397" y="492" text-anchor="middle" fill="' + txt + '" font-size="14" font-weight="700">HAUPTTHEMA</text>'
-        + '</svg>';
+        + sideTabs + '</svg>';
     }
     if (id === 'weekly') {
       const days = ['MONTAG', 'DIENSTAG', 'MITTWOCH', 'DONNERSTAG', 'FREITAG', 'SAMSTAG', 'SONNTAG', 'ZIELE & TO-DO'];
@@ -866,7 +949,8 @@
         const x = 36 + col * 370;
         const y = 96 + row * 246;
         const isGoal = i === 7;
-        boxes += '<rect x="' + x + '" y="' + y + '" width="352" height="228" rx="12" fill="' + (isGoal ? fill : 'none') + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        const cardFill = th.cardBgs ? cBg(i) : (isGoal ? fill : 'none');
+        boxes += '<rect x="' + x + '" y="' + y + '" width="352" height="228" rx="12" fill="' + cardFill + '" stroke="' + acc + '" stroke-width="1.4"/>'
           + '<line x1="' + x + '" y1="' + (y + 34) + '" x2="' + (x + 352) + '" y2="' + (y + 34) + '" stroke="' + acc + '" stroke-width="1"/>'
           + '<text x="' + (x + 14) + '" y="' + (y + 22) + '" fill="' + txt + '" font-size="11.5" font-weight="700">' + days[i] + '</text>';
         for (let ly = y + 68; ly < y + 216; ly += 32) {
@@ -876,7 +960,7 @@
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">WOCHEN-LERNPLAN</text>'
-        + boxes
+        + boxes + sideTabs
         + '</svg>';
     }
     if (id === 'spaced') {
@@ -919,14 +1003,14 @@
       let boxes = '';
       for (let i = 0; i < 4; i++) {
         const y = 96 + i * 246;
-        boxes += '<rect x="36" y="' + y + '" width="722" height="228" rx="12" fill="' + (i === 0 || i === 3 ? fill : 'none') + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        boxes += '<rect x="36" y="' + y + '" width="722" height="228" rx="12" fill="' + (th.cardBgs ? cBg(i) : (i === 0 || i === 3 ? fill : 'none')) + '" stroke="' + acc + '" stroke-width="1.4"/>'
           + '<text x="54" y="' + (y + 26) + '" fill="' + txt + '" font-size="12.5" font-weight="700">' + titles[i] + '</text>';
         for (let ly = y + 60; ly < y + 216; ly += 34) boxes += '<line x1="52" y1="' + ly + '" x2="742" y2="' + ly + '" stroke="' + ln + '" stroke-width="1"/>';
       }
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="46" rx="10" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="62" fill="' + txt + '" font-size="14" font-weight="700">FEYNMAN-METHODE · VERSTEHEN STATT AUSWENDIG LERNEN</text>'
-        + boxes + '</svg>';
+        + boxes + sideTabs + '</svg>';
     }
     if (id === 'grammatik') {
       let rows = '';
@@ -962,18 +1046,18 @@
         + '<rect x="36" y="34" width="722" height="52" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="66" fill="' + txt + '" font-size="15" font-weight="700">TAGESPLANER PRO</text>'
         + '<text x="540" y="66" fill="' + txt + '" font-size="12.5" font-weight="700">DATUM:</text>'
-        + '<rect x="36" y="102" width="374" height="984" rx="12" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="36" y="102" width="374" height="984" rx="12" fill="' + cBg(0) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="50" y="124" fill="' + txt + '" font-size="12" font-weight="700">ZEITPLAN (06:00 – 22:00)</text>' + hours
-        + '<rect x="428" y="102" width="330" height="220" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="428" y="102" width="330" height="220" rx="12" fill="' + (th.cardBgs ? cBg(1) : fill) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="444" y="128" fill="' + txt + '" font-size="12" font-weight="700">TOP 3 PRIORITÄTEN HEUTE</text>'
         + '<line x1="444" y1="180" x2="742" y2="180" stroke="' + ln + '" stroke-width="1"/>'
         + '<line x1="444" y1="234" x2="742" y2="234" stroke="' + ln + '" stroke-width="1"/>'
         + '<line x1="444" y1="288" x2="742" y2="288" stroke="' + ln + '" stroke-width="1"/>'
-        + '<rect x="428" y="340" width="330" height="360" rx="12" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="428" y="340" width="330" height="360" rx="12" fill="' + cBg(2) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="444" y="366" fill="' + txt + '" font-size="12" font-weight="700">TO-DO LISTE</text>' + todos
-        + '<rect x="428" y="718" width="330" height="368" rx="12" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="428" y="718" width="330" height="368" rx="12" fill="' + cBg(3) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="444" y="744" fill="' + txt + '" font-size="12" font-weight="700">NOTIZEN &amp; REFLEXION</text>'
-        + '</svg>';
+        + sideTabs + '</svg>';
     }
     if (id === 'monthly') {
       const wds = ['MO', 'DI', 'MI', 'DO', 'FR', 'SA', 'SO'];
@@ -1020,33 +1104,46 @@
       return '<svg viewBox="0 0 794 1123" fill="none" aria-hidden="true">'
         + '<rect x="36" y="34" width="722" height="50" rx="12" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="65" fill="' + txt + '" font-size="15" font-weight="700">FOKUS &amp; SMART LIFE PLANER (ADHD-FREUNDLICH)</text>'
-        + '<rect x="36" y="102" width="350" height="310" rx="14" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="36" y="102" width="350" height="310" rx="14" fill="' + (th.cardBgs ? cBg(0) : fill) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="130" fill="' + txt + '" font-size="12.5" font-weight="700">BRAIN DUMP (ALLES AUS DEM KOPF)</text>'
-        + '<rect x="408" y="102" width="350" height="310" rx="14" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="408" y="102" width="350" height="310" rx="14" fill="' + cBg(1) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="426" y="130" fill="' + txt + '" font-size="12.5" font-weight="700">HEUTE WICHTIG (MAX. 3 AUFGABEN)</text>'
-        + '<rect x="36" y="432" width="722" height="230" rx="14" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="36" y="432" width="722" height="230" rx="14" fill="' + cBg(2) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="460" fill="' + txt + '" font-size="12.5" font-weight="700">POMODORO FOKUS-BLÖCKE (25 MIN. ARBEITEN · 5 MIN. PAUSE)</text>'
-        + '<rect x="36" y="682" width="722" height="404" rx="14" fill="' + fill + '" stroke="' + acc + '" stroke-width="1.4"/>'
+        + '<rect x="36" y="682" width="722" height="404" rx="14" fill="' + (th.cardBgs ? cBg(3) : fill) + '" stroke="' + acc + '" stroke-width="1.4"/>'
         + '<text x="54" y="710" fill="' + txt + '" font-size="12.5" font-weight="700">KLEINE SCHRITTE, NOTIZEN &amp; ERFOLGE</text>'
-        + '</svg>';
+        + sideTabs + '</svg>';
     }
     return '';
   }
 
-  function buildTemplatePickerHtml(selectedId) {
+  function buildTemplatePickerHtml(selectedId, selectedThemeId) {
+    const activeTheme = selectedThemeId || 'classic';
+    const isVi = !!(w.AzubiLang && w.AzubiLang.isVi && w.AzubiLang.isVi());
+    let themeBar = '<div class="an-tpl-group-lbl">' + (isVi ? 'Bảng màu Pastel & Chế độ tối (áp dụng cho mọi mẫu)' : 'Farbstil · Pastel & Dark Mode (für alle Vorlagen)') + '</div>'
+      + '<div class="an-theme-bar">';
+    PAPER_THEMES.forEach(function (th) {
+      themeBar += '<button type="button" class="an-theme-chip' + (th.id === activeTheme ? ' is-active' : '') + '" data-pick-theme="' + th.id + '">'
+        + '<span class="an-theme-dot" style="background:' + th.swatch + '"></span>'
+        + '<span>' + esc(th.name) + '</span>'
+        + '</button>';
+    });
+    themeBar += '</div>';
+
     function renderGroup(groupKey, title) {
       let s = '<div class="an-tpl-group-lbl">' + title + '</div><div class="an-tpl-grid">';
       PAPER_TEMPLATES.filter(function (t) { return t.group === groupKey; }).forEach(function (t) {
         const active = t.id === selectedId ? ' is-active' : '';
         s += '<button type="button" class="an-tpl-card' + active + '" data-pick-tpl="' + t.id + '">'
-          + '<span class="an-tpl-thumb">' + templateThumbSvg(t.id) + '</span>'
+          + '<span class="an-tpl-thumb" data-tpl-thumb="' + t.id + '">' + templateThumbSvg(t.id, activeTheme) + '</span>'
           + '<span class="an-tpl-name">' + esc(t.name) + '</span>'
           + '<span class="an-tpl-sub">' + esc(t.sub) + '</span>'
           + '</button>';
       });
       return s + '</div>';
     }
-    return renderGroup('basic', 'Standardpapier')
+    return themeBar
+      + renderGroup('basic', 'Standardpapier')
       + renderGroup('study', 'Lernvorlagen für Azubis')
       + renderGroup('planner', 'Digital Planner & Tracker');
   }
@@ -1131,12 +1228,13 @@
     const found = findFach(activeFachId);
     if (!found) return;
     let pickedPaper = 'lined';
+    let pickedTheme = 'classic';
     openModal('Neues Notizbuch · ' + found.fach.code,
       '<div class="an-field"><label for="mBookTitle">Titel</label><input id="mBookTitle" type="text" placeholder="z. B. LF 2 · Warenannahme & FIFO"></div>'
-      + '<div style="margin-top:4px">' + buildTemplatePickerHtml(pickedPaper) + '</div>',
+      + '<div style="margin-top:4px">' + buildTemplatePickerHtml(pickedPaper, pickedTheme) + '</div>',
       function () {
         const title = (document.getElementById('mBookTitle').value || '').trim() || ('Notiz ' + found.fach.code + ' · ' + fmtDate(Date.now()));
-        const book = createNotebook(found.fach.id, title, [{ id: uid('pg'), paper: pickedPaper, bgImage: null, strokes: [], textBoxes: [] }]);
+        const book = createNotebook(found.fach.id, title, [{ id: uid('pg'), paper: pickedPaper, paperTheme: pickedTheme, bgImage: null, strokes: [], textBoxes: [] }]);
         openEditor(book.id);
         return true;
       },
@@ -1152,6 +1250,17 @@
           });
         });
       });
+      bodyEl.querySelectorAll('[data-pick-theme]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          pickedTheme = chip.getAttribute('data-pick-theme') || 'classic';
+          bodyEl.querySelectorAll('[data-pick-theme]').forEach(function (c) {
+            c.classList.toggle('is-active', c.getAttribute('data-pick-theme') === pickedTheme);
+          });
+          bodyEl.querySelectorAll('[data-tpl-thumb]').forEach(function (thEl) {
+            thEl.innerHTML = templateThumbSvg(thEl.getAttribute('data-tpl-thumb') || 'lined', pickedTheme);
+          });
+        });
+      });
     }
   }
 
@@ -1159,15 +1268,25 @@
     const pg = getCurrentPage();
     if (!pg) return;
     let pickedPaper = pg.paper || 'lined';
+    let pickedTheme = pg.paperTheme || 'classic';
     openModal('Papier- & Lernvorlagen',
-      buildTemplatePickerHtml(pickedPaper),
+      buildTemplatePickerHtml(pickedPaper, pickedTheme),
       function () {
         pg.paper = pickedPaper;
+        pg.paperTheme = pickedTheme;
         const book = getBook(activeBookId);
         if (book) book.updatedAt = Date.now();
+        if (pickedTheme === 'dark' && (penColor === '#1E293B' || penColor === '#0F172A' || penColor === '#000000')) {
+          penColor = '#F8FAFC';
+          syncToolbarUI();
+        } else if (pickedTheme !== 'dark' && penColor === '#F8FAFC') {
+          penColor = '#1E293B';
+          syncToolbarUI();
+        }
         renderEditorPage();
         scheduleSave(true);
-        toast('Vorlage angewendet: ' + paperLabel(pickedPaper));
+        const thObj = getPaperTheme(pickedTheme);
+        toast('Vorlage angewendet: ' + paperLabel(pickedPaper) + ' · ' + thObj.name);
         return true;
       },
       { wide: true, okText: 'Auf diese Seite anwenden' }
@@ -1179,6 +1298,17 @@
           pickedPaper = card.getAttribute('data-pick-tpl') || 'lined';
           bodyEl.querySelectorAll('[data-pick-tpl]').forEach(function (c) {
             c.classList.toggle('is-active', c.getAttribute('data-pick-tpl') === pickedPaper);
+          });
+        });
+      });
+      bodyEl.querySelectorAll('[data-pick-theme]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          pickedTheme = chip.getAttribute('data-pick-theme') || 'classic';
+          bodyEl.querySelectorAll('[data-pick-theme]').forEach(function (c) {
+            c.classList.toggle('is-active', c.getAttribute('data-pick-theme') === pickedTheme);
+          });
+          bodyEl.querySelectorAll('[data-tpl-thumb]').forEach(function (thEl) {
+            thEl.innerHTML = templateThumbSvg(thEl.getAttribute('data-tpl-thumb') || 'lined', pickedTheme);
           });
         });
       });
@@ -1470,10 +1600,15 @@
     if (!book || !pg) return;
 
     const wrap = document.getElementById('anPageWrap');
-    if (wrap) wrap.setAttribute('data-paper', pg.paper || 'lined');
+    const th = getPaperTheme(pg.paperTheme || 'classic');
+    if (wrap) {
+      wrap.setAttribute('data-paper', pg.paper || 'lined');
+      wrap.setAttribute('data-paper-theme', th.id);
+      wrap.style.backgroundColor = th.bg;
+    }
 
     const tplLayer = document.getElementById('anTplLayer');
-    if (tplLayer) tplLayer.innerHTML = fullPageTemplateSvg(pg.paper || 'lined');
+    if (tplLayer) tplLayer.innerHTML = fullPageTemplateSvg(pg.paper || 'lined', th.id);
 
     const activePaperLbl = document.getElementById('anActivePaperLbl');
     if (activePaperLbl) activePaperLbl.textContent = paperLabel(pg.paper || 'lined');
@@ -2282,39 +2417,17 @@
     out.height = PAGE_H;
     const ctx = out.getContext('2d');
 
-    ctx.fillStyle = '#FFFDF8';
+    const th = getPaperTheme(pg.paperTheme || 'classic');
+    ctx.fillStyle = th.bg || '#FFFDF8';
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
     // Draw paper pattern if no bgImage
     if (!pg.bgImage) {
-      if (pg.paper === 'lined' || pg.paper === 'lined-wide') {
-        const step = pg.paper === 'lined-wide' ? 42 : 32;
-        ctx.strokeStyle = 'rgba(15,25,45,0.12)';
-        ctx.lineWidth = 1;
-        for (let y = 72; y < PAGE_H; y += step) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAGE_W, y); ctx.stroke();
-        }
-        ctx.strokeStyle = 'rgba(0,122,255,0.32)';
-        ctx.beginPath(); ctx.moveTo(64, 0); ctx.lineTo(64, PAGE_H); ctx.stroke();
-      } else if (pg.paper === 'grid') {
-        ctx.strokeStyle = 'rgba(15,25,45,0.1)';
-        ctx.lineWidth = 1;
-        for (let x = 28; x < PAGE_W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PAGE_H); ctx.stroke(); }
-        for (let y = 28; y < PAGE_H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAGE_W, y); ctx.stroke(); }
-      } else if (pg.paper === 'dotted') {
-        ctx.fillStyle = 'rgba(15,25,45,0.22)';
-        for (let y = 28; y < PAGE_H; y += 28) {
-          for (let x = 28; x < PAGE_W; x += 28) {
-            ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-      } else if (pg.paper && pg.paper !== 'blank') {
-        const svgStr = fullPageTemplateSvg(pg.paper);
-        if (svgStr) {
-          const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-          const tplImg = await loadImageAsync(svgUrl);
-          if (tplImg) ctx.drawImage(tplImg, 0, 0, PAGE_W, PAGE_H);
-        }
+      const svgStr = fullPageTemplateSvg(pg.paper || 'lined', th.id);
+      if (svgStr) {
+        const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+        const tplImg = await loadImageAsync(svgUrl);
+        if (tplImg) ctx.drawImage(tplImg, 0, 0, PAGE_W, PAGE_H);
       }
     } else {
       const bgImg = await loadImageAsync(pg.bgImage);
@@ -4043,7 +4156,7 @@
       const isAct = i === activePageIdx;
       const base = pg.bgImage
         ? '<img src="' + pg.bgImage + '" alt="">'
-        : templateThumbSvg(pg.paper || 'lined');
+        : templateThumbSvg(pg.paper || 'lined', pg.paperTheme || 'classic');
       const delBtn = canDel
         ? '<button type="button" class="an-thumb-del" data-thumb-del="' + i + '" title="Seite löschen">' + IC.x + '</button>'
         : '';
