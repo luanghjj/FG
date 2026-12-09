@@ -489,6 +489,76 @@
     }
   }
 
+  /* ===== DSGVO / § 25 TDDDG Privacy & Cookie Notice Banner ===== */
+  const CONSENT_KEY = 'azubi_consent_v1';
+
+  function initPrivacyBanner(forceShow) {
+    try {
+      if (new URLSearchParams(location.search).get('embed') === '1') return;
+      if (!forceShow && localStorage.getItem(CONSENT_KEY)) return;
+    } catch (_) { return; }
+
+    const existing = document.getElementById('azubiCookieBanner');
+    if (existing) existing.remove();
+
+    if (!document.getElementById('azubiCookieStyle')) {
+      const st = document.createElement('style');
+      st.id = 'azubiCookieStyle';
+      st.textContent = ''
+        + '.az-cookie-bar{position:fixed;left:16px;right:16px;bottom:16px;z-index:10085;max-width:740px;margin:0 auto;'
+        + 'background:rgba(255,253,248,0.97);backdrop-filter:blur(14px);color:#1e242b;border:1px solid rgba(30,36,43,0.14);'
+        + 'border-radius:16px;padding:14px 18px;box-shadow:0 18px 44px -12px rgba(15,25,45,0.28);'
+        + 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-family:inherit}'
+        + '[data-theme="dark"] .az-cookie-bar{background:rgba(22,28,38,0.97);color:#e2e8f0;border-color:rgba(148,163,184,0.22)}'
+        + '.az-cookie-txt{flex:1;min-width:240px;display:flex;align-items:flex-start;gap:10px}'
+        + '.az-cookie-ico{width:20px;height:20px;flex-shrink:0;margin-top:2px;color:#007aff}'
+        + '.az-cookie-txt strong{display:block;font-size:.86rem;margin-bottom:2px}'
+        + '.az-cookie-txt p{margin:0;font-size:.76rem;line-height:1.45;opacity:.82}'
+        + '.az-cookie-txt a{color:#007aff;text-decoration:underline;font-weight:600}'
+        + '.az-cookie-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}'
+        + '.az-cookie-btn{padding:8px 13px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;border:1px solid rgba(30,36,43,0.16);background:transparent;color:inherit}'
+        + '[data-theme="dark"] .az-cookie-btn{border-color:rgba(148,163,184,0.28)}'
+        + '.az-cookie-btn--pri{background:#007aff;border-color:#007aff;color:#ffffff}'
+        + '.az-cookie-btn:hover{opacity:.9}';
+      document.head.appendChild(st);
+    }
+
+    const path = location.pathname || '';
+    const isSubDir = /\/(klassenarbeiten|deutsch-a1-c1|fuererschein|furerschein|lid|quellen|Deutsch_a1-c1)\//i.test(path);
+    const legalHref = isSubDir ? '../rechtliches.html' : './rechtliches.html';
+    const vi = getSavedLang() === 'vi';
+
+    const bar = document.createElement('div');
+    bar.id = 'azubiCookieBanner';
+    bar.className = 'az-cookie-bar';
+    bar.setAttribute('role', 'dialog');
+    bar.setAttribute('aria-label', vi ? 'Thông báo quyền riêng tư & Cookie' : 'Datenschutz- und Speicherhinweis');
+    bar.innerHTML = ''
+      + '<div class="az-cookie-txt">'
+      + '  <svg class="az-cookie-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+      + '  <div>'
+      + '    <strong>' + (vi ? 'Quyền riêng tư &amp; Bộ nhớ cục bộ (DSGVO)' : 'Datenschutz &amp; Lokaler Speicher (DSGVO)') + '</strong>'
+      + '    <p>' + (vi
+        ? 'AzubiHub chỉ dùng bộ nhớ cục bộ cần thiết (đăng nhập, tiến độ học, ghi chú) và tài nguyên hiển thị tùy chọn. Không quảng cáo, không theo dõi. '
+        : 'AzubiHub nutzt technisch notwendigen lokalen Speicher (Anmeldung, Lernstand, Notizen) sowie optionale Medien (Schriften, 3D-Sticker). Keine Werbung, kein Tracking. ')
+      + '<a href="' + legalHref + '">' + (vi ? 'Impressum &amp; Bảo mật' : 'Impressum &amp; Datenschutz') + '</a></p>'
+      + '  </div>'
+      + '</div>'
+      + '<div class="az-cookie-acts">'
+      + '  <button type="button" class="az-cookie-btn" data-consent="essential">' + (vi ? 'Chỉ cần thiết' : 'Nur Notwendig') + '</button>'
+      + '  <button type="button" class="az-cookie-btn az-cookie-btn--pri" data-consent="all">' + (vi ? 'Chấp nhận tất cả' : 'Alle akzeptieren') + '</button>'
+      + '</div>';
+
+    document.body.appendChild(bar);
+    bar.querySelectorAll('[data-consent]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const level = btn.getAttribute('data-consent') || 'essential';
+        try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ level: level, ts: Date.now() })); } catch (_) {}
+        bar.remove();
+      });
+    });
+  }
+
   function boot() {
     injectOrbs();
     syncStudyFocusMode();
@@ -498,6 +568,7 @@
     } else {
       initStandaloneFloatBar();
     }
+    initPrivacyBanner(false);
   }
 
   w.AzubiLang = {
@@ -515,7 +586,8 @@
     setLang: function (l) { applyLangImmediate(l, true); },
     getLang: getSavedLang,
     syncAccount: syncSidebarAccount,
-    syncNav: syncMainSidebarActive
+    syncNav: syncMainSidebarActive,
+    openPrivacyBanner: function () { initPrivacyBanner(true); }
   };
 
   if (document.readyState === 'loading') {
