@@ -370,6 +370,7 @@
   let stickyColor = '#FEF08A';
   let zoom = 1;
   let selectedTboxId = null;
+  let selectedImgId = null;
   let textCfg = {
     font: 'ui', // ui | serif | hand | mono
     size: 18,
@@ -1236,13 +1237,17 @@
           if (!pg) return;
           pushUndo();
           pg.images = pg.images || [];
+          const newImgId = uid('img');
           pg.images.push({
-            id: uid('img'),
+            id: newImgId,
             x: 110,
             y: 140,
-            w: 420,
+            w: 360,
+            rot: 0,
+            isSticker: false,
             src: dataUrl
           });
+          selectedImgId = newImgId;
           if (book) book.updatedAt = Date.now();
           renderTextBoxes(false);
           scheduleSave(true);
@@ -1762,7 +1767,9 @@
       }
 
       selectedTboxId = null;
+      selectedImgId = null;
       syncTextBoxSelection();
+      syncImgBoxSelection();
 
       activePointerId = e.pointerId;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2020,79 +2027,141 @@
       layer.appendChild(card);
     });
 
-    // Also render Draggable & Resizable Inserted Images on the page
+    // Also render Draggable, Resizable & Rotatable Inserted Images / Stickers on the page
+    const SVG_MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+    const SVG_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+    const SVG_ROT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
+
     (pg.images || []).forEach(function (im) {
       const box = document.createElement('div');
-      box.className = 'an-img-box';
+      box.className = 'an-img-box'
+        + (im.isSticker ? ' is-sticker' : '')
+        + (im.id === selectedImgId ? ' is-selected' : '');
+      box.setAttribute('data-img-id', im.id);
       box.style.left = im.x + 'px';
       box.style.top = im.y + 'px';
       box.style.width = (im.w || 360) + 'px';
 
       const bar = document.createElement('div');
       bar.className = 'an-img-box__bar';
-      bar.innerHTML = IC.move + '<span>Bild bewegen</span><button type="button" data-del-img="' + esc(im.id) + '" title="Bild löschen">' + IC.x + '</button>';
+      bar.innerHTML = ''
+        + '<button type="button" data-img-smaller="' + esc(im.id) + '" title="Verkleinern">' + SVG_MINUS + '</button>'
+        + '<button type="button" data-img-bigger="' + esc(im.id) + '" title="Vergrößern">' + SVG_PLUS + '</button>'
+        + '<button type="button" data-img-rot="' + esc(im.id) + '" title="Drehen (+15°)">' + SVG_ROT + '</button>'
+        + '<button type="button" data-del-img="' + esc(im.id) + '" title="Löschen">' + IC.x + '</button>';
 
       const imgEl = document.createElement('img');
       imgEl.src = im.src;
-      imgEl.alt = 'Eingefügtes Bild';
+      imgEl.alt = im.isSticker ? 'Sticker' : 'Eingefügtes Bild';
+      if (im.rot) imgEl.style.transform = 'rotate(' + im.rot + 'deg)';
 
-      const resizeHandle = document.createElement('div');
-      resizeHandle.className = 'an-img-box__resize';
-      resizeHandle.title = 'Ziehen zum Skalieren';
-
+      // Drag anywhere on the image/sticker box (except action buttons or corner handles) to reposition
       box.addEventListener('pointerdown', function (e) {
-        if (e.target.closest('[data-del-img]') || e.target === resizeHandle) return;
-        document.querySelectorAll('.an-img-box.is-selected').forEach(function (el) { el.classList.remove('is-selected'); });
-        box.classList.add('is-selected');
-        if (e.target.closest('.an-img-box__bar') || tool === 'pan') {
-          e.preventDefault();
-          const sx = e.clientX, sy = e.clientY;
-          const ox = im.x, oy = im.y;
-          function onMove(ev) {
-            im.x = Math.max(8, Math.min(PAGE_W - 80, Math.round(ox + (ev.clientX - sx) / zoom)));
-            im.y = Math.max(8, Math.min(PAGE_H - 80, Math.round(oy + (ev.clientY - sy) / zoom)));
-            box.style.left = im.x + 'px';
-            box.style.top = im.y + 'px';
-          }
-          function onUp() {
-            w.removeEventListener('pointermove', onMove);
-            w.removeEventListener('pointerup', onUp);
-            scheduleSave();
-          }
-          w.addEventListener('pointermove', onMove);
-          w.addEventListener('pointerup', onUp);
-        }
-      });
-
-      resizeHandle.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button') || e.target.closest('.an-img-box__resize')) return;
         e.preventDefault();
         e.stopPropagation();
-        const sx = e.clientX;
-        const ow = im.w || 360;
+        selectedImgId = im.id;
+        selectedTboxId = null;
+        syncTextBoxSelection();
+        syncImgBoxSelection();
+        const sx = e.clientX, sy = e.clientY;
+        const ox = im.x, oy = im.y;
+        let moved = false;
         function onMove(ev) {
-          im.w = Math.max(90, Math.min(PAGE_W - 24, Math.round(ow + (ev.clientX - sx) / zoom)));
-          box.style.width = im.w + 'px';
+          const dx = (ev.clientX - sx) / zoom;
+          const dy = (ev.clientY - sy) / zoom;
+          if (!moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+            pushUndo();
+            moved = true;
+          }
+          im.x = Math.max(0, Math.min(PAGE_W - 24, Math.round(ox + dx)));
+          im.y = Math.max(0, Math.min(PAGE_H - 24, Math.round(oy + dy)));
+          box.style.left = im.x + 'px';
+          box.style.top = im.y + 'px';
         }
         function onUp() {
           w.removeEventListener('pointermove', onMove);
           w.removeEventListener('pointerup', onUp);
-          scheduleSave();
+          w.removeEventListener('pointercancel', onUp);
+          if (moved) scheduleSave();
         }
         w.addEventListener('pointermove', onMove);
         w.addEventListener('pointerup', onUp);
+        w.addEventListener('pointercancel', onUp);
       });
 
+      // 4 corner resize handles (nw, ne, sw, se)
+      ['nw', 'ne', 'sw', 'se'].forEach(function (corner) {
+        const handle = document.createElement('div');
+        handle.className = 'an-img-box__resize an-img-box__resize--' + corner;
+        handle.title = 'Ziehen zum Skalieren';
+        handle.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          selectedImgId = im.id;
+          syncImgBoxSelection();
+          pushUndo();
+          const sx = e.clientX;
+          const ox = im.x;
+          const ow = im.w || 360;
+          const fromLeft = corner === 'nw' || corner === 'sw';
+          function onMove(ev) {
+            const dx = (ev.clientX - sx) / zoom;
+            const rawW = fromLeft ? (ow - dx) : (ow + dx);
+            const nextW = Math.max(36, Math.min(PAGE_W - 16, Math.round(rawW)));
+            if (fromLeft) {
+              im.x = Math.max(0, Math.round(ox + (ow - nextW)));
+              box.style.left = im.x + 'px';
+            }
+            im.w = nextW;
+            box.style.width = im.w + 'px';
+          }
+          function onUp() {
+            w.removeEventListener('pointermove', onMove);
+            w.removeEventListener('pointerup', onUp);
+            w.removeEventListener('pointercancel', onUp);
+            scheduleSave();
+          }
+          w.addEventListener('pointermove', onMove);
+          w.addEventListener('pointerup', onUp);
+          w.addEventListener('pointercancel', onUp);
+        });
+        box.appendChild(handle);
+      });
+
+      // Quick +/-/rotate/delete buttons on floating mini bar
+      bar.querySelector('[data-img-smaller]').addEventListener('click', function (e) {
+        e.stopPropagation();
+        pushUndo();
+        im.w = Math.max(36, Math.round((im.w || 140) - 24));
+        box.style.width = im.w + 'px';
+        scheduleSave();
+      });
+      bar.querySelector('[data-img-bigger]').addEventListener('click', function (e) {
+        e.stopPropagation();
+        pushUndo();
+        im.w = Math.min(PAGE_W - 16, Math.round((im.w || 140) + 24));
+        box.style.width = im.w + 'px';
+        scheduleSave();
+      });
+      bar.querySelector('[data-img-rot]').addEventListener('click', function (e) {
+        e.stopPropagation();
+        pushUndo();
+        im.rot = ((im.rot || 0) + 15) % 360;
+        imgEl.style.transform = im.rot ? ('rotate(' + im.rot + 'deg)') : '';
+        scheduleSave();
+      });
       bar.querySelector('[data-del-img]').addEventListener('click', function (e) {
         e.stopPropagation();
         pushUndo();
         pg.images = (pg.images || []).filter(function (item) { return item.id !== im.id; });
+        if (selectedImgId === im.id) selectedImgId = null;
         renderTextBoxes(false);
         scheduleSave();
       });
 
       box.appendChild(bar);
       box.appendChild(imgEl);
-      box.appendChild(resizeHandle);
       layer.appendChild(box);
     });
 
@@ -2122,6 +2191,12 @@
       el.classList.toggle('is-selected', el.getAttribute('data-tb') === selectedTboxId);
     });
     syncTextBarUI();
+  }
+
+  function syncImgBoxSelection() {
+    document.querySelectorAll('#anTextLayer .an-img-box').forEach(function (el) {
+      el.classList.toggle('is-selected', el.getAttribute('data-img-id') === selectedImgId);
+    });
   }
 
   function syncTextBarUI() {
@@ -2258,7 +2333,17 @@
       if (loaded) {
         const wPx = im.w || 260;
         const hPx = wPx * ((loaded.height || 1) / (loaded.width || 1));
-        ctx.drawImage(loaded, im.x || 80, im.y || 120, wPx, hPx);
+        const xPx = im.x || 80;
+        const yPx = im.y || 120;
+        if (im.rot) {
+          ctx.save();
+          ctx.translate(xPx + wPx / 2, yPx + hPx / 2);
+          ctx.rotate((im.rot * Math.PI) / 180);
+          ctx.drawImage(loaded, -wPx / 2, -hPx / 2, wPx, hPx);
+          ctx.restore();
+        } else {
+          ctx.drawImage(loaded, xPx, yPx, wPx, hPx);
+        }
       }
     }
 
@@ -3822,13 +3907,18 @@
     pushUndo();
     pg.images = pg.images || [];
     const offset = (pg.images.length % 5) * 28;
+    const newId = uid('im');
     pg.images.push({
-      id: uid('im'),
+      id: newId,
       src: item.src,
       x: 220 + offset,
       y: 180 + offset,
-      w: item.w || 120
+      w: item.w || 120,
+      rot: 0,
+      isSticker: true
     });
+    selectedImgId = newId;
+    selectedTboxId = null;
     if (book) book.updatedAt = Date.now();
     saveRecentSticker(item);
     renderTextBoxes(false);
