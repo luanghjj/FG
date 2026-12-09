@@ -2722,10 +2722,10 @@
     'ihk-sommer-2025': {
       id: 'ihk-sommer-2025',
       group: 'abschluss',
-      title: 'IHK Abschlussprüfung Sommer 2025 · Nr. 6132',
+      title: 'Prüfungssimulation · Übungssatz S25 (Produktion & Service)',
       subtitle: 'Gäste empfangen, beraten & Speisen/Getränke herstellen (8 Aufgaben · 80 Punkte)',
       durationMinutes: 90,
-      badge: 'IHK Sommer 2025',
+      badge: 'Übung · S25',
       questions: [
         cloneBankQuestion('lf1-q3', 1, {
           id: 's25-q1',
@@ -2851,10 +2851,10 @@
     'ihk-winter-2024': {
       id: 'ihk-winter-2024',
       group: 'abschluss',
-      title: 'IHK Abschlussprüfung Winter 2024/25 · Nr. 6132',
+      title: 'Prüfungssimulation · Übungssatz W24/25 (Produktion & Service)',
       subtitle: 'Frühstücksservice, Buffet, Textilpflege & Klassisches Anrichten (8 Aufgaben · 80 Punkte)',
       durationMinutes: 90,
-      badge: 'IHK Winter 2024/25',
+      badge: 'Übung · W24/25',
       questions: [
         {
           id: 'w24-q1',
@@ -2896,7 +2896,7 @@
             'a) 5 bước làm Rührei: 1. Đập từng quả trứng ra chén nhỏ kiểm tra rồi cho vào tô; 2. Thêm chút sữa/kem tươi, muối tiêu và đánh đều; 3. Đun chảy bơ trong chảo chống dính ở lửa vừa; 4. Đổ trứng vào, dùng phới đẩy nhẹ từ đáy chảo ở lửa nhỏ để trứng kết đông mềm mịn; 5. Lấy ra ngay khi trứng còn sánh ẩm và rắc hành lá (Schnittlauch).\n' +
             'b) 4 quy tắc Produkthygiene với trứng: 1. Bảo quản lạnh +5 đến +7 °C và kiểm tra MHD; 2. Loại bỏ trứng nứt/bẩn, không đặt vỉ giấy trứng lên bàn bếp sạch; 3. Chế biến ngay sau khi đập và nấu đạt ≥ +72 °C; 4. Rửa sạch và khử trùng ngay dụng cụ/tay sau khi tiếp xúc trứng sống.',
           explanation: {
-            whyCorrect: 'Khớp hoàn toàn với câu 1 & câu 2 trong đề thi thật IHK Winter 2024/25.',
+            whyCorrect: 'Khớp hoàn toàn với câu 1 & câu 2 trong bộ đề mô phỏng W24/25.',
             whyWrong: 'Để lửa quá to làm trứng bị khô cứng và tách nước trên quầy Buffet.',
             keyTakeaway: 'Bí quyết Rührei chuẩn IHK: Đập riêng từng quả + Lửa nhỏ (sanfte Hitze) + Lấy ra khi còn sánh mịn (saftig-cremig)!'
           }
@@ -2956,7 +2956,7 @@
             'b) Bäckerei Frisch rẻ hơn 3,00 €/ngày → Trong 30 ngày tiết kiệm được 90,00 €.\n' +
             'c) 3 tiêu chí phi giá cả: 1. Chất lượng độ giòn/tươi ngon của bánh; 2. Độ đúng giờ tuyệt đối vào sáng sớm trước giờ mở Buffet; 3. Sự đa dạng chủng loại (bánh nguyên cám, bánh không Gluten).',
           explanation: {
-            whyCorrect: 'Mô phỏng chính xác bài toán so sánh báo giá Bäckerei trong đề thi thật IHK Winter 2024/25.',
+            whyCorrect: 'Mô phỏng chính xác bài toán so sánh báo giá Bäckerei trong bộ đề luyện tập W24/25.',
             whyWrong: 'Chỉ nhìn đơn giá 0,29 € < 0,32 € mà quên cộng phí giao hàng cố định mỗi ngày.',
             keyTakeaway: 'Khi so sánh báo giá (Angebotsvergleich): Luôn tính Einstandspreis = (Menge × Einzelpreis) - Rabatt + Bezugskosten (Fracht/Verpackung)!'
           }
@@ -3017,7 +3017,7 @@
             '-Lý do: Ngoại lệ „begleitetes Trinken“ (uống bia/vang khi có cha mẹ đi cùng) chỉ áp dụng cho thanh thiếu niên từ đủ 14 tuổi (14–15 tuổi). Dưới 14 tuổi là trẻ em (Kinder), bị cấm rượu bia tuyệt đối kể cả khi bố mẹ đồng ý!\n' +
             'Cách xử lý: Lịch sự giải thích quy định pháp luật và gợi ý đồ uống không cồn thay thế (Radler không cồn, nước nho pha khoáng).',
           explanation: {
-            whyCorrect: 'Đây chính là câu hỏi bẫy cực hay ở cuối đề thi thật IHK Winter 2024/25.',
+            whyCorrect: 'Đây chính là câu hỏi bẫy cực hay ở cuối bộ đề luyện tập W24/25.',
             whyWrong: 'Nhiều thí sinh thấy „có bố mẹ đi cùng“ ở Tình huống B nên trả lời „Được phép“ mà quên mất cậu bé mới 12 tuổi (< 14 tuổi)!',
             keyTakeaway: 'Cảnh giác bẫy IHK: Đi cùng bố mẹ nhưng DƯỚI 14 tuổi (vd: 12 hoặc 13 tuổi) → Vẫn CẤM TUYỆT ĐỐI mọi đồ uống có cồn!'
           }
@@ -3031,10 +3031,10 @@
     'ihk-sommer-2024': {
       id: 'ihk-sommer-2024',
       group: 'abschluss',
-      title: 'IHK Abschlussprüfung Sommer 2024 · Nr. 6132',
+      title: 'Prüfungssimulation · Übungssatz S24 (Produktion & Service)',
       subtitle: 'Frühdienst, Lammrücken, Gurkensalat, Kaffee & Schankverlust (8 Aufgaben · 80 Punkte)',
       durationMinutes: 90,
-      badge: 'IHK Sommer 2024',
+      badge: 'Übung · S24',
       questions: [
         {
           id: 's24-q1',
@@ -3081,7 +3081,7 @@
             '7. Khởi động máy pha cà phê, kiểm tra tủ mát đồ uống và chuẩn bị chanh/sữa tại quầy.\n' +
             '8. Kiểm tra sổ đặt bàn, đặt biển „Reserviert“, nạp tiền lẻ vào máy thu ngân và trao đổi nhanh với bếp về món đặc biệt trong ngày.',
           explanation: {
-            whyCorrect: 'Trả lời đầy đủ, có trình tự logic cho Câu 1 của đề thi thật IHK Sommer 2024.',
+            whyCorrect: 'Trả lời đầy đủ, có trình tự logic cho Câu 1 của bộ đề luyện tập S24.',
             whyWrong: 'Liệt kê trùng lặp 1 ý (ví dụ: lau dao, lau dĩa, lau thìa tính thành 3 ý) thay vì bao quát từ phòng ăn → bàn ăn → quầy bar → sổ đặt bàn.',
             keyTakeaway: 'Trình tự chuẩn Frühdienst: Raum (Phòng/Đèn/Khí) → Möbel & Wäsche (Bàn ghế/Khăn) → Gedeck & Menage (Dao dĩa/Ly/Hoa) → Theke & Kasse (Máy cà phê/Đặt bàn)!'
           }
@@ -3123,10 +3123,10 @@
     'ihk-winter-2023': {
       id: 'ihk-winter-2023',
       group: 'abschluss',
-      title: 'IHK Abschlussprüfung Winter 2023/24 · Nr. 6132',
+      title: 'Prüfungssimulation · Übungssatz W23/24 (Produktion & Service)',
       subtitle: 'Hygienebereiche, Obstsalat-Kalkulation, Convenience, Getränkekarte & Mobbing (8 Aufgaben · 80 Punkte)',
       durationMinutes: 90,
-      badge: 'IHK Winter 2023/24',
+      badge: 'Übung · W23/24',
       questions: [
         cloneBankQuestion('lf1-q3', 1, {
           id: 'w23-q1',
@@ -3169,10 +3169,10 @@
     'ihk-zwischenpruefung': {
       id: 'ihk-zwischenpruefung',
       group: 'zp',
-      title: 'IHK Zwischenprüfung / GAP Teil 1 · GastroAusbV 2022',
+      title: 'Prüfungssimulation · Zwischenprüfung (GastroAusbV 2022)',
       subtitle: 'Wirtschaftsdienst, Wareneingang, Küchenhygiene, Eier/Kartoffeln & Grundservice (7 Aufgaben · 70 Punkte)',
       durationMinutes: 60,
-      badge: 'IHK Zwischenprüfung',
+      badge: 'Übung · ZP',
       questions: [
         cloneBankQuestion('lf1-q2', 1, { title: 'Aufgabe 1: Arbeitssicherheit & Persönliche Schutzausrüstung (PSA)' }),
         cloneBankQuestion('lf2-q1', 2, { title: 'Aufgabe 2: Wareneingangskontrolle (6 Schritte) & HACCP-Kühltemperaturen' }),
@@ -3190,10 +3190,10 @@
     'ihk-wiso-abschluss': {
       id: 'ihk-wiso-abschluss',
       group: 'abschluss',
-      title: 'IHK WiSo-Abschlussprüfung · Wirtschafts- und Sozialkunde',
+      title: 'Prüfungssimulation · WiSo (Wirtschafts- und Sozialkunde)',
       subtitle: 'BBiG, Kündigungsschutz, JArbSchG, MuSchG, 5 Säulen SV, Lohnabrechnung & Tarifrecht (6 Aufgaben · 60 Punkte)',
       durationMinutes: 60,
-      badge: 'IHK WiSo',
+      badge: 'Übung · WiSo',
       questions: [
         cloneBankQuestion('lf1-q1', 1, { title: 'Aufgabe 1: Pflichten von Azubi (§ 13 BBiG) und Ausbildendem (§ 14 BBiG)' }),
         cloneBankQuestion('wiko-q1', 2, { title: 'Aufgabe 2: Probezeit & Kündigungsschutz im Ausbildungsverhältnis (§ 20 & § 22 BBiG)' }),
