@@ -1,5 +1,5 @@
 /* ==========================================================================
-   AzubiNotes · GoodNotes-style Study Notebook Engine for AzubiHub
+   AzubiNotes · AzubiNotes Study Notebook Engine for AzubiHub
    Pure Vanilla JS · IndexedDB + Canvas + TextBox + Quick Translate + Calc
    ========================================================================== */
 (function (w) {
@@ -733,7 +733,7 @@
     });
   }
 
-  /* ===== 18 GoodNotes-style Paper, Study & Digital Planner Templates ===== */
+  /* ===== 18 AzubiNotes Paper, Study & Digital Planner Templates ===== */
   const PAPER_TEMPLATES = [
     { id: 'lined', group: 'basic', name: 'Liniert (Standard)', sub: 'Liniert mit Rand' },
     { id: 'lined-wide', group: 'basic', name: 'Liniert (Breit)', sub: 'Großer Zeilenabstand' },
@@ -755,7 +755,7 @@
     { id: 'focus', group: 'planner', name: 'Fokus / ADHD Planer', sub: 'Brain Dump · Pomodoro · Top 3' }
   ];
 
-  /* ===== GoodNotes 6 Covers & Whiteboard Templates ===== */
+  /* ===== AzubiNotes Covers & Whiteboard Templates ===== */
   const COVER_COLORS = [
     { id: '#38BDF8', name: 'Himmelblau' },
     { id: '#F472B6', name: 'Sakura Pink' },
@@ -2841,7 +2841,7 @@
       sw.classList.toggle('is-active', sw.getAttribute('data-color') === penColor);
     });
 
-    // Morph the GoodNotes Floating Contextual Pill based on active tool
+    // Morph the AzubiNotes Floating Contextual Pill based on active tool
     const pillMap = {
       pen: 'anPillPen',
       highlighter: 'anPillHighlight',
@@ -3696,7 +3696,7 @@
     const tplBtn = document.getElementById('anOpenTplGallery');
     if (tplBtn) tplBtn.addEventListener('click', openTemplateGalleryModal);
 
-    // ===== GoodNotes 6 Popovers: Add Page & Share/Export =====
+    // ===== AzubiNotes Popovers: Add Page & Share/Export =====
     let addPagePos = 'after'; // 'before' | 'after' | 'last'
     const addPopBtn = document.getElementById('anToggleAddPagePop');
     const addPop = document.getElementById('anAddPagePop');
@@ -4361,7 +4361,7 @@
     setTxt('#anTrInsert', 'In Notiz einfügen', 'Chèn vào Note');
     setTxt('#anCalcInsert', 'Ergebnis in Notiz einfügen', 'Chèn kết quả vào Note');
     setTxt('#anAccMenu .an-acc-title', 'Zubehör', 'Phụ kiện');
-    // GoodNotes 6 Popovers (Add Page & Share/Export)
+    // AzubiNotes Popovers (Add Page & Share/Export)
     setTxt('#anAddPopTitle', 'Seite hinzufügen', 'Thêm trang');
     setTxt('#anAddPosBefore', 'Davor', 'Trước');
     setTxt('#anAddPosAfter', 'Danach', 'Sau');
@@ -4399,7 +4399,7 @@
     setTxt('#anAddCustomStickerLbl', 'Eigenes Bild als Sticker hinzufügen', 'Thêm ảnh của bạn làm sticker');
   }
 
-  /* ===== GoodNotes 6 Sticker Library (Studium Badges, Washi Tape, Fluent 3D Cute, Custom) ===== */
+  /* ===== AzubiNotes Sticker Library (Studium Badges, Washi Tape, Fluent 3D Cute, Custom) ===== */
   function makeBadgeSvgUrl(label, bg, fg, border) {
     const s = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="84" viewBox="0 0 240 84">'
       + '<rect x="4" y="4" width="232" height="76" rx="22" fill="' + bg + '" stroke="' + border + '" stroke-width="4"/>'
@@ -4586,7 +4586,7 @@
     }
   }
 
-  /* ===== Page Thumbnails Left Rail (GoodNotes / Slides View) ===== */
+  /* ===== Page Thumbnails Left Rail (AzubiNotes / Slides View) ===== */
   function buildMiniStrokesSvg(pg) {
     const strokes = (pg && pg.strokes) || [];
     const texts = (pg && pg.textBoxes) || [];

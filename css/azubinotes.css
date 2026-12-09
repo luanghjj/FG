@@ -505,7 +505,7 @@ svg { display: block; flex-shrink: 0; }
 .an-book__del:hover { color: var(--bad); background: var(--bad-soft); }
 .an-book__del svg { width: 14px; height: 14px; }
 
-/* ===== FULLSCREEN GOODNOTES 6 EDITOR ===== */
+/* ===== FULLSCREEN AzubiNotes EDITOR ===== */
 .an-editor {
   position: fixed;
   inset: 0;
@@ -521,7 +521,7 @@ svg { display: block; flex-shrink: 0; }
 }
 .an-editor.is-open { display: flex; }
 
-/* Tier 1: GoodNotes Document Tab Strip */
+/* Tier 1: AzubiNotes Document Tab Strip */
 .an-gn-tabs {
   background: #1f4f94;
   color: rgba(255, 255, 255, 0.92);
@@ -591,7 +591,7 @@ html[data-theme="dark"] .an-gn-doctab { background: #163361; }
   margin-left: auto;
 }
 
-/* Tier 2: GoodNotes Main Iconic Toolbar */
+/* Tier 2: AzubiNotes Main Iconic Toolbar */
 .an-gn-bar {
   background: #2b61b0;
   color: #ffffff;
@@ -640,7 +640,7 @@ html[data-theme="dark"] .an-gn-bar { background: #163361; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-/* Floating Contextual Pill (Hovers cleanly right below the GoodNotes bar) */
+/* Floating Contextual Pill (Hovers cleanly right below the AzubiNotes bar) */
 .an-pill-dock {
   position: absolute;
   top: 10px;
@@ -1105,7 +1105,7 @@ html[data-theme="dark"] .an-pill-btn.is-active { color: #6cb4ff; }
   -webkit-touch-callout: none;
 }
 
-/* Paper Templates (10 GoodNotes-style Standard & Study Templates) */
+/* Paper Templates (10 AzubiNotes Standard & Study Templates) */
 .an-page-wrap[data-paper="lined"] {
   background-image:
     linear-gradient(to right, rgba(220, 38, 38, 0.24) 1px, transparent 1px),
@@ -1589,7 +1589,7 @@ body:has(.an-editor.is-open) #cirrelFloatBar { display: none !important; }
   }
 }
 
-/* ===== GoodNotes 6 Popovers (Add Page & Share/Export) ===== */
+/* ===== AzubiNotes Popovers (Add Page & Share/Export) ===== */
 .an-gn-pop {
   position: fixed;
   top: 96px;
@@ -2001,7 +2001,7 @@ html[data-theme="dark"] .an-split-divider::after { background: rgba(255, 255, 25
 .an-workspace.is-split .an-split-divider { display: block; }
 .an-workspace.is-resizing iframe { pointer-events: none; }
 
-/* Source Thema Chip in GoodNotes Tab Strip */
+/* Source Thema Chip in AzubiNotes Tab Strip */
 .an-ed-source {
   display: inline-flex;
   align-items: center;
@@ -2025,7 +2025,7 @@ body.is-embed .an-shell,
 body.is-embed #cirrelFloatBar { display: none !important; }
 body.is-embed .an-gn-home { display: none !important; }
 
-/* ===== Page Thumbnails Sidebar (GoodNotes / Slides Left Rail) ===== */
+/* ===== Page Thumbnails Sidebar (AzubiNotes / Slides Left Rail) ===== */
 .an-thumb-rail {
   display: none;
   flex-direction: column;

@@ -62,13 +62,17 @@
   </div>
 </header>
 
-<!-- ===== SHELF CONTENT (CLEAN GOODNOTES-STYLE HOME) ===== -->
+<!-- ===== SHELF CONTENT (CLEAN AzubiNotes HOME) ===== -->
 <main class="an-shell">
   <!-- Year tabs -->
   <nav class="an-year-bar" id="anYearBar" aria-label="Lehrjahr auswählen"></nav>
 
   <!-- Dynamic Fach Grid / Notebook Grid -->
   <section id="anShelfContent"></section>
+
+  <footer style="margin-top:36px;padding:14px 0 24px;text-align:center;font-size:.78rem;opacity:.68">
+    <a href="./rechtliches.html" style="color:inherit;text-decoration:none">Impressum · Datenschutz (DSGVO) · Lizenzen</a>
+  </footer>
 </main>
 
 <!-- Off-screen file inputs (separated for iOS Safari: Photos vs Files/PDF) -->
@@ -81,9 +85,9 @@
 <input type="file" id="anFileInputAddPageFile" accept="application/pdf,.pdf,image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 <input type="file" id="anFileInputCustomSticker" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 
-<!-- ===== FULLSCREEN GOODNOTES 6 EDITOR ===== -->
+<!-- ===== FULLSCREEN AzubiNotes EDITOR ===== -->
 <div class="an-editor" id="anEditor" role="dialog" aria-label="AzubiNotes Editor">
-  <!-- Tier 1: GoodNotes Document Tab Strip -->
+  <!-- Tier 1: AzubiNotes Document Tab Strip -->
   <div class="an-gn-tabs">
     <button type="button" class="an-gn-home" id="anEdBack" title="Zurück zur Übersicht" aria-label="Übersicht">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
@@ -99,7 +103,7 @@
     <span class="an-ed-save" id="anSaveStatus">Gespeichert</span>
   </div>
 
-  <!-- Tier 2: GoodNotes Iconic Center Bar -->
+  <!-- Tier 2: AzubiNotes Iconic Center Bar -->
   <div class="an-gn-bar">
     <!-- Left utilities -->
     <div class="an-gn-group">
@@ -117,7 +121,7 @@
       </button>
     </div>
 
-    <!-- Center iconic tools (GoodNotes 6 layout) -->
+    <!-- Center iconic tools (AzubiNotes layout) -->
     <div class="an-gn-group">
       <button type="button" class="an-gn-icon" data-tool="pan" title="Verschieben / Auswählen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2"/><path d="M17 4h2a1 1 0 0 1 1 1v2"/><path d="M20 17v2a1 1 0 0 1-1 1h-2"/><path d="M7 20H5a1 1 0 0 1-1-1v-2"/><path d="m11 11 7 3-3 1-1 3-3-7Z"/></svg>
@@ -170,7 +174,7 @@
       </button>
     </div>
 
-    <!-- Right utilities (GoodNotes 6: Add Page, Share & Export, Clear) -->
+    <!-- Right utilities (AzubiNotes: Add Page, Share & Export, Clear) -->
     <div class="an-gn-group">
       <button type="button" class="an-gn-icon" id="anToggleAddPagePop" title="Seite hinzufügen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
@@ -282,7 +286,7 @@
         <button type="button" class="an-pill-btn" data-eraser-size="36" title="Groß"><span class="an-eraser-dot" style="width:24px;height:24px"></span></button>
       </div>
 
-      <!-- 4. Text Pill (GoodNotes Style) -->
+      <!-- 4. Text Pill (AzubiNotes Style) -->
       <div class="an-pill" id="anPillText">
         <input type="color" id="anTextColor" class="an-color-picker" value="#0F172A" title="Textfarbe">
         <select id="anFontSize" class="an-select" style="height:28px;border-radius:999px">
@@ -302,7 +306,7 @@
         <button type="button" class="an-pill-btn" id="anFontItalic" title="Kursiv"><em>I</em></button>
       </div>
 
-      <!-- 5. Shapes Pill (GoodNotes Auto-Shapes) -->
+      <!-- 5. Shapes Pill (AzubiNotes Auto-Shapes) -->
       <div class="an-pill" id="anPillShape">
         <button type="button" class="an-pill-btn is-active" data-shape="line" title="Linie">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="19" x2="19" y2="5"/></svg>
@@ -325,7 +329,7 @@
         <button type="button" class="an-swatch" data-color="#1E293B" style="background:#1E293B" title="Schwarz"></button>
       </div>
 
-      <!-- 6. Sticky Notes Pill (GoodNotes Pastel Palette) -->
+      <!-- 6. Sticky Notes Pill (AzubiNotes Pastel Palette) -->
       <div class="an-pill" id="anPillSticky">
         <button type="button" class="an-sticky-swatch" data-sticky-color="#FECACA" style="background:#FECACA" title="Rosa"></button>
         <button type="button" class="an-sticky-swatch" data-sticky-color="#FED7AA" style="background:#FED7AA" title="Apricot"></button>
@@ -350,7 +354,7 @@
     </div>
   </div>
 
-  <!-- GoodNotes 6 Popover: Stickers & Elements (Ảnh dán) -->
+  <!-- AzubiNotes Popover: Stickers & Elements (Ảnh dán) -->
   <div class="an-gn-pop an-gn-pop--sticker" id="anStickerPop" role="dialog" aria-label="Sticker">
     <div class="an-gn-pop__title" id="anStickerTitle">Sticker</div>
     <div class="an-gn-seg an-gn-seg--4" id="anStickerTabs" role="tablist">
@@ -366,7 +370,7 @@
     </button>
   </div>
 
-  <!-- GoodNotes 6 Popover: Add Page (Seite hinzufügen) -->
+  <!-- AzubiNotes Popover: Add Page (Seite hinzufügen) -->
   <div class="an-gn-pop an-gn-pop--add" id="anAddPagePop" role="dialog" aria-label="Seite hinzufügen">
     <div class="an-gn-pop__caret"></div>
     <div class="an-gn-pop__title" id="anAddPopTitle">Seite hinzufügen</div>
@@ -415,7 +419,7 @@
     </div>
   </div>
 
-  <!-- GoodNotes 6 Popover: Share & Export (Teilen & Exportieren) -->
+  <!-- AzubiNotes Popover: Share & Export (Teilen & Exportieren) -->
   <div class="an-gn-pop an-gn-pop--share" id="anSharePop" role="dialog" aria-label="Teilen und Exportieren">
     <div class="an-gn-pop__caret"></div>
     <div class="an-gn-pop__title" id="anSharePopTitle">Teilen &amp; Exportieren</div>

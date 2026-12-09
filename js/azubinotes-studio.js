@@ -1,6 +1,6 @@
 /* ==========================================================================
    AzubiNotes Studio Companion:
-   - GoodNotes 6 "+ Neu" Popover
+   - AzubiNotes "+ Neu" Popover
    - Text Document Editor (Aa, Table, Image, Audio, Print/PDF)
    - Flashcards Study Set (3D Flip, DE Audio, CSV/TSV Import + Preview + Export)
    - Floating Quick Audio Recorder Pill (MediaRecorder + Live Transcript)
@@ -61,7 +61,7 @@
   }
 
   /* ========================================================================
-     1. GOODNOTES 6 "+ NEU" POPOVER MENU (Screenshot 1)
+     1. AzubiNotes "+ NEU" POPOVER MENU (Screenshot 1)
      ======================================================================== */
   let newMenuEl = null;
 
