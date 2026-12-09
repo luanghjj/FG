@@ -1,5 +1,5 @@
 /* Service Worker – AzubiHub (App Shell precache + Runtime cache-on-visit) */
-const CACHE = 'azubihub-v265';
+const CACHE = 'azubihub-v266';
 const RUNTIME_CACHE = 'azubihub-runtime-v16';
 
 // Chỉ Precache phần App Shell cốt lõi của index.html để cài đặt nhanh,
@@ -17,11 +17,13 @@ const PRECACHE = [
   './css/elite-theme.css',
   './css/cirrel-theme.css',
   './css/azubinotes.css',
+  './css/azubinotes-studio.css',
   './css/berichtsheft.css',
   './css/study-overlay.css',
   './css/admin-v2.css',
   './js/cirrel-shell.js',
   './js/azubinotes.js',
+  './js/azubinotes-studio.js',
   './js/berichtsheft.js',
   './js/study-overlay.js',
   './js/admin-v2.js',

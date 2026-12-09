@@ -15,8 +15,26 @@
   const CLAIM_KEY = STATE_KEY + '::claim';
   const PLAYER_LS_KEY = 'learn_player_name';
   const GUEST_SCOPE = 'guest';
-  const PAGE_W = 794;
-  const PAGE_H = 1123;
+  let PAGE_W = 794;
+  let PAGE_H = 1123;
+
+  function syncPageDimsForBook(book) {
+    if (book && book.kind === 'whiteboard') {
+      PAGE_W = 1400;
+      PAGE_H = 880;
+    } else if (book && book.orientation === 'landscape') {
+      PAGE_W = 1123;
+      PAGE_H = 794;
+    } else {
+      PAGE_W = 794;
+      PAGE_H = 1123;
+    }
+    const wrap = document.getElementById('anPageWrap');
+    if (wrap) {
+      wrap.style.width = PAGE_W + 'px';
+      wrap.style.height = PAGE_H + 'px';
+    }
+  }
 
   /* ===== Monochrome Inline Feather SVGs (strictly currentColor) ===== */
   function svg(paths, size) {
@@ -554,31 +572,72 @@
       + '</div>'
       + '<div class="an-sec-actions">'
       + '<button type="button" class="an-btn" id="anImportFileBook">' + IC.file + '<span>PDF / Bild importieren</span></button>'
-      + '<button type="button" class="an-btn an-btn--primary" id="anNewBookBtn">' + IC.plus + '<span>Neues Notizbuch</span></button>'
+      + '<button type="button" class="an-btn an-btn--primary" id="anNewBookBtn">' + IC.plus + '<span>Neu</span></button>'
       + '</div></div>';
 
     if (!books.length) {
       html += '<div class="an-empty">'
         + IC.book
-        + '<strong>Noch keine Notizbücher in ' + esc(fach.code) + '</strong>'
-        + '<p style="font-size:.84rem;max-width:420px">Klicke auf „Neues Notizbuch“, um handschriftlich zu schreiben, Text einzugeben oder ein PDF/Bild direkt zu annotieren.</p>'
-        + '<button type="button" class="an-btn an-btn--primary" id="anEmptyNewBook">' + IC.plus + '<span>Erstes Notizbuch erstellen</span></button>'
+        + '<strong>Noch keine Einträge in ' + esc(fach.code) + '</strong>'
+        + '<p style="font-size:.84rem;max-width:440px">Klicke auf „+ Neu“, um ein Notizbuch, Whiteboard, Text-Dokument oder ein Lernkarten-Set (CSV) zu erstellen.</p>'
+        + '<button type="button" class="an-btn an-btn--primary" id="anEmptyNewBook">' + IC.plus + '<span>Erstes Dokument erstellen</span></button>'
         + '</div>';
     } else {
       html += '<div class="an-book-grid">';
       books.forEach(function (b) {
-        const pCount = (b.pages || []).length;
-        const firstPaper = (b.pages && b.pages[0] && b.pages[0].paper) ? b.pages[0].paper : 'lined';
+        const kind = b.kind || 'notebook';
+        let coverHtml = '';
+        let metaText = '';
+        if (kind === 'textdoc') {
+          const words = String((b.docHtml || '').replace(/<[^>]+>/g, ' ')).trim().split(/\s+/).filter(Boolean).length;
+          coverHtml = '<div class="an-book__cover an-book__cover--doc">'
+            + '<div class="an-book__cover-paper" style="padding:10px;background:#ffffff">'
+            + '<div style="font-size:.66rem;font-weight:800;color:#0f172a;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(b.title) + '</div>'
+            + '<div style="height:4px;width:85%;background:#cbd5e1;border-radius:3px;margin-bottom:4px"></div>'
+            + '<div style="height:4px;width:72%;background:#e2e8f0;border-radius:3px;margin-bottom:4px"></div>'
+            + '<div style="height:4px;width:90%;background:#e2e8f0;border-radius:3px;margin-bottom:8px"></div>'
+            + '<div style="height:4px;width:64%;background:#cbd5e1;border-radius:3px"></div>'
+            + '<span class="an-kind-badge">Text-Doc</span>'
+            + '</div></div>';
+          metaText = 'Text-Dokument · ' + words + ' Wörter';
+        } else if (kind === 'deck') {
+          const cCount = (b.cards || []).length;
+          const mastered = (b.cards || []).filter(function (c) { return (c.box || 0) >= 2; }).length;
+          coverHtml = '<div class="an-book__cover an-book__cover--deck">'
+            + '<div class="an-book__cover-paper" style="padding:10px;background:linear-gradient(135deg,#eff6ff,#f5f3ff);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">'
+            + '<div style="font-size:1.3rem;font-weight:800;color:#2563eb;line-height:1">' + cCount + '</div>'
+            + '<div style="font-size:.62rem;font-weight:700;color:#475569;margin-top:3px">Lernkarten</div>'
+            + '<span class="an-kind-badge an-kind-badge--deck">CSV · Karten</span>'
+            + '</div></div>';
+          metaText = cCount + ' Karten · ' + mastered + ' gewusst';
+        } else if (kind === 'whiteboard') {
+          const firstPg = (b.pages && b.pages[0]) ? b.pages[0] : {};
+          coverHtml = '<div class="an-book__cover an-book__cover--wb">'
+            + '<div class="an-book__cover-paper" style="padding:0;overflow:hidden;position:relative">'
+            + whiteboardThumbSvg(firstPg.paper || 'wb-blank', firstPg.paperTheme || 'classic')
+            + '<span class="an-kind-badge an-kind-badge--wb">Whiteboard</span>'
+            + '</div></div>';
+          metaText = 'Whiteboard · ' + esc(whiteboardLabel(firstPg.paper || 'wb-blank'));
+        } else {
+          const pCount = (b.pages || []).length;
+          const firstPg = (b.pages && b.pages[0]) ? b.pages[0] : {};
+          const firstPaper = firstPg.paper || 'lined';
+          const firstTheme = firstPg.paperTheme || 'classic';
+          const hasCover = b.showCover !== false && b.cover;
+          coverHtml = '<div class="an-book__cover">'
+            + '<div class="an-book__spine"></div>'
+            + '<div class="an-book__cover-paper" style="padding:0;overflow:hidden">'
+            + (hasCover ? coverThumbSvg(b.cover, b.coverColor || '#38BDF8', b.title) : templateThumbSvg(firstPaper, firstTheme))
+            + '</div></div>';
+          metaText = pCount + (pCount === 1 ? ' Seite' : ' Seiten') + ' · ' + esc(paperLabel(firstPaper));
+        }
         html += '<div class="an-book" data-open-book="' + esc(b.id) + '">'
-          + '<div class="an-book__cover">'
-          + '<div class="an-book__spine"></div>'
-          + '<div class="an-book__cover-paper" style="padding:0;overflow:hidden">' + templateThumbSvg(firstPaper) + '</div>'
-          + '</div>'
+          + coverHtml
           + '<div class="an-book__body">'
           + '<div class="an-book__title">' + esc(b.title) + '</div>'
           + '<div class="an-book__meta">'
-          + '<span>' + pCount + (pCount === 1 ? ' Seite' : ' Seiten') + ' · ' + esc(paperLabel(firstPaper)) + '</span>'
-          + '<button type="button" class="an-book__del" data-del-book="' + esc(b.id) + '" title="Notizbuch löschen">' + IC.trash + '</button>'
+          + '<span>' + metaText + '</span>'
+          + '<button type="button" class="an-book__del" data-del-book="' + esc(b.id) + '" title="Löschen">' + IC.trash + '</button>'
           + '</div>'
           + '</div></div>';
       });
@@ -590,9 +649,23 @@
     const backBtn = document.getElementById('anBackToYear');
     if (backBtn) backBtn.addEventListener('click', function () { activeFachId = null; renderShelf(); });
     const newBtn = document.getElementById('anNewBookBtn');
-    if (newBtn) newBtn.addEventListener('click', openNewBookModal);
+    if (newBtn) newBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (w.AzubiNotesStudio && w.AzubiNotesStudio.openNewMenu) {
+        w.AzubiNotesStudio.openNewMenu(newBtn);
+      } else {
+        openNewBookModal();
+      }
+    });
     const emptyBtn = document.getElementById('anEmptyNewBook');
-    if (emptyBtn) emptyBtn.addEventListener('click', openNewBookModal);
+    if (emptyBtn) emptyBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (w.AzubiNotesStudio && w.AzubiNotesStudio.openNewMenu) {
+        w.AzubiNotesStudio.openNewMenu(emptyBtn);
+      } else {
+        openNewBookModal();
+      }
+    });
     const impBtn = document.getElementById('anImportFileBook');
     if (impBtn) impBtn.addEventListener('click', function () {
       const inp = document.getElementById('anFileInputBook');
@@ -602,7 +675,17 @@
     host.querySelectorAll('[data-open-book]').forEach(function (el) {
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-del-book]')) return;
-        openEditor(el.getAttribute('data-open-book'));
+        const bid = el.getAttribute('data-open-book');
+        const b = getBook(bid);
+        if (b && b.kind === 'textdoc' && w.AzubiNotesStudio && w.AzubiNotesStudio.openTextDoc) {
+          w.AzubiNotesStudio.openTextDoc(bid);
+          return;
+        }
+        if (b && b.kind === 'deck' && w.AzubiNotesStudio && w.AzubiNotesStudio.openDeck) {
+          w.AzubiNotesStudio.openDeck(bid);
+          return;
+        }
+        openEditor(bid);
       });
     });
 
@@ -671,6 +754,223 @@
     { id: 'habit', group: 'planner', name: 'Habit Tracker', sub: '31 Tage × 10 Gewohnheiten' },
     { id: 'focus', group: 'planner', name: 'Fokus / ADHD Planer', sub: 'Brain Dump · Pomodoro · Top 3' }
   ];
+
+  /* ===== GoodNotes 6 Covers & Whiteboard Templates ===== */
+  const COVER_COLORS = [
+    { id: '#38BDF8', name: 'Himmelblau' },
+    { id: '#F472B6', name: 'Sakura Pink' },
+    { id: '#A78BFA', name: 'Lavendel' },
+    { id: '#34D399', name: 'Matcha Grün' },
+    { id: '#FB923C', name: 'Pfirsich' },
+    { id: '#1E293B', name: 'Midnight' },
+    { id: '#C4B5A0', name: 'Kraftpapier' },
+    { id: '#EF4444', name: 'Rubinrot' }
+  ];
+
+  const COVER_STYLES = [
+    { id: 'bright', name: 'Hell · Band' },
+    { id: 'journey', name: 'Reise · Kurve' },
+    { id: 'simple', name: 'Schlicht · Kraft' },
+    { id: 'solid', name: 'Klassisch · Linie' },
+    { id: 'plain', name: 'Minimal · Weiß' }
+  ];
+
+  function coverThumbSvg(styleId, color, label) {
+    const col = color || '#38BDF8';
+    const isDark = col === '#1E293B';
+    const safeLbl = esc((label || '').slice(0, 14));
+    if (styleId === 'journey') {
+      return '<svg viewBox="0 0 78 104" fill="none" aria-hidden="true">'
+        + '<rect width="78" height="104" rx="5" fill="#172033"/>'
+        + '<path d="M18 0 C6 28, 42 42, 30 56 C18 70, 62 72, 78 96" stroke="' + col + '" stroke-width="4.5" stroke-linecap="round"/>'
+        + '<rect x="18" y="42" width="42" height="15" rx="3" fill="#ffffff"/>'
+        + (safeLbl ? '<text x="39" y="52" text-anchor="middle" fill="#0f172a" font-size="5.5" font-weight="700">' + safeLbl + '</text>' : '')
+        + '</svg>';
+    }
+    if (styleId === 'simple') {
+      return '<svg viewBox="0 0 78 104" fill="none" aria-hidden="true">'
+        + '<rect width="78" height="104" rx="5" fill="#B5A48B"/>'
+        + '<rect x="0" y="0" width="9" height="104" fill="' + col + '"/>'
+        + '<line x1="16" y1="26" x2="68" y2="26" stroke="rgba(15,25,45,0.28)" stroke-width="1"/>'
+        + '<line x1="50" y1="80" x2="68" y2="80" stroke="rgba(15,25,45,0.28)" stroke-width="1"/>'
+        + '<line x1="50" y1="86" x2="68" y2="86" stroke="rgba(15,25,45,0.28)" stroke-width="1"/>'
+        + '<line x1="50" y1="92" x2="68" y2="92" stroke="rgba(15,25,45,0.28)" stroke-width="1"/>'
+        + (safeLbl ? '<text x="16" y="21" fill="#1e293b" font-size="6" font-weight="700">' + safeLbl + '</text>' : '')
+        + '</svg>';
+    }
+    if (styleId === 'solid') {
+      return '<svg viewBox="0 0 78 104" fill="none" aria-hidden="true">'
+        + '<rect width="78" height="104" rx="5" fill="' + col + '" opacity="0.58"/>'
+        + '<rect x="64" y="0" width="5" height="104" fill="' + col + '"/>'
+        + (safeLbl ? '<text x="12" y="24" fill="#0f172a" font-size="6" font-weight="700">' + safeLbl + '</text>' : '')
+        + '</svg>';
+    }
+    if (styleId === 'plain') {
+      return '<svg viewBox="0 0 78 104" fill="none" aria-hidden="true">'
+        + '<rect width="78" height="104" rx="5" fill="#FFFFFF" stroke="rgba(15,25,45,0.12)"/>'
+        + '<rect x="14" y="22" width="50" height="58" rx="4" fill="' + col + '" opacity="0.14"/>'
+        + '<rect x="22" y="34" width="34" height="4" rx="2" fill="' + col + '"/>'
+        + (safeLbl ? '<text x="39" y="54" text-anchor="middle" fill="#0f172a" font-size="5.5" font-weight="700">' + safeLbl + '</text>' : '')
+        + '</svg>';
+    }
+    // default 'bright'
+    return '<svg viewBox="0 0 78 104" fill="none" aria-hidden="true">'
+      + '<rect width="78" height="104" rx="5" fill="' + col + '"/>'
+      + '<rect x="62" y="0" width="6" height="104" fill="rgba(15,25,45,0.22)"/>'
+      + (safeLbl ? '<text x="10" y="22" fill="' + (isDark ? '#F8FAFC' : '#0F172A') + '" font-size="6" font-weight="700">' + safeLbl + '</text>' : '')
+      + '</svg>';
+  }
+
+  const WHITEBOARD_TEMPLATES = [
+    { id: 'wb-blank', group: 'basic', name: 'Freies Whiteboard', sub: 'Punktraster · Unbegrenzt Platz' },
+    { id: 'wb-standup', group: 'collab', name: 'Daily Standup', sub: 'Gestern · Heute · Blocker' },
+    { id: 'wb-icebreaker', group: 'collab', name: 'Icebreaker', sub: 'Team-Board · Ideen · Notizen' },
+    { id: 'wb-retro', group: 'collab', name: 'Retrospective', sub: 'Gut · Verbessern · Aktionen · Dank' },
+    { id: 'wb-project', group: 'plan', name: 'Project Planning', sub: 'To-Do · In Arbeit · Fertig' },
+    { id: 'wb-swot', group: 'plan', name: 'SWOT Analysis', sub: 'Stärken · Schwächen · Chancen · Risiken' },
+    { id: 'wb-mindmap', group: 'plan', name: 'Mindmap Breit', sub: 'Zentrales Thema · 6 Äste' }
+  ];
+
+  function whiteboardLabel(id) {
+    const f = WHITEBOARD_TEMPLATES.find(function (t) { return t.id === id; });
+    return f ? f.name : 'Whiteboard';
+  }
+
+  function whiteboardThumbSvg(id, themeId) {
+    const th = getPaperTheme(themeId);
+    let inner = '<rect width="120" height="76" fill="' + th.bg + '"/>';
+    if (id === 'wb-standup') {
+      inner += '<rect x="8" y="8" width="31" height="60" rx="3" fill="#FEF08A" opacity="0.8"/>'
+        + '<rect x="44" y="8" width="31" height="34" rx="3" fill="#BFDBFE" opacity="0.8"/>'
+        + '<rect x="80" y="8" width="31" height="60" rx="3" fill="#FECACA" opacity="0.8"/>';
+    } else if (id === 'wb-icebreaker') {
+      inner += '<rect x="8" y="8" width="48" height="60" rx="3" stroke="' + th.acc + '" stroke-width="1"/>'
+        + '<rect x="64" y="10" width="48" height="16" rx="3" fill="#BFDBFE"/>'
+        + '<rect x="64" y="30" width="48" height="16" rx="3" fill="#BBF7D0"/>'
+        + '<rect x="64" y="50" width="48" height="16" rx="3" fill="#FECACA"/>';
+    } else if (id === 'wb-retro') {
+      inner += '<rect x="8" y="8" width="48" height="28" rx="3" fill="#BBF7D0"/>'
+        + '<rect x="64" y="8" width="48" height="28" rx="3" fill="#99F6E4"/>'
+        + '<rect x="8" y="42" width="48" height="28" rx="3" fill="#BFDBFE"/>'
+        + '<rect x="64" y="42" width="48" height="28" rx="3" fill="#E9D5FF"/>';
+    } else if (id === 'wb-project') {
+      inner += '<rect x="10" y="10" width="30" height="56" rx="4" fill="#C084FC" opacity="0.85"/>'
+        + '<rect x="45" y="10" width="30" height="56" rx="4" fill="#4ADE80" opacity="0.85"/>'
+        + '<rect x="80" y="10" width="30" height="56" rx="4" fill="#38BDF8" opacity="0.85"/>';
+    } else if (id === 'wb-swot') {
+      inner += '<rect x="18" y="8" width="38" height="26" rx="3" fill="#FACC15"/><text x="37" y="25" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">S</text>'
+        + '<rect x="64" y="8" width="38" height="26" rx="3" fill="#38BDF8"/><text x="83" y="25" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">W</text>'
+        + '<rect x="18" y="42" width="38" height="26" rx="3" fill="#4ADE80"/><text x="37" y="59" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">O</text>'
+        + '<rect x="64" y="42" width="38" height="26" rx="3" fill="#C084FC"/><text x="83" y="59" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">T</text>';
+    } else if (id === 'wb-mindmap') {
+      inner += '<line x1="60" y1="38" x2="22" y2="16" stroke="' + th.acc + '" stroke-width="1.2"/>'
+        + '<line x1="60" y1="38" x2="98" y2="16" stroke="' + th.acc + '" stroke-width="1.2"/>'
+        + '<line x1="60" y1="38" x2="22" y2="60" stroke="' + th.acc + '" stroke-width="1.2"/>'
+        + '<line x1="60" y1="38" x2="98" y2="60" stroke="' + th.acc + '" stroke-width="1.2"/>'
+        + '<rect x="42" y="28" width="36" height="20" rx="5" fill="' + th.fill + '" stroke="' + th.acc + '"/>'
+        + '<rect x="6" y="8" width="28" height="14" rx="3" fill="#FEF08A"/>'
+        + '<rect x="86" y="8" width="28" height="14" rx="3" fill="#BFDBFE"/>'
+        + '<rect x="6" y="54" width="28" height="14" rx="3" fill="#BBF7D0"/>'
+        + '<rect x="86" y="54" width="28" height="14" rx="3" fill="#FBCFE8"/>';
+    } else {
+      for (let y = 12; y < 70; y += 12) {
+        for (let x = 12; x < 114; x += 12) {
+          inner += '<circle cx="' + x + '" cy="' + y + '" r="0.9" fill="' + th.ln + '"/>';
+        }
+      }
+    }
+    return '<svg viewBox="0 0 120 76" fill="none" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  function fullWhiteboardSvg(id, themeId) {
+    const th = getPaperTheme(themeId);
+    const dotCol = th.isDark ? 'rgba(148,163,184,0.34)' : 'rgba(15,25,45,0.22)';
+    let dots = '';
+    for (let y = 28; y < 860; y += 32) {
+      for (let x = 28; x < 1380; x += 32) {
+        dots += '<circle cx="' + x + '" cy="' + y + '" r="1.3" fill="' + dotCol + '"/>';
+      }
+    }
+    let board = '';
+    if (id === 'wb-standup') {
+      const cols = [
+        { x: 60, t: 'GESTERN ERLEDIGT', bar: '#EAB308', bg: 'rgba(254,240,138,0.42)' },
+        { x: 500, t: 'HEUTE GEPLANT', bar: '#3B82F6', bg: 'rgba(191,219,254,0.42)' },
+        { x: 940, t: 'BLOCKER & FRAGEN', bar: '#EF4444', bg: 'rgba(254,202,202,0.42)' }
+      ];
+      cols.forEach(function (c) {
+        board += '<rect x="' + c.x + '" y="68" width="400" height="750" rx="18" fill="' + c.bg + '" stroke="' + c.bar + '" stroke-width="2"/>'
+          + '<rect x="' + c.x + '" y="68" width="400" height="48" rx="14" fill="' + c.bar + '"/>'
+          + '<text x="' + (c.x + 200) + '" y="99" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">' + c.t + '</text>';
+      });
+    } else if (id === 'wb-icebreaker') {
+      board += '<rect x="60" y="68" width="600" height="744" rx="18" fill="' + th.fill + '" stroke="' + th.acc + '" stroke-width="2"/>'
+        + '<text x="90" y="108" fill="' + th.txt + '" font-size="17" font-weight="800">TEAM-NOTIZEN &amp; IDEEN</text>'
+        + '<line x1="360" y1="128" x2="360" y2="790" stroke="' + th.ln + '" stroke-width="1.5"/>'
+        + '<line x1="80" y1="450" x2="640" y2="450" stroke="' + th.ln + '" stroke-width="1.5"/>'
+        + '<rect x="700" y="68" width="640" height="224" rx="16" fill="rgba(191,219,254,0.45)" stroke="#3B82F6" stroke-width="1.8"/>'
+        + '<text x="728" y="106" fill="#1E3A8A" font-size="16" font-weight="800">THEMA 1 · EINSTIEG</text>'
+        + '<rect x="700" y="324" width="640" height="224" rx="16" fill="rgba(187,247,208,0.45)" stroke="#22C55E" stroke-width="1.8"/>'
+        + '<text x="728" y="362" fill="#14532D" font-size="16" font-weight="800">THEMA 2 · AUSTAUSCH</text>'
+        + '<rect x="700" y="580" width="640" height="232" rx="16" fill="rgba(254,202,202,0.45)" stroke="#EF4444" stroke-width="1.8"/>'
+        + '<text x="728" y="618" fill="#7F1D1D" font-size="16" font-weight="800">THEMA 3 · NÄCHSTE SCHRITTE</text>';
+    } else if (id === 'wb-retro') {
+      const quads = [
+        { x: 60, y: 68, t: 'WAS LIEF GUT?', bar: '#22C55E', bg: 'rgba(187,247,208,0.42)' },
+        { x: 720, y: 68, t: 'WAS VERBESSERN?', bar: '#14B8A6', bg: 'rgba(153,246,228,0.42)' },
+        { x: 60, y: 460, t: 'KONKRETE AKTIONEN', bar: '#3B82F6', bg: 'rgba(191,219,254,0.42)' },
+        { x: 720, y: 460, t: 'IDEEN & DANK', bar: '#A855F7', bg: 'rgba(233,213,255,0.42)' }
+      ];
+      quads.forEach(function (q) {
+        board += '<rect x="' + q.x + '" y="' + q.y + '" width="620" height="356" rx="18" fill="' + q.bg + '" stroke="' + q.bar + '" stroke-width="2"/>'
+          + '<rect x="' + q.x + '" y="' + q.y + '" width="620" height="46" rx="14" fill="' + q.bar + '"/>'
+          + '<text x="' + (q.x + 28) + '" y="' + (q.y + 30) + '" fill="#ffffff" font-size="15" font-weight="800">' + q.t + '</text>';
+      });
+    } else if (id === 'wb-project') {
+      const cols = [
+        { x: 60, t: 'BACKLOG / TO-DO', bar: '#A855F7', bg: 'rgba(233,213,255,0.45)' },
+        { x: 500, t: 'IN ARBEIT', bar: '#22C55E', bg: 'rgba(187,247,208,0.45)' },
+        { x: 940, t: 'FERTIG / ERLEDIGT', bar: '#0EA5E9', bg: 'rgba(186,230,253,0.45)' }
+      ];
+      cols.forEach(function (c) {
+        board += '<rect x="' + c.x + '" y="68" width="400" height="750" rx="18" fill="' + c.bg + '" stroke="' + c.bar + '" stroke-width="2"/>'
+          + '<rect x="' + c.x + '" y="68" width="400" height="50" rx="14" fill="' + c.bar + '"/>'
+          + '<text x="' + (c.x + 200) + '" y="100" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">' + c.t + '</text>';
+      });
+    } else if (id === 'wb-swot') {
+      const sw = [
+        { x: 80, y: 68, k: 'S', t: 'STÄRKEN (STRENGTHS)', bar: '#EAB308', bg: 'rgba(254,240,138,0.45)' },
+        { x: 720, y: 68, k: 'W', t: 'SCHWÄCHEN (WEAKNESSES)', bar: '#0EA5E9', bg: 'rgba(186,230,253,0.45)' },
+        { x: 80, y: 460, k: 'O', t: 'CHANCEN (OPPORTUNITIES)', bar: '#22C55E', bg: 'rgba(187,247,208,0.45)' },
+        { x: 720, y: 460, k: 'T', t: 'RISIKEN (THREATS)', bar: '#A855F7', bg: 'rgba(233,213,255,0.45)' }
+      ];
+      board += '<line x1="700" y1="48" x2="700" y2="832" stroke="' + th.acc + '" stroke-width="2.5"/>'
+        + '<line x1="48" y1="440" x2="1352" y2="440" stroke="' + th.acc + '" stroke-width="2.5"/>';
+      sw.forEach(function (s) {
+        board += '<rect x="' + s.x + '" y="' + s.y + '" width="600" height="352" rx="18" fill="' + s.bg + '" stroke="' + s.bar + '" stroke-width="2"/>'
+          + '<rect x="' + (s.x + 18) + '" y="' + (s.y + 18) + '" width="44" height="44" rx="12" fill="' + s.bar + '"/>'
+          + '<text x="' + (s.x + 40) + '" y="' + (s.y + 48) + '" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">' + s.k + '</text>'
+          + '<text x="' + (s.x + 76) + '" y="' + (s.y + 46) + '" fill="' + th.txt + '" font-size="15" font-weight="800">' + s.t + '</text>';
+      });
+    } else if (id === 'wb-mindmap') {
+      const nodes = [
+        { x: 80, y: 70, bg: 'rgba(254,240,138,0.52)', st: '#EAB308', t: '1. ASPEKT' },
+        { x: 960, y: 70, bg: 'rgba(191,219,254,0.52)', st: '#3B82F6', t: '2. ASPEKT' },
+        { x: 80, y: 340, bg: 'rgba(187,247,208,0.52)', st: '#22C55E', t: '3. ASPEKT' },
+        { x: 960, y: 340, bg: 'rgba(251,207,232,0.52)', st: '#EC4899', t: '4. ASPEKT' },
+        { x: 80, y: 610, bg: 'rgba(233,213,255,0.52)', st: '#A855F7', t: '5. ASPEKT' },
+        { x: 960, y: 610, bg: 'rgba(254,215,170,0.52)', st: '#F97316', t: '6. ASPEKT' }
+      ];
+      nodes.forEach(function (n) {
+        board += '<line x1="700" y1="440" x2="' + (n.x + 180) + '" y2="' + (n.y + 95) + '" stroke="' + n.st + '" stroke-width="2.5" stroke-dasharray="8 6"/>'
+          + '<rect x="' + n.x + '" y="' + n.y + '" width="360" height="190" rx="18" fill="' + n.bg + '" stroke="' + n.st + '" stroke-width="2"/>'
+          + '<text x="' + (n.x + 22) + '" y="' + (n.y + 34) + '" fill="' + th.txt + '" font-size="14" font-weight="800">' + n.t + '</text>';
+      });
+      board += '<rect x="520" y="348" width="360" height="184" rx="28" fill="' + th.fill + '" stroke="' + th.acc + '" stroke-width="3"/>'
+        + '<text x="700" y="394" text-anchor="middle" fill="' + th.txt + '" font-size="18" font-weight="800">HAUPTTHEMA</text>';
+    }
+    return '<svg viewBox="0 0 1400 880" fill="none" aria-hidden="true">' + dots + board + '</svg>';
+  }
 
   const PAPER_THEMES = [
     {
@@ -1226,15 +1526,69 @@
 
   function openNewBookModal() {
     const found = findFach(activeFachId);
-    if (!found) return;
+    if (!found) { toast('Bitte zuerst ein Fach öffnen'); return; }
     let pickedPaper = 'lined';
     let pickedTheme = 'classic';
+    let pickedCover = 'bright';
+    let pickedCoverColor = '#38BDF8';
+    let showCover = true;
+    let orientation = 'portrait';
+    let activeTab = 'cover';
+
+    function buildCoverSection() {
+      let swatches = '<div class="an-cov-colors">';
+      COVER_COLORS.forEach(function (c) {
+        swatches += '<button type="button" class="an-cov-dot' + (c.id === pickedCoverColor ? ' is-active' : '') + '" data-cov-col="' + c.id + '" style="background:' + c.id + '" title="' + esc(c.name) + '"></button>';
+      });
+      swatches += '</div>';
+      let cards = '<div class="an-cov-grid">';
+      COVER_STYLES.forEach(function (st) {
+        cards += '<button type="button" class="an-cov-card' + (st.id === pickedCover ? ' is-active' : '') + '" data-cov-style="' + st.id + '">'
+          + '<span class="an-cov-thumb" data-cov-thumb="' + st.id + '">' + coverThumbSvg(st.id, pickedCoverColor, '') + '</span>'
+          + '<span class="an-cov-name">' + esc(st.name) + '</span>'
+          + '</button>';
+      });
+      cards += '</div>';
+      return '<div class="an-tpl-group-lbl">Umschlagfarbe</div>' + swatches
+        + '<div class="an-tpl-group-lbl">Umschlagvorlagen</div>' + cards;
+    }
+
+    const bodyHtml = '<div class="an-gn-newbook-top">'
+      + '<div class="an-gn-newbook-previews">'
+      + '<button type="button" class="an-gn-prev-tab is-active" data-nb-tab="cover">'
+      + '<span class="an-gn-prev-lbl">UMSCHLAG</span>'
+      + '<span class="an-gn-prev-box" id="anNbCoverPrev">' + coverThumbSvg(pickedCover, pickedCoverColor, '') + '</span>'
+      + '</button>'
+      + '<button type="button" class="an-gn-prev-tab" data-nb-tab="paper">'
+      + '<span class="an-gn-prev-lbl">PAPIER</span>'
+      + '<span class="an-gn-prev-box" id="anNbPaperPrev">' + templateThumbSvg(pickedPaper, pickedTheme) + '</span>'
+      + '</button>'
+      + '</div>'
+      + '<div class="an-gn-newbook-fields">'
+      + '<div class="an-field"><label for="mBookTitle">Titel</label><input id="mBookTitle" type="text" placeholder="z. B. LF 2 · Warenannahme &amp; FIFO"></div>'
+      + '<div class="an-gn-newbook-row">'
+      + '<label class="an-switch-row"><input type="checkbox" id="mBookShowCover" checked><span>Umschlag anzeigen</span></label>'
+      + '<select id="mBookOrient" class="an-select-sm"><option value="portrait">Hochformat (A4)</option><option value="landscape">Querformat (A4)</option></select>'
+      + '</div>'
+      + '</div></div>'
+      + '<div id="anNbPanelCover">' + buildCoverSection() + '</div>'
+      + '<div id="anNbPanelPaper" style="display:none">' + buildTemplatePickerHtml(pickedPaper, pickedTheme) + '</div>';
+
     openModal('Neues Notizbuch · ' + found.fach.code,
-      '<div class="an-field"><label for="mBookTitle">Titel</label><input id="mBookTitle" type="text" placeholder="z. B. LF 2 · Warenannahme & FIFO"></div>'
-      + '<div style="margin-top:4px">' + buildTemplatePickerHtml(pickedPaper, pickedTheme) + '</div>',
+      bodyHtml,
       function () {
         const title = (document.getElementById('mBookTitle').value || '').trim() || ('Notiz ' + found.fach.code + ' · ' + fmtDate(Date.now()));
+        const sc = document.getElementById('mBookShowCover');
+        const ori = document.getElementById('mBookOrient');
+        showCover = sc ? sc.checked : true;
+        orientation = ori ? ori.value : 'portrait';
         const book = createNotebook(found.fach.id, title, [{ id: uid('pg'), paper: pickedPaper, paperTheme: pickedTheme, bgImage: null, strokes: [], textBoxes: [] }]);
+        book.kind = 'notebook';
+        book.cover = pickedCover;
+        book.coverColor = pickedCoverColor;
+        book.showCover = showCover;
+        book.orientation = orientation;
+        scheduleSave(true);
         openEditor(book.id);
         return true;
       },
@@ -1242,12 +1596,47 @@
     );
     const bodyEl = document.getElementById('anModalBody');
     if (bodyEl) {
+      const pCov = document.getElementById('anNbPanelCover');
+      const pPap = document.getElementById('anNbPanelPaper');
+      const covPrev = document.getElementById('anNbCoverPrev');
+      const papPrev = document.getElementById('anNbPaperPrev');
+
+      bodyEl.querySelectorAll('[data-nb-tab]').forEach(function (t) {
+        t.addEventListener('click', function () {
+          activeTab = t.getAttribute('data-nb-tab') || 'cover';
+          bodyEl.querySelectorAll('[data-nb-tab]').forEach(function (x) { x.classList.toggle('is-active', x === t); });
+          if (pCov) pCov.style.display = activeTab === 'cover' ? '' : 'none';
+          if (pPap) pPap.style.display = activeTab === 'paper' ? '' : 'none';
+        });
+      });
+
+      function refreshCovers() {
+        if (covPrev) covPrev.innerHTML = coverThumbSvg(pickedCover, pickedCoverColor, '');
+        bodyEl.querySelectorAll('[data-cov-thumb]').forEach(function (el) {
+          el.innerHTML = coverThumbSvg(el.getAttribute('data-cov-thumb') || 'bright', pickedCoverColor, '');
+        });
+      }
+      bodyEl.querySelectorAll('[data-cov-col]').forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          pickedCoverColor = dot.getAttribute('data-cov-col') || '#38BDF8';
+          bodyEl.querySelectorAll('[data-cov-col]').forEach(function (d) { d.classList.toggle('is-active', d === dot); });
+          refreshCovers();
+        });
+      });
+      bodyEl.querySelectorAll('[data-cov-style]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          pickedCover = card.getAttribute('data-cov-style') || 'bright';
+          bodyEl.querySelectorAll('[data-cov-style]').forEach(function (c) { c.classList.toggle('is-active', c === card); });
+          refreshCovers();
+        });
+      });
       bodyEl.querySelectorAll('[data-pick-tpl]').forEach(function (card) {
         card.addEventListener('click', function () {
           pickedPaper = card.getAttribute('data-pick-tpl') || 'lined';
           bodyEl.querySelectorAll('[data-pick-tpl]').forEach(function (c) {
             c.classList.toggle('is-active', c.getAttribute('data-pick-tpl') === pickedPaper);
           });
+          if (papPrev) papPrev.innerHTML = templateThumbSvg(pickedPaper, pickedTheme);
         });
       });
       bodyEl.querySelectorAll('[data-pick-theme]').forEach(function (chip) {
@@ -1258,6 +1647,70 @@
           });
           bodyEl.querySelectorAll('[data-tpl-thumb]').forEach(function (thEl) {
             thEl.innerHTML = templateThumbSvg(thEl.getAttribute('data-tpl-thumb') || 'lined', pickedTheme);
+          });
+          if (papPrev) papPrev.innerHTML = templateThumbSvg(pickedPaper, pickedTheme);
+        });
+      });
+    }
+  }
+
+  function openNewWhiteboardModal() {
+    const found = findFach(activeFachId);
+    if (!found) { toast('Bitte zuerst ein Fach öffnen'); return; }
+    let pickedWb = 'wb-swot';
+    let pickedTheme = 'classic';
+
+    let themeBar = '<div class="an-theme-bar">';
+    PAPER_THEMES.forEach(function (th) {
+      themeBar += '<button type="button" class="an-theme-chip' + (th.id === pickedTheme ? ' is-active' : '') + '" data-wb-theme="' + th.id + '">'
+        + '<span class="an-theme-dot" style="background:' + th.swatch + '"></span>'
+        + '<span>' + esc(th.name) + '</span></button>';
+    });
+    themeBar += '</div>';
+
+    function wbGroup(key, title) {
+      let s = '<div class="an-tpl-group-lbl">' + title + '</div><div class="an-wb-grid">';
+      WHITEBOARD_TEMPLATES.filter(function (t) { return t.group === key; }).forEach(function (t) {
+        s += '<button type="button" class="an-wb-card' + (t.id === pickedWb ? ' is-active' : '') + '" data-pick-wb="' + t.id + '">'
+          + '<span class="an-wb-thumb" data-wb-thumb="' + t.id + '">' + whiteboardThumbSvg(t.id, pickedTheme) + '</span>'
+          + '<span class="an-tpl-name">' + esc(t.name) + '</span>'
+          + '<span class="an-tpl-sub">' + esc(t.sub) + '</span>'
+          + '</button>';
+      });
+      return s + '</div>';
+    }
+
+    openModal('Neues Whiteboard · ' + found.fach.code,
+      '<div class="an-field"><label for="mWbTitle">Name</label><input id="mWbTitle" type="text" placeholder="z. B. SWOT · Restaurantkonzept"></div>'
+      + '<div class="an-tpl-group-lbl">Hintergrundfarbe</div>' + themeBar
+      + wbGroup('basic', 'Leer')
+      + wbGroup('collab', 'Zusammenarbeit')
+      + wbGroup('plan', 'Planung &amp; Diagramme'),
+      function () {
+        const title = (document.getElementById('mWbTitle').value || '').trim() || (whiteboardLabel(pickedWb) + ' · ' + fmtDate(Date.now()));
+        const book = createNotebook(found.fach.id, title, [{ id: uid('pg'), paper: pickedWb, paperTheme: pickedTheme, bgImage: null, strokes: [], textBoxes: [] }]);
+        book.kind = 'whiteboard';
+        book.orientation = 'landscape';
+        scheduleSave(true);
+        openEditor(book.id);
+        return true;
+      },
+      { wide: true, okText: 'Whiteboard erstellen' }
+    );
+    const bodyEl = document.getElementById('anModalBody');
+    if (bodyEl) {
+      bodyEl.querySelectorAll('[data-pick-wb]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          pickedWb = card.getAttribute('data-pick-wb') || 'wb-blank';
+          bodyEl.querySelectorAll('[data-pick-wb]').forEach(function (c) { c.classList.toggle('is-active', c === card); });
+        });
+      });
+      bodyEl.querySelectorAll('[data-wb-theme]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          pickedTheme = chip.getAttribute('data-wb-theme') || 'classic';
+          bodyEl.querySelectorAll('[data-wb-theme]').forEach(function (c) { c.classList.toggle('is-active', c === chip); });
+          bodyEl.querySelectorAll('[data-wb-thumb]').forEach(function (el) {
+            el.innerHTML = whiteboardThumbSvg(el.getAttribute('data-wb-thumb') || 'wb-blank', pickedTheme);
           });
         });
       });
@@ -1599,6 +2052,7 @@
     const pg = getCurrentPage();
     if (!book || !pg) return;
 
+    syncPageDimsForBook(book);
     const wrap = document.getElementById('anPageWrap');
     const th = getPaperTheme(pg.paperTheme || 'classic');
     if (wrap) {
@@ -1608,10 +2062,18 @@
     }
 
     const tplLayer = document.getElementById('anTplLayer');
-    if (tplLayer) tplLayer.innerHTML = fullPageTemplateSvg(pg.paper || 'lined', th.id);
+    if (tplLayer) {
+      tplLayer.innerHTML = (book.kind === 'whiteboard' || String(pg.paper || '').indexOf('wb-') === 0)
+        ? fullWhiteboardSvg(pg.paper || 'wb-blank', th.id)
+        : fullPageTemplateSvg(pg.paper || 'lined', th.id);
+    }
 
     const activePaperLbl = document.getElementById('anActivePaperLbl');
-    if (activePaperLbl) activePaperLbl.textContent = paperLabel(pg.paper || 'lined');
+    if (activePaperLbl) {
+      activePaperLbl.textContent = (book.kind === 'whiteboard' || String(pg.paper || '').indexOf('wb-') === 0)
+        ? whiteboardLabel(pg.paper || 'wb-blank')
+        : paperLabel(pg.paper || 'lined');
+    }
 
     const srcBtn = document.getElementById('anEdSourceBtn');
     if (srcBtn) {
@@ -4575,6 +5037,40 @@
       await bootState();
     });
   });
+
+  /* Exposed bridge for companion Studio modules (Text Doc, Flashcards CSV, Audio, Focus Timer) */
+  w.AzubiNotesBridge = {
+    getState: function () { return state; },
+    getActiveFachId: function () { return activeFachId; },
+    getActiveBook: function () { return getBook(activeBookId); },
+    getBook: getBook,
+    findFach: findFach,
+    save: function (immediate) { scheduleSave(!!immediate); },
+    uid: uid,
+    esc: esc,
+    fmtDate: fmtDate,
+    toast: toast,
+    renderShelf: renderShelf,
+    openEditor: openEditor,
+    openNewBookModal: openNewBookModal,
+    openNewWhiteboardModal: openNewWhiteboardModal,
+    openAddFachModal: openAddFachModal,
+    createQuickNote: function () {
+      const fid = activeFachId || (state.years[0] && state.years[0].faecher[0] && state.years[0].faecher[0].id);
+      if (!fid) { toast('Bitte zuerst ein Fach öffnen'); return; }
+      const b = createNotebook(fid, 'Schnellnotiz · ' + fmtDate(Date.now()), [{ id: uid('pg'), paper: 'lined', paperTheme: 'classic', bgImage: null, strokes: [], textBoxes: [] }]);
+      b.kind = 'notebook';
+      b.showCover = false;
+      scheduleSave(true);
+      openEditor(b.id);
+    },
+    insertTextIntoCurrentNote: function (txt) {
+      if (activeBookId && txt) {
+        addTextBox(120, 160, txt);
+      }
+    },
+    IC: IC
+  };
 
   /* Exposed for verification only. */
   w.AzubiNotesStore = {
