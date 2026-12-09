@@ -19,6 +19,7 @@
 }
 .an-kind-badge--wb { background: #0ea5e9; }
 .an-kind-badge--deck { background: #6366f1; }
+.an-kind-badge--lec { background: #ea580c; }
 .an-book__cover--doc .an-book__cover-paper,
 .an-book__cover--deck .an-book__cover-paper,
 .an-book__cover--wb .an-book__cover-paper {
@@ -866,4 +867,230 @@
 @media (max-width: 720px) {
   .an-add-card-form { grid-template-columns: 1fr; }
   .an-csv-paste { flex-direction: column; }
+}
+
+/* ===== On-Device Lecture Recorder & Smart Note Studio (Notizen | Transkript) ===== */
+.an-meet-overlay {
+  background: linear-gradient(135deg, #f9f6f0 0%, #f3ece2 100%);
+  overflow-y: auto;
+}
+.an-meet-shell {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.an-meet-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.an-meet-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 25, 45, 0.12);
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.an-meet-icon svg { width: 18px; height: 18px; }
+.an-meet-top-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.an-meet-lang, .an-meet-chip {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 25, 45, 0.12);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.an-meet-chip:hover { border-color: #ea580c; color: #ea580c; }
+.an-meet-card {
+  flex: 1;
+  background: #fffdf9;
+  border: 1px solid rgba(15, 25, 45, 0.1);
+  border-radius: 22px;
+  box-shadow: 0 22px 54px -18px rgba(15, 25, 45, 0.18);
+  padding: 26px 28px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.an-meet-title {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #111827;
+  margin-bottom: 14px;
+}
+.an-meet-title::placeholder { color: #cbd5e1; }
+.an-meet-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f1ede6;
+  margin-bottom: 18px;
+}
+.an-meet-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+}
+.an-meet-tab svg { width: 15px; height: 15px; }
+.an-meet-tab.is-active {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 2px 8px rgba(15, 25, 45, 0.08);
+}
+.an-meet-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+}
+.an-meet-textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 300px;
+  border: none;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.96rem;
+  line-height: 1.72;
+  color: #1e293b;
+}
+.an-meet-interim {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7ed;
+  border: 1px dashed #fdba74;
+  color: #9a3412;
+  font-size: 0.86rem;
+  margin-bottom: 10px;
+}
+.an-meet-segs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.an-meet-seg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #1e293b;
+}
+.an-meet-seg p { margin: 0; }
+.an-meet-ts {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ea580c;
+  background: #ffedd5;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.an-meet-empty {
+  text-align: center;
+  padding: 46px 16px;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+.an-meet-dock {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 25, 45, 0.07);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.an-meet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 8px 16px;
+  border-radius: 999px;
+  background: #f97316;
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 12px 28px -8px rgba(249, 115, 22, 0.55);
+  cursor: pointer;
+  transition: transform 0.14s, background 0.14s;
+}
+.an-meet-pill:hover { transform: translateY(-1px); background: #ea580c; }
+.an-meet-pill.is-recording { background: #ea580c; }
+.an-meet-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+}
+.an-meet-dots i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: transform 0.09s;
+}
+.an-meet-pill-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.an-meet-pill-ico svg { width: 14px; height: 14px; fill: currentColor; }
+.an-meet-pill-time {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.an-meet-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+.an-meet-priv-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f97316;
 }

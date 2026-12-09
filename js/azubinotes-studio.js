@@ -131,8 +131,7 @@
         else if (act === 'deck') { createAndOpenDeck(); }
         else if (act === 'quick') { b.createQuickNote(); }
         else if (act === 'audio') {
-          b.createQuickNote();
-          setTimeout(function () { startAudioRecording(); }, 180);
+          createAndOpenLecture();
         }
         else if (act === 'import' || act === 'image') {
           const inp = document.getElementById('anFileInputBook');
@@ -1075,6 +1074,373 @@
     syncFocusUI();
   }
 
+  /* ========================================================================
+     6. ON-DEVICE LECTURE RECORDER & SMART NOTE STUDIO (Notizen | Transkript)
+     ======================================================================== */
+  let activeLectureId = null;
+  let meetOverlayEl = null;
+  let meetTab = 'notes'; // 'notes' | 'transcript'
+  let meetLang = 'de-DE';
+  let meetRecording = false;
+  let meetMediaRec = null;
+  let meetChunks = [];
+  let meetStream = null;
+  let meetAudioCtx = null;
+  let meetAnalyser = null;
+  let meetRafId = null;
+  let meetSpeech = null;
+  let meetStartTs = 0;
+  let meetTickId = null;
+  let meetInterim = '';
+
+  function autoExtractBullets(segments) {
+    const allText = (segments || []).map(function (s) { return s.text || ''; }).join(' ').trim();
+    if (!allText) return '';
+    const sents = allText.split(/(?<=[.!?])\s+|\n+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 8; });
+    const keyNums = [];
+    const bullets = [];
+    sents.forEach(function (s) {
+      if (/\d+\s*(°C|%|Min|Stunden|Euro|€|g|kg|ml|l|Tag|Woche)/i.test(s) || /(wichtig|prüfung|merke|pflicht|gesetz|haccp|fifo|regel|temperatur)/i.test(s)) {
+        keyNums.push('• ' + s);
+      } else if (bullets.length < 8) {
+        bullets.push('• ' + s);
+      }
+    });
+    const out = [];
+    if (keyNums.length) {
+      out.push(t('Wichtige Fakten & Zahlen:', 'Ý trọng tâm & Số liệu:'));
+      keyNums.slice(0, 8).forEach(function (k) { out.push(k); });
+      out.push('');
+    }
+    if (bullets.length) {
+      out.push(t('Kernpunkte aus dem Unterricht:', 'Nội dung chính bài giảng:'));
+      bullets.forEach(function (x) { out.push(x); });
+    }
+    return out.join('\n').trim();
+  }
+
+  function ensureMeetOverlay() {
+    if (meetOverlayEl) return meetOverlayEl;
+    const el = document.createElement('div');
+    el.id = 'anMeetOverlay';
+    el.className = 'an-studio-overlay an-meet-overlay';
+    el.innerHTML = ''
+      + '<div class="an-meet-shell">'
+      + '  <div class="an-meet-top">'
+      + '    <button type="button" class="an-meet-icon" id="anMeetBack" title="Zurück">' + I.back + '</button>'
+      + '    <div class="an-meet-top-acts">'
+      + '      <select id="anMeetLang" class="an-meet-lang" title="Transkript-Sprache">'
+      + '        <option value="de-DE">Deutsch (DE)</option>'
+      + '        <option value="vi-VN">Tiếng Việt (VI)</option>'
+      + '        <option value="en-US">English (EN)</option>'
+      + '      </select>'
+      + '      <button type="button" class="an-meet-chip" id="anMeetAutoBtn">' + t('Auto-Gliedern', 'Tự tách ý chính') + '</button>'
+      + '      <button type="button" class="an-meet-chip" id="anMeetCopyBhBtn">' + t('→ Berichtsheft', '→ Berichtsheft') + '</button>'
+      + '    </div>'
+      + '  </div>'
+      + '  <div class="an-meet-card">'
+      + '    <input type="text" id="anMeetTitle" class="an-meet-title" placeholder="' + t('Titel der Unterrichtsstunde / Besprechung...', 'Tiêu đề buổi học / cuộc họp...') + '">'
+      + '    <div class="an-meet-tabs" role="tablist">'
+      + '      <button type="button" class="an-meet-tab is-active" data-mtab="notes">' + I.doc + '<span>' + t('Notizen', 'Ghi chú') + '</span></button>'
+      + '      <button type="button" class="an-meet-tab" data-mtab="transcript">' + I.transcript + '<span>' + t('Transkript', 'Bản chép lời') + '</span></button>'
+      + '    </div>'
+      + '    <div id="anMeetPaneNotes" class="an-meet-pane">'
+      + '      <textarea id="anMeetNotesArea" class="an-meet-textarea" placeholder="' + t('Eigene Stichpunkte während der Aufnahme notieren...\n• Thema\n• Wichtige Regeln / Zahlen\n• Aufgaben', 'Gõ nhanh các ý chính trong lúc ghi âm...\n• Chủ đề\n• Quy tắc / số liệu quan trọng\n• Bài tập cần làm') + '"></textarea>'
+      + '    </div>'
+      + '    <div id="anMeetPaneTranscript" class="an-meet-pane" style="display:none">'
+      + '      <div id="anMeetAudioWrap" style="display:none;margin-bottom:10px"><audio id="anMeetAudioPlayer" controls style="width:100%;height:36px"></audio></div>'
+      + '      <div id="anMeetInterim" class="an-meet-interim" style="display:none"></div>'
+      + '      <div id="anMeetSegList" class="an-meet-segs"></div>'
+      + '    </div>'
+      + '    <div class="an-meet-dock">'
+      + '      <button type="button" class="an-meet-pill" id="anMeetRecBtn">'
+      + '        <span class="an-meet-dots" id="anMeetDots"><i></i><i></i><i></i><i></i></span>'
+      + '        <span class="an-meet-pill-ico" id="anMeetPillIco">' + I.mic + '</span>'
+      + '        <span class="an-meet-pill-time" id="anMeetTime">00:00</span>'
+      + '      </button>'
+      + '      <div class="an-meet-privacy">'
+      + '        <span class="an-meet-priv-dot"></span>'
+      + '        <span>' + t('Lokal auf dem Gerät transkribiert · Audio wird niemals hochgeladen', 'Chép lời ngay trên máy · âm thanh không bao giờ được tải lên') + '</span>'
+      + '      </div>'
+      + '    </div>'
+      + '  </div>'
+      + '</div>';
+    document.body.appendChild(el);
+    meetOverlayEl = el;
+
+    document.getElementById('anMeetBack').addEventListener('click', closeLecture);
+    document.getElementById('anMeetRecBtn').addEventListener('click', toggleMeetRecording);
+    document.getElementById('anMeetLang').addEventListener('change', function (e) { meetLang = e.target.value || 'de-DE'; });
+
+    el.querySelectorAll('[data-mtab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        meetTab = btn.getAttribute('data-mtab') || 'notes';
+        el.querySelectorAll('[data-mtab]').forEach(function (x) { x.classList.toggle('is-active', x === btn); });
+        document.getElementById('anMeetPaneNotes').style.display = meetTab === 'notes' ? '' : 'none';
+        document.getElementById('anMeetPaneTranscript').style.display = meetTab === 'transcript' ? '' : 'none';
+        if (meetTab === 'transcript') renderMeetTranscript();
+      });
+    });
+
+    function persistLecture() {
+      const b = B();
+      const lec = b && activeLectureId ? b.getBook(activeLectureId) : null;
+      if (!lec) return;
+      lec.title = (document.getElementById('anMeetTitle').value || '').trim() || t('Audio-Notiz', 'Ghi chú ghi âm');
+      lec.notesText = document.getElementById('anMeetNotesArea').value || '';
+      lec.updatedAt = Date.now();
+      b.save(false);
+    }
+    document.getElementById('anMeetTitle').addEventListener('input', persistLecture);
+    document.getElementById('anMeetNotesArea').addEventListener('input', persistLecture);
+
+    document.getElementById('anMeetAutoBtn').addEventListener('click', function () {
+      const b = B();
+      const lec = b && activeLectureId ? b.getBook(activeLectureId) : null;
+      if (!lec) return;
+      const summary = autoExtractBullets(lec.transcript || []);
+      if (!summary) {
+        if (b) b.toast(t('Noch kein Transkript zum Gliedern vorhanden', 'Chưa có lời chép để tự tách ý'));
+        return;
+      }
+      const ta = document.getElementById('anMeetNotesArea');
+      ta.value = (ta.value ? (ta.value.trim() + '\n\n') : '') + summary;
+      persistLecture();
+      meetTab = 'notes';
+      el.querySelectorAll('[data-mtab]').forEach(function (x) { x.classList.toggle('is-active', x.getAttribute('data-mtab') === 'notes'); });
+      document.getElementById('anMeetPaneNotes').style.display = '';
+      document.getElementById('anMeetPaneTranscript').style.display = 'none';
+      if (b) b.toast(t('Kernpunkte aus Transkript eingefügt', 'Đã tách ý chính vào mục Ghi chú'));
+    });
+
+    document.getElementById('anMeetCopyBhBtn').addEventListener('click', function () {
+      const b = B();
+      const ta = document.getElementById('anMeetNotesArea');
+      const txt = (ta && ta.value.trim()) || '';
+      if (!txt) { if (b) b.toast(t('Notizen sind noch leer', 'Chưa có nội dung ghi chú')); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function () {});
+      }
+      if (b) b.toast(t('In Zwischenablage kopiert · Berichtsheft öffnen...', 'Đã sao chép · Đang mở Berichtsheft...'));
+      setTimeout(function () { w.open('berichtsheft.html', '_blank'); }, 350);
+    });
+
+    return el;
+  }
+
+  function renderMeetTranscript() {
+    const b = B();
+    const lec = b && activeLectureId ? b.getBook(activeLectureId) : null;
+    const host = document.getElementById('anMeetSegList');
+    const interimEl = document.getElementById('anMeetInterim');
+    const audioWrap = document.getElementById('anMeetAudioWrap');
+    const audioPlayer = document.getElementById('anMeetAudioPlayer');
+    if (!host || !lec || !b) return;
+
+    if (audioWrap && audioPlayer) {
+      if (lec.audioUrl) {
+        audioPlayer.src = lec.audioUrl;
+        audioWrap.style.display = '';
+      } else {
+        audioWrap.style.display = 'none';
+      }
+    }
+    if (interimEl) {
+      if (meetInterim) {
+        interimEl.style.display = '';
+        interimEl.textContent = meetInterim;
+      } else {
+        interimEl.style.display = 'none';
+      }
+    }
+
+    const segs = lec.transcript || [];
+    if (!segs.length) {
+      host.innerHTML = '<div class="an-meet-empty">' + t('Drücke unten auf Aufnahme, um die Stunde live auf dem Gerät zu transkribieren.', 'Bấm nút cam phía dưới để bắt đầu ghi âm & chép lời trực tiếp ngay trên máy.') + '</div>';
+      return;
+    }
+    host.innerHTML = segs.map(function (s) {
+      return '<div class="an-meet-seg"><span class="an-meet-ts">' + b.esc(s.ts || '00:00') + '</span><p>' + b.esc(s.text || '') + '</p></div>';
+    }).join('');
+  }
+
+  function syncMeetRecUI() {
+    const pill = document.getElementById('anMeetRecBtn');
+    const ico = document.getElementById('anMeetPillIco');
+    const timeEl = document.getElementById('anMeetTime');
+    if (pill) pill.classList.toggle('is-recording', meetRecording);
+    if (ico) ico.innerHTML = meetRecording ? I.stop : I.mic;
+    if (timeEl && !meetRecording) timeEl.textContent = '00:00';
+  }
+
+  function animateMeetDots() {
+    const dots = document.querySelectorAll('#anMeetDots i');
+    if (!meetRecording) {
+      dots.forEach(function (d) { d.style.transform = 'scaleY(1)'; });
+      return;
+    }
+    let level = 0.35;
+    if (meetAnalyser) {
+      const data = new Uint8Array(meetAnalyser.frequencyBinCount);
+      meetAnalyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      level = Math.min(1, (sum / data.length) / 70);
+    }
+    const now = Date.now() / 160;
+    dots.forEach(function (d, idx) {
+      const wave = 0.6 + Math.abs(Math.sin(now + idx * 0.9)) * (0.6 + level * 1.4);
+      d.style.transform = 'scaleY(' + wave.toFixed(2) + ')';
+    });
+    meetRafId = requestAnimationFrame(animateMeetDots);
+  }
+
+  async function startMeetRecording() {
+    if (meetRecording) return;
+    const b = B();
+    const lec = b && activeLectureId ? b.getBook(activeLectureId) : null;
+    if (!lec) return;
+    meetRecording = true;
+    meetChunks = [];
+    meetInterim = '';
+    meetStartTs = Date.now();
+    syncMeetRecUI();
+
+    const timeEl = document.getElementById('anMeetTime');
+    clearInterval(meetTickId);
+    meetTickId = setInterval(function () {
+      if (timeEl) timeEl.textContent = fmtSec((Date.now() - meetStartTs) / 1000);
+    }, 400);
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && w.MediaRecorder) {
+      try {
+        meetStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        meetMediaRec = new MediaRecorder(meetStream);
+        meetMediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) meetChunks.push(ev.data); };
+        meetMediaRec.onstop = function () {
+          if (meetChunks.length) {
+            const blob = new Blob(meetChunks, { type: meetMediaRec.mimeType || 'audio/webm' });
+            lec.audioUrl = URL.createObjectURL(blob);
+            renderMeetTranscript();
+          }
+          if (meetStream) { meetStream.getTracks().forEach(function (tr) { tr.stop(); }); meetStream = null; }
+          if (meetAudioCtx) { try { meetAudioCtx.close(); } catch (_) {} meetAudioCtx = null; meetAnalyser = null; }
+        };
+        meetMediaRec.start();
+
+        const AC = w.AudioContext || w.webkitAudioContext;
+        if (AC) {
+          meetAudioCtx = new AC();
+          const src = meetAudioCtx.createMediaStreamSource(meetStream);
+          meetAnalyser = meetAudioCtx.createAnalyser();
+          meetAnalyser.fftSize = 64;
+          src.connect(meetAnalyser);
+        }
+      } catch (_) {
+        if (b) b.toast(t('Mikrofon nicht verfügbar – Aufnahme-Timer läuft lokal', 'Không truy cập được micro – chạy chế độ ghi nhận cục bộ'));
+      }
+    }
+
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (SR) {
+      try {
+        meetSpeech = new SR();
+        meetSpeech.lang = meetLang;
+        meetSpeech.continuous = true;
+        meetSpeech.interimResults = true;
+        meetSpeech.onresult = function (ev) {
+          let interimTxt = '';
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            const piece = (res[0] && res[0].transcript || '').trim();
+            if (!piece) continue;
+            if (res.isFinal) {
+              lec.transcript = lec.transcript || [];
+              lec.transcript.push({ ts: fmtSec((Date.now() - meetStartTs) / 1000), text: piece });
+              lec.updatedAt = Date.now();
+              if (b) b.save(false);
+            } else {
+              interimTxt += piece + ' ';
+            }
+          }
+          meetInterim = interimTxt.trim();
+          renderMeetTranscript();
+        };
+        meetSpeech.start();
+      } catch (_) {}
+    }
+
+    animateMeetDots();
+  }
+
+  function stopMeetRecording() {
+    if (!meetRecording) return;
+    meetRecording = false;
+    clearInterval(meetTickId);
+    cancelAnimationFrame(meetRafId);
+    if (meetMediaRec && meetMediaRec.state === 'recording') {
+      try { meetMediaRec.stop(); } catch (_) {}
+    }
+    if (meetSpeech) { try { meetSpeech.stop(); } catch (_) {} meetSpeech = null; }
+    meetInterim = '';
+    syncMeetRecUI();
+    renderMeetTranscript();
+    const b = B();
+    if (b) b.save(true);
+  }
+
+  function toggleMeetRecording() {
+    if (meetRecording) stopMeetRecording();
+    else startMeetRecording();
+  }
+
+  function createAndOpenLecture() {
+    const b = B();
+    const fid = ensureTargetFachId();
+    if (!b || !fid) return;
+    const now = Date.now();
+    const lec = {
+      id: b.uid('lec'),
+      fachId: fid,
+      kind: 'lecture',
+      title: t('Unterrichtsnotiz · ', 'Ghi âm bài giảng · ') + b.fmtDate(now),
+      notesText: '',
+      transcript: [],
+      audioUrl: '',
+      createdAt: now,
+      updatedAt: now,
+      pages: []
+    };
+    b.getState().notebooks.unshift(lec);
+    b.save(true);
+    openLecture(lec.id);
+  }
+
+  function openLecture(lecId) {
+    const b = B();
+    const lec = b ? b.getBook(lecId) : null;
+    if (!lec) return;
+    activeLectureId = lecId;
+    meetTab = 'notes';
+    const el = ensureMeetOverlay();
+    document.getElementById('anMeetTitle').value = lec.title || '';
+    document.getElementById('anMeetNotesArea').value = lec.notesText || '';
+    el.querySelectorAll('[data-mtab]').forEach(function (x) { x.classList.toggle('is-active', x.getAttribute('data-mtab') === 'notes'); });
+    document.getElementById('anMeetPaneNotes').style.display = '';
+    document.getElementById('anMeetPaneTranscript').style.display = 'none';
+    syncMeetRecUI();
+    renderMeetTranscript();
+    el.classList.add('is-open');
+  }
+
+  function closeLecture() {
+    if (meetRecording) stopMeetRecording();
+    if (meetOverlayEl) meetOverlayEl.classList.remove('is-open');
+    activeLectureId = null;
+    const b = B();
+    if (b) { b.save(true); b.renderShelf(); }
+  }
+
   /* Wire toolbar buttons on DOMContentLoaded */
   document.addEventListener('DOMContentLoaded', function () {
     const recBtn = document.getElementById('anToggleRecAudio');
@@ -1092,6 +1458,8 @@
     createAndOpenTextDoc: createAndOpenTextDoc,
     openDeck: openDeck,
     createAndOpenDeck: createAndOpenDeck,
+    openLecture: openLecture,
+    createAndOpenLecture: createAndOpenLecture,
     parseCsvText: parseCsvText,
     toggleAudioRecording: toggleAudioRecording,
     startAudioRecording: startAudioRecording,

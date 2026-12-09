@@ -610,6 +610,15 @@
             + '<span class="an-kind-badge an-kind-badge--deck">CSV · Karten</span>'
             + '</div></div>';
           metaText = cCount + ' Karten · ' + mastered + ' gewusst';
+        } else if (kind === 'lecture') {
+          const segCount = (b.transcript || []).length;
+          coverHtml = '<div class="an-book__cover an-book__cover--doc">'
+            + '<div class="an-book__cover-paper" style="padding:10px;background:linear-gradient(145deg,#fff7ed,#fffbeb);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">'
+            + '<svg viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:26px;height:26px" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>'
+            + '<div style="font-size:.66rem;font-weight:700;color:#9a3412;margin-top:5px">' + segCount + ' Abschnitte</div>'
+            + '<span class="an-kind-badge an-kind-badge--lec">Audio · Notiz</span>'
+            + '</div></div>';
+          metaText = 'Audio-Notiz · ' + segCount + ' Transkript-Zeilen';
         } else if (kind === 'whiteboard') {
           const firstPg = (b.pages && b.pages[0]) ? b.pages[0] : {};
           coverHtml = '<div class="an-book__cover an-book__cover--wb">'
@@ -683,6 +692,10 @@
         }
         if (b && b.kind === 'deck' && w.AzubiNotesStudio && w.AzubiNotesStudio.openDeck) {
           w.AzubiNotesStudio.openDeck(bid);
+          return;
+        }
+        if (b && b.kind === 'lecture' && w.AzubiNotesStudio && w.AzubiNotesStudio.openLecture) {
+          w.AzubiNotesStudio.openLecture(bid);
           return;
         }
         openEditor(bid);
