@@ -625,3 +625,218 @@ table.mx .mx-dot { width: 18px; height: 18px; border-radius: 4px; margin: 4px au
   .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-grid-2, .adm-settings-grid { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   Admin v2.4 Upgrades: Notes, Sorting, Reminders, Deep User Detail Drawer
+   ========================================================================== */
+.adm-select--sm {
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  border-radius: 10px;
+  max-width: 175px;
+}
+.adm-th-sort {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.14s ease;
+}
+.adm-th-sort:hover, .adm-th-sort.is-sorted { color: var(--accent); }
+.adm-sort-ic {
+  font-style: normal;
+  font-size: 0.65rem;
+  opacity: 0.85;
+  margin-left: 3px;
+}
+
+/* User Note & Tag inside Users table */
+.adm-user-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+.adm-tag--note {
+  background: rgba(0, 122, 255, 0.10);
+  color: var(--accent);
+  border-color: rgba(0, 122, 255, 0.24);
+  font-size: 0.69rem;
+  padding: 1px 7px;
+}
+.adm-user-note {
+  font-size: 0.72rem;
+  color: var(--ink-2, var(--muted));
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.adm-note-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--rim);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.adm-note-edit-btn:hover { color: var(--accent); border-color: var(--accent); }
+.adm-note-edit-btn svg { width: 12px; height: 12px; }
+
+/* Reminders Card */
+.adm-rem-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+.adm-rem-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: var(--card-2, rgba(15, 25, 45, 0.035));
+  border: 1px solid var(--rim);
+  font-size: 0.81rem;
+}
+.adm-rem-row label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.adm-rem-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.adm-rem-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rim);
+}
+.adm-rem-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adm-rem-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rim);
+  background: var(--glass-hi);
+  color: var(--ink-2, var(--ink));
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.adm-rem-chip:hover { border-color: var(--accent); color: var(--accent); }
+.adm-rem-hist-wrap {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rim);
+}
+
+/* Deep User Drawer Upgrades */
+.adm-mini-kpis--6 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.adm-u-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+  height: 92px;
+  padding-top: 10px;
+}
+.adm-u-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.adm-u-bar-val { font-size: 0.65rem; font-weight: 700; color: var(--muted); }
+.adm-u-bar-fill {
+  width: 100%;
+  max-width: 24px;
+  min-height: 4px;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--accent-grad);
+}
+.adm-u-bar-fill--ok { background: linear-gradient(180deg, #22c55e, #15803d); }
+.adm-u-bar-lbl { font-size: 0.65rem; color: var(--muted); font-weight: 600; }
+
+.adm-act-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.adm-act-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.adm-act-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.adm-act-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--card-2, rgba(15, 25, 45, 0.08));
+  overflow: hidden;
+}
+.adm-act-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-grad);
+}
+.adm-cloud-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.adm-cloud-box {
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--card-2, rgba(15, 25, 45, 0.04));
+  border: 1px solid var(--rim);
+  font-size: 0.77rem;
+  line-height: 1.4;
+}
+.adm-cloud-box b { display: block; font-size: 0.82rem; margin-bottom: 3px; }
+.adm-tl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.adm-tl-tag {
+  font-size: 0.67rem;
+  font-weight: 650;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--glass-hi);
+  border: 1px solid var(--rim);
+  color: var(--ink-2, var(--muted));
+}

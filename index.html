@@ -1598,10 +1598,29 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   .sym-de,.sym-body .vi{font-size:.8em}
 }
 
-/* Auth Tabs, Password Toggle & Google Login inside #loginGate */
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--card-3,rgba(15,25,45,.07));border:1px solid var(--line);margin-bottom:14px}
-.auth-tab{padding:8px 10px;border-radius:9px;border:none;background:transparent;font:inherit;font-size:.86em;font-weight:650;color:var(--muted);cursor:pointer;transition:all .15s}
-.auth-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(15,25,45,.08)}
+/* Progressive 2-Step Auth, DE/VI Switch, Password Toggle & Google Login inside #loginGate */
+.login-card{position:relative}
+.auth-lang-toggle{position:absolute;top:16px;right:16px;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--card-3,rgba(15,25,45,.07));border:1px solid var(--line)}
+.auth-lang-toggle button{border:none;background:transparent;color:var(--muted);font:inherit;font-size:.74em;font-weight:750;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all .15s}
+.auth-lang-toggle button.is-active{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(15,25,45,.12)}
+.auth-step-pw{display:none;flex-direction:column;gap:8px;width:100%;animation:authSlideIn .22s ease both}
+.auth-step-pw.is-open{display:flex}
+@keyframes authSlideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.auth-user-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:var(--card-3,rgba(15,25,45,.06));border:1px solid var(--line);font-size:.88em;font-weight:700;color:var(--ink)}
+.auth-user-pill span{display:inline-flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-back-btn{display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;color:var(--muted);font:inherit;font-size:.82em;font-weight:650;cursor:pointer;padding:4px 8px;border-radius:8px;flex-shrink:0}
+.auth-back-btn:hover{color:var(--ink);background:var(--accent-soft)}
+.auth-back-btn svg{width:14px;height:14px}
+.auth-status-banner{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:12px;font-size:.82em;font-weight:600;line-height:1.4;text-align:left;border:1.5px solid transparent}
+.auth-status-banner svg{width:17px;height:17px;flex-shrink:0;margin-top:1px}
+.auth-status-banner.is-existing{background:rgba(22,163,74,.11);border-color:rgba(22,163,74,.38);color:#15803d}
+.auth-status-banner.is-new{background:rgba(0,122,255,.10);border-color:rgba(0,122,255,.36);color:#0062cc}
+[data-theme="dark"] .auth-status-banner.is-existing{color:#4ade80;background:rgba(34,197,94,.14);border-color:rgba(74,222,128,.36)}
+[data-theme="dark"] .auth-status-banner.is-new{color:#60a5fa;background:rgba(59,130,246,.15);border-color:rgba(96,165,250,.38)}
+.login-card .pw-wrap.is-existing input{border-color:#16a34a !important;box-shadow:0 0 0 3px rgba(22,163,74,.18) !important}
+.login-card .pw-wrap.is-new input{border-color:#007aff !important;box-shadow:0 0 0 3px rgba(0,122,255,.18) !important}
+.login-card .btn-go.btn-go--green{background:linear-gradient(135deg,#16a34a,#15803d) !important;box-shadow:0 4px 14px rgba(22,163,74,.34) !important}
+.login-card .btn-go.btn-go--blue{background:linear-gradient(135deg,#007aff,#0062cc) !important;box-shadow:0 4px 14px rgba(0,122,255,.34) !important}
 .pw-wrap{position:relative;display:flex;align-items:center}
 .pw-wrap input{width:100%;padding-right:42px}
 .pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--muted);width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -1662,32 +1681,49 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
 <!-- ===== LOGIN GATE ===== -->
 <div id="loginGate">
   <div class="login-card">
+    <div class="auth-lang-toggle" id="authLangToggle" role="group" aria-label="Sprache / Ngôn ngữ">
+      <button type="button" data-login-lang="de" class="is-active">DE</button>
+      <button type="button" data-login-lang="vi">VI</button>
+    </div>
     <div class="logo-big" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:46px;height:46px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
     <h1>AzubiHub</h1>
-    <p class="sub" id="loginSubTitle">Melde dich an oder erstelle schnell ein Konto für Lernstand, AzubiNotes und eigene Dateien.</p>
+    <p class="sub" id="loginSubTitle">Benutzername eingeben — loslegen in 3 Sekunden.</p>
     <div class="login-err" id="loginErr"></div>
 
-    <div class="auth-tabs" id="authTabs" role="tablist">
-      <button type="button" class="auth-tab active" data-auth-mode="login" role="tab" aria-selected="true">Anmelden</button>
-      <button type="button" class="auth-tab" data-auth-mode="register" role="tab" aria-selected="false">Konto erstellen</button>
-    </div>
-
     <div class="login-form" id="loginForm">
-      <label for="nickInput">Benutzername</label>
-      <input id="nickInput" type="text" maxlength="32" placeholder="z. B. linh, phuc, alex…" autocomplete="username">
-      <label for="passInput">Passwort</label>
-      <div class="pw-wrap">
-        <input id="passInput" type="password" maxlength="64" placeholder="Passwort eingeben (beliebig wählbar)" autocomplete="current-password">
-        <button type="button" class="pw-eye" id="passEyeBtn" aria-label="Passwort anzeigen oder verbergen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
+      <!-- Schritt 1: Nur Benutzername -->
+      <div id="authStepUser" style="width:100%">
+        <label for="nickInput" id="nickLabel">Benutzername</label>
+        <input id="nickInput" type="text" maxlength="32" placeholder="z. B. linh, phuc, alex…" autocomplete="username">
       </div>
-      <div class="auth-hint" id="authModeHint">Bestehende Nicknames können beim ersten Login direkt ein Passwort festlegen.</div>
-      <button class="btn-go" id="loginBtn" type="button">Anmelden <span class="arrow">→</span></button>
-      <div class="auth-or">oder</div>
+
+      <!-- Schritt 2: Passwort (Grün = Konto vorhanden · Blau = Neues Konto) -->
+      <div class="auth-step-pw" id="authStepPw">
+        <div class="auth-user-pill">
+          <span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <b id="authPickedUser"></b>
+          </span>
+          <button type="button" class="auth-back-btn" id="authBackBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+            <span id="authBackLbl">Ändern</span>
+          </button>
+        </div>
+        <div class="auth-status-banner" id="authStatusBanner"></div>
+        <label for="passInput" id="passLabel">Passwort</label>
+        <div class="pw-wrap" id="passWrap">
+          <input id="passInput" type="password" maxlength="64" placeholder="Passwort eingeben" autocomplete="current-password">
+          <button type="button" class="pw-eye" id="passEyeBtn" aria-label="Passwort anzeigen oder verbergen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-go" id="loginBtn" type="button">Weiter <span class="arrow">→</span></button>
+      <div class="auth-or" id="authOrLbl">oder</div>
       <button type="button" class="btn-google" id="googleLoginBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 12h8.5"/><path d="M12 3a9 9 0 0 0 0 18 9 9 0 0 0 8.5-6"/></svg>
-        <span>Mit Google fortfahren</span>
+        <span id="googleBtnLbl">Mit Google fortfahren</span>
       </button>
     </div>
     <!-- Schritt 2: nur für Super-Admin-Nicknames -->
@@ -5883,7 +5919,7 @@ body.font-xl{--font-scale:1.28;font-size:19.5px}
   <div class="tb-tooltip" id="tbTooltip">Lernzeit heute</div>
 </div>
 
-<script src="./js/supabase.js?v=24"></script>
+<script src="./js/supabase.js?v=29"></script>
 <script src="./js/access.js?v=6"></script>
 <script src="./js/vocab.js?v=29"></script>
 <script src="./js/lang-split.js?v=8"></script>
@@ -11385,23 +11421,215 @@ async function submitSuperPass(){
     if(btn){ btn.disabled=false; btn.textContent='Als Admin anmelden'; }
   }
 }
-let _authMode = 'login';
-function setAuthMode(mode){
-  _authMode = (mode === 'register') ? 'register' : 'login';
-  document.querySelectorAll('#authTabs .auth-tab').forEach(b=>{
-    const on = b.getAttribute('data-auth-mode') === _authMode;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
+let _authStep = 'user'; // 'user' | 'password'
+let _authMode = 'login'; // 'login' | 'register'
+let _authCheckedInfo = null;
+
+const LOGIN_I18N = {
+  de: {
+    sub: 'Benutzername eingeben — loslegen in 3 Sekunden.',
+    nickLbl: 'Benutzername',
+    nickPh: 'z. B. linh, phuc, alex…',
+    passLbl: 'Passwort',
+    passPhExist: 'Dein Passwort eingeben',
+    passPhNew: 'Neues Passwort (beliebig wählbar)',
+    back: 'Ändern',
+    next: 'Weiter',
+    checking: 'Wird geprüft…',
+    loginBtn: 'Anmelden',
+    createBtn: 'Passwort festlegen & starten',
+    loggingIn: 'Wird angemeldet…',
+    creating: 'Konto wird erstellt…',
+    or: 'oder',
+    google: 'Mit Google fortfahren',
+    googleBusy: 'Weiter zu Google…',
+    googleVerify: 'Google-Anmeldung wird geprüft…',
+    bannerExist: 'Konto gefunden — Passwort eingeben, um dich anzumelden.',
+    bannerNew: 'Neues Konto — einfach Passwort eingeben & direkt starten!',
+    bannerLegacy: 'Willkommen zurück — jetzt einmalig ein Passwort festlegen & direkt starten!',
+    bannerGoogle: 'Dieses Konto nutzt Google — melde dich unten mit Google an oder lege hier zusätzlich ein Passwort fest.',
+    errNickShort: 'Bitte Benutzernamen eingeben (mind. 2 Zeichen).',
+    errPassEmpty: 'Bitte Passwort eingeben.',
+    errDisabled: 'Dieses Konto wurde vom Administrator gesperrt.',
+    errWrongPass: 'Passwort ist nicht korrekt — bitte prüfen.',
+    welcomeBack: 'Willkommen zurück, '
+  },
+  vi: {
+    sub: 'Nhập tên đăng nhập — vào học ngay trong 3 giây.',
+    nickLbl: 'Tên đăng nhập (Benutzername)',
+    nickPh: 'vd: linh, minh, hoa…',
+    passLbl: 'Mật khẩu',
+    passPhExist: 'Nhập mật khẩu của bạn',
+    passPhNew: 'Đặt mật khẩu bất kỳ…',
+    back: 'Đổi tên',
+    next: 'Tiếp tục',
+    checking: 'Đang kiểm tra…',
+    loginBtn: 'Đăng nhập',
+    createBtn: 'Đặt mật khẩu & Vào học',
+    loggingIn: 'Đang đăng nhập…',
+    creating: 'Đang tạo tài khoản…',
+    or: 'hoặc',
+    google: 'Đăng nhập bằng Google',
+    googleBusy: 'Đang chuyển sang Google…',
+    googleVerify: 'Đang xác thực tài khoản Google…',
+    bannerExist: 'Đã có tài khoản — nhập mật khẩu để vào học.',
+    bannerNew: 'Chưa có tài khoản — nhập ngay mật khẩu bất kỳ để tạo & vào học!',
+    bannerLegacy: 'Chào mừng quay lại — đặt mật khẩu 1 lần để bảo vệ tài khoản & vào học!',
+    bannerGoogle: 'Tài khoản này đang dùng Google — bấm Google bên dưới hoặc đặt thêm mật khẩu tại đây.',
+    errNickShort: 'Vui lòng nhập tên đăng nhập (tối thiểu 2 ký tự).',
+    errPassEmpty: 'Vui lòng nhập mật khẩu.',
+    errDisabled: 'Tài khoản này đã bị quản trị viên khóa.',
+    errWrongPass: 'Mật khẩu không chính xác — vui lòng kiểm tra lại.',
+    welcomeBack: 'Chào mừng quay lại, '
+  }
+};
+
+function getLoginLang(){
+  try{
+    if(window.AzubiLang && typeof AzubiLang.get === 'function') return AzubiLang.get() === 'vi' ? 'vi' : 'de';
+    return localStorage.getItem('azubi_ui_lang') === 'vi' ? 'vi' : 'de';
+  }catch(_){ return 'de'; }
+}
+function lt(key){
+  const l = getLoginLang();
+  return (LOGIN_I18N[l] && LOGIN_I18N[l][key]) || LOGIN_I18N.de[key] || key;
+}
+function translateAuthErr(msg){
+  const s = String(msg || '');
+  if(getLoginLang() !== 'vi') return s;
+  if(/gesperrt/i.test(s)) return lt('errDisabled');
+  if(/Passwort ist nicht korrekt/i.test(s)) return lt('errWrongPass');
+  if(/mindestens 2 Zeichen/i.test(s)) return lt('errNickShort');
+  if(/Bitte Passwort/i.test(s)) return lt('errPassEmpty');
+  return s;
+}
+
+function applyLoginLang(){
+  const lang = getLoginLang();
+  document.querySelectorAll('#authLangToggle [data-login-lang]').forEach(b=>{
+    b.classList.toggle('is-active', b.getAttribute('data-login-lang') === lang);
   });
+  const setT = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setT('loginSubTitle', lt('sub'));
+  setT('nickLabel', lt('nickLbl'));
+  setT('passLabel', lt('passLbl'));
+  setT('authBackLbl', lt('back'));
+  setT('authOrLbl', lt('or'));
+  setT('googleBtnLbl', lt('google'));
+  const nickIn = document.getElementById('nickInput');
+  if(nickIn) nickIn.placeholder = lt('nickPh');
+
+  if(_authStep === 'password' && _authCheckedInfo){
+    showPasswordStep(_authCheckedInfo, { keepFocus: true, keepVal: true });
+  } else {
+    const btn = document.getElementById('loginBtn');
+    if(btn && !btn.disabled) btn.innerHTML = lt('next') + ' <span class="arrow">→</span>';
+  }
+}
+
+function resetToUserStep(){
+  _authStep = 'user';
+  _authMode = 'login';
+  _authCheckedInfo = null;
+  const stepUser = document.getElementById('authStepUser');
+  const stepPw = document.getElementById('authStepPw');
+  const passEl = document.getElementById('passInput');
+  const passWrap = document.getElementById('passWrap');
   const btn = document.getElementById('loginBtn');
-  const hint = document.getElementById('authModeHint');
-  const pw = document.getElementById('passInput');
-  if(btn) btn.innerHTML = (_authMode === 'register' ? 'Konto erstellen' : 'Anmelden') + ' <span class="arrow">→</span>';
-  if(hint) hint.textContent = _authMode === 'register'
-    ? 'Schnellstart ohne E-Mail — jedes Passwort wird akzeptiert.'
-    : 'Bestehende Nicknames können beim ersten Login direkt ein Passwort festlegen.';
-  if(pw) pw.setAttribute('autocomplete', _authMode === 'register' ? 'new-password' : 'current-password');
+  const nickEl = document.getElementById('nickInput');
+  if(stepUser) stepUser.style.display = '';
+  if(stepPw) stepPw.classList.remove('is-open');
+  if(passEl) passEl.value = '';
+  if(passWrap) passWrap.classList.remove('is-existing', 'is-new');
+  if(btn){
+    btn.disabled = false;
+    btn.classList.remove('btn-go--green', 'btn-go--blue');
+    btn.innerHTML = lt('next') + ' <span class="arrow">→</span>';
+  }
   showLoginError('');
+  if(nickEl) setTimeout(()=>nickEl.focus(), 40);
+}
+
+function showPasswordStep(info, opts){
+  _authStep = 'password';
+  _authCheckedInfo = info;
+  const isExisting = !!(info && info.exists && info.hasPassword);
+  _authMode = isExisting ? 'login' : (info && info.legacy ? 'login' : 'register');
+
+  const stepUser = document.getElementById('authStepUser');
+  const stepPw = document.getElementById('authStepPw');
+  const picked = document.getElementById('authPickedUser');
+  const banner = document.getElementById('authStatusBanner');
+  const passWrap = document.getElementById('passWrap');
+  const passEl = document.getElementById('passInput');
+  const btn = document.getElementById('loginBtn');
+
+  if(stepUser) stepUser.style.display = 'none';
+  if(stepPw) stepPw.classList.add('is-open');
+  if(picked) picked.textContent = (info && info.username) || (document.getElementById('nickInput') && document.getElementById('nickInput').value.trim()) || '';
+
+  const okSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+  const newSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
+
+  if(banner){
+    banner.classList.remove('is-existing', 'is-new');
+    banner.classList.add(isExisting ? 'is-existing' : 'is-new');
+    let msg = lt('bannerNew');
+    if(isExisting) msg = lt('bannerExist');
+    else if(info && info.isGoogleOnly) msg = lt('bannerGoogle');
+    else if(info && info.legacy) msg = lt('bannerLegacy');
+    banner.innerHTML = (isExisting ? okSvg : newSvg) + '<span>' + msg + '</span>';
+  }
+  if(passWrap){
+    passWrap.classList.remove('is-existing', 'is-new');
+    passWrap.classList.add(isExisting ? 'is-existing' : 'is-new');
+  }
+  if(passEl){
+    passEl.placeholder = isExisting ? lt('passPhExist') : lt('passPhNew');
+    passEl.setAttribute('autocomplete', isExisting ? 'current-password' : 'new-password');
+    if(!(opts && opts.keepVal)) passEl.value = '';
+  }
+  if(btn){
+    btn.disabled = false;
+    btn.classList.remove('btn-go--green', 'btn-go--blue');
+    btn.classList.add(isExisting ? 'btn-go--green' : 'btn-go--blue');
+    btn.innerHTML = (isExisting ? lt('loginBtn') : lt('createBtn')) + ' <span class="arrow">→</span>';
+  }
+  if(!(opts && opts.keepVal)) showLoginError('');
+  if(passEl && !(opts && opts.keepFocus)) setTimeout(()=>passEl.focus(), 50);
+}
+
+async function handleAuthContinue(){
+  if(_authStep === 'password'){
+    return doLogin();
+  }
+  const input = document.getElementById('nickInput');
+  const btn = document.getElementById('loginBtn');
+  const nick = (input && input.value || '').trim();
+  showLoginError('');
+  if(!window.LearnDB){ showLoginError('supabase.js konnte nicht geladen werden'); return; }
+  if(nick.length < 2){ showLoginError(lt('errNickShort')); if(input) input.focus(); return; }
+  if(btn){ btn.disabled = true; btn.innerHTML = lt('checking'); }
+  try{
+    const info = LearnDB.authCheckUsername
+      ? await LearnDB.authCheckUsername(nick)
+      : { exists: false, hasPassword: false, disabled: false, username: nick };
+    if(info && info.disabled){
+      showLoginError(lt('errDisabled'));
+      if(btn){ btn.disabled = false; btn.innerHTML = lt('next') + ' <span class="arrow">→</span>'; }
+      return;
+    }
+    showPasswordStep(info);
+  }catch(e){
+    const msg = e && e.message ? e.message : String(e);
+    if(nick.length >= 2 && (navigator.onLine === false || /fetch|network|offline/i.test(msg))){
+      try { if(window.LearnDB && LearnDB.setPlayer) LearnDB.setPlayer(nick); } catch(_){}
+      unlockApp(nick);
+      return;
+    }
+    showLoginError(translateAuthErr(msg));
+    if(btn){ btn.disabled = false; btn.innerHTML = lt('next') + ' <span class="arrow">→</span>'; }
+  }
 }
 
 async function doLogin(opts){
@@ -11409,13 +11637,13 @@ async function doLogin(opts){
   const input=document.getElementById('nickInput');
   const passEl=document.getElementById('passInput');
   const btn=document.getElementById('loginBtn');
-  const nick=(input && input.value || '').trim();
+  const nick=(_authCheckedInfo && _authCheckedInfo.username) || (input && input.value || '').trim();
   const pass=(passEl && passEl.value) || '';
   if(!isSilentBg) showLoginError('');
   if(!window.LearnDB){ if(!isSilentBg) showLoginError('supabase.js konnte nicht geladen werden'); return; }
-  if(!nick){ if(!isSilentBg) showLoginError('Bitte Benutzernamen eingeben.'); return; }
-  if(!isSilentBg && !pass){ showLoginError('Bitte Passwort eingeben.'); if(passEl) passEl.focus(); return; }
-  if(!isSilentBg && btn){ btn.disabled=true; btn.innerHTML=_authMode==='register'?'Konto wird erstellt…':'Wird angemeldet…'; }
+  if(!nick){ if(!isSilentBg) showLoginError(lt('errNickShort')); return; }
+  if(!isSilentBg && !pass){ showLoginError(lt('errPassEmpty')); if(passEl) passEl.focus(); return; }
+  if(!isSilentBg && btn){ btn.disabled=true; btn.innerHTML=_authMode==='register'?lt('creating'):lt('loggingIn'); }
   try{
     let res;
     if(isSilentBg){
@@ -11436,9 +11664,8 @@ async function doLogin(opts){
     let info={tier:'free',needsSuperPass:false};
     try{ if(window.Access) info=await Access.loadTier(res.player); }catch(_){}
     if(info.needsSuperPass){ showSuperStep(res.player); return; }
-    // short pause so user can glance history if returning (only when loginGate is still visible)
     if(!_appUnlockedOnce && !res.isNew && res.history && res.history.quizzes && res.history.quizzes.length){
-      if(btn) btn.innerHTML='Willkommen zurück, '+res.player+'!';
+      if(btn) btn.innerHTML=lt('welcomeBack')+res.player+'!';
       setTimeout(()=>unlockApp(res.player), 650);
     }else{
       unlockApp(res.player);
@@ -11451,8 +11678,12 @@ async function doLogin(opts){
       return;
     }
     if(!isSilentBg){
-      showLoginError(msg);
-      if(btn){ btn.disabled=false; btn.innerHTML=(_authMode==='register'?'Konto erstellen':'Anmelden')+' <span class="arrow">→</span>'; }
+      showLoginError(translateAuthErr(msg));
+      if(btn){
+        const isExisting = _authMode === 'login' && !(_authCheckedInfo && _authCheckedInfo.legacy);
+        btn.disabled=false;
+        btn.innerHTML=(isExisting ? lt('loginBtn') : lt('createBtn'))+' <span class="arrow">→</span>';
+      }
     }
   }
 }
@@ -11462,10 +11693,22 @@ function initAuthGate(){
   const btn=document.getElementById('loginBtn');
   const eyeBtn=document.getElementById('passEyeBtn');
   const gBtn=document.getElementById('googleLoginBtn');
+  const backBtn=document.getElementById('authBackBtn');
 
-  document.querySelectorAll('#authTabs .auth-tab').forEach(tab=>{
-    tab.addEventListener('click', ()=> setAuthMode(tab.getAttribute('data-auth-mode')));
+  document.querySelectorAll('#authLangToggle [data-login-lang]').forEach(lb=>{
+    lb.addEventListener('click', ()=>{
+      const l = lb.getAttribute('data-login-lang') === 'vi' ? 'vi' : 'de';
+      if(window.AzubiLang && typeof AzubiLang.set === 'function') AzubiLang.set(l);
+      else try{ localStorage.setItem('azubi_ui_lang', l); }catch(_){}
+      applyLoginLang();
+    });
   });
+  window.addEventListener('azubi:langchange', applyLoginLang);
+  applyLoginLang();
+
+  if(backBtn){
+    backBtn.addEventListener('click', resetToUserStep);
+  }
   if(eyeBtn && passEl){
     eyeBtn.addEventListener('click', ()=>{
       passEl.type = passEl.type === 'password' ? 'text' : 'password';
@@ -11473,12 +11716,17 @@ function initAuthGate(){
   }
   if(gBtn){
     gBtn.addEventListener('click', ()=>{
-      if(window.LearnDB && LearnDB.authStartGoogle) LearnDB.authStartGoogle();
+      if(window.LearnDB && LearnDB.authStartGoogle){
+        gBtn.disabled = true;
+        const lbl = document.getElementById('googleBtnLbl');
+        if(lbl) lbl.textContent = lt('googleBusy');
+        LearnDB.authStartGoogle();
+      }
     });
   }
-  if(btn) btn.addEventListener('click', ()=>doLogin());
+  if(btn) btn.addEventListener('click', handleAuthContinue);
   if(input){
-    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); if(passEl) passEl.focus(); else doLogin(); } });
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); handleAuthContinue(); } });
     const known=window.LearnDB && LearnDB.getPlayer();
     if(known) input.value=known;
   }
@@ -11497,13 +11745,31 @@ function initAuthGate(){
     if(p) unlockApp(p);   // bleibt in der Basic-Stufe
   });
 
-  // Handle Google OAuth return callback if access_token is in hash
-  if(window.LearnDB && LearnDB.authHandleGoogleCallback && (location.hash||'').includes('access_token=')){
-    LearnDB.authHandleGoogleCallback().then(cb=>{
+  // Handle Google OAuth return callback (token OR error in hash/query)
+  const oauthHash = location.hash || '';
+  const oauthSearch = location.search || '';
+  if(window.LearnDB && LearnDB.authHandleGoogleCallback && (oauthHash.includes('access_token=') || oauthHash.includes('error=') || oauthSearch.includes('error='))){
+    if(gBtn){
+      gBtn.disabled = true;
+      const lbl = document.getElementById('googleBtnLbl');
+      if(lbl) lbl.textContent = lt('googleVerify');
+    }
+    LearnDB.authHandleGoogleCallback().then(async cb=>{
+      if(cb && cb.error){
+        showLoginError(translateAuthErr(cb.error));
+        if(gBtn){ gBtn.disabled = false; const lbl = document.getElementById('googleBtnLbl'); if(lbl) lbl.textContent = lt('google'); }
+        return;
+      }
       if(cb && cb.loginRes && cb.loginRes.player){
+        let tInfo = { tier: 'free', needsSuperPass: false };
+        try{ if(window.Access) tInfo = await Access.loadTier(cb.loginRes.player); }catch(_){}
+        if(tInfo.needsSuperPass){ showSuperStep(cb.loginRes.player); return; }
         unlockApp(cb.loginRes.player);
       }
-    }).catch(()=>{});
+    }).catch(err=>{
+      showLoginError(translateAuthErr(err && err.message ? err.message : String(err)));
+      if(gBtn){ gBtn.disabled = false; const lbl = document.getElementById('googleBtnLbl'); if(lbl) lbl.textContent = lt('google'); }
+    });
     return;
   }
 

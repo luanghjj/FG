@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/cirrel-theme.css?v=12">
-  <link rel="stylesheet" href="./css/admin-v2.css?v=3">
-  <script src="./js/supabase.js?v=23"></script>
+  <link rel="stylesheet" href="./css/admin-v2.css?v=4">
+  <script src="./js/supabase.js?v=27"></script>
   <script src="./js/access.js?v=6"></script>
   <script src="./faecher/bfk1/bfk1-catalog.js?v=1"></script>
   <script defer src="./js/cirrel-shell.js?v=8"></script>
@@ -153,7 +153,7 @@
       <div class="adm-card">
         <div class="adm-card__head">
           <h2><span class="adm-dot adm-dot--on"></span><span data-i18n="onlineNowTitle">Gerade online</span> <small id="admOnlineCountLbl">(0)</small></h2>
-          <small data-i18n="onlineNowSub">Aktiv in den letzten 5 Minuten · Klicken für Details</small>
+          <small data-i18n="onlineNowSub">Aktiv in den letzten 3 Minuten · Klicken für Details</small>
         </div>
         <div class="adm-online-strip" id="admOnlineStrip"></div>
       </div>
@@ -187,6 +187,43 @@
         </div>
       </div>
 
+      <!-- Reminders & Attention Card -->
+      <div class="adm-card" id="admRemindCard">
+        <div class="adm-card__head">
+          <div>
+            <h2 data-i18n="remTitle">Erinnerungen &amp; Handlungsbedarf</h2>
+            <small data-i18n="remSub">Konten auswählen und direkte Lern-Erinnerung senden</small>
+          </div>
+          <div class="adm-pills" id="remindFilterPills">
+            <button type="button" class="adm-pill is-active" data-rfilter="inactive3d" id="rfBtnInactive">Inaktiv &gt; 3 Tage (0)</button>
+            <button type="button" class="adm-pill" data-rfilter="belowGoal" id="rfBtnGoal">Unter Tagesziel (0)</button>
+            <button type="button" class="adm-pill" data-rfilter="lowScore" id="rfBtnLow">Quiz &lt; 60% (0)</button>
+          </div>
+        </div>
+
+        <div class="adm-rem-list" id="admRemindList"></div>
+
+        <div class="adm-rem-composer">
+          <div class="adm-rem-chips" id="admRemChips">
+            <button type="button" class="adm-rem-chip" data-rem-tpl="Bitte heute mindestens 30 Minuten im AzubiHub lernen!">30 Min. lernen</button>
+            <button type="button" class="adm-rem-chip" data-rem-tpl="Bitte das Berichtsheft für diese Woche aktualisieren!">Berichtsheft KW</button>
+            <button type="button" class="adm-rem-chip" data-rem-tpl="Prüfung steht an — bitte Fehlerheft &amp; BfK-1 wiederholen!">Fehlerheft / BfK-1</button>
+          </div>
+          <div class="adm-row" style="gap:8px;flex-wrap:wrap">
+            <input id="admRemMsg" class="adm-input" type="text" style="flex:1;min-width:220px" placeholder="Nachricht an ausgewählte Konten…">
+            <button type="button" class="adm-btn adm-btn--primary" id="admRemSendBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span id="admRemTargetLbl">Erinnerung senden</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="adm-rem-hist-wrap">
+          <div style="font-size:.74rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px" data-i18n="remSentTitle">Gesendete Erinnerungen</div>
+          <div class="adm-feed" id="admRemHistory" style="max-height:180px"></div>
+        </div>
+      </div>
+
       <div class="adm-grid-2">
         <div class="adm-card">
           <div class="adm-card__head">
@@ -211,14 +248,29 @@
         <div class="adm-toolbar">
           <div class="adm-pills" id="userFilterPills">
             <button type="button" class="adm-pill is-active" data-ufilter="all" data-i18n="fAll">Alle</button>
+            <button type="button" class="adm-pill" data-ufilter="online">Online</button>
             <button type="button" class="adm-pill" data-ufilter="today" data-i18n="fToday">Heute aktiv</button>
+            <button type="button" class="adm-pill" data-ufilter="inactive3d" data-i18n="fInactive">&gt; 3 Tage weg</button>
             <button type="button" class="adm-pill" data-ufilter="paid">Pro</button>
             <button type="button" class="adm-pill" data-ufilter="free">Basic</button>
-            <button type="button" class="adm-pill" data-ufilter="super">Admin</button>
+            <button type="button" class="adm-pill" data-ufilter="noted" data-i18n="fNoted">Mit Notiz</button>
             <button type="button" class="adm-pill" data-ufilter="disabled" data-i18n="fDisabled">Gesperrt</button>
           </div>
-          <div class="adm-row">
-            <input id="admUserSearch" class="adm-input adm-search" type="search" placeholder="Name, @Benutzer, E-Mail…">
+          <div class="adm-row" style="flex-wrap:wrap;gap:8px">
+            <select id="admTagFilter" class="adm-select adm-select--sm" title="Gruppe / Tag filtern">
+              <option value="">Alle Gruppen</option>
+            </select>
+            <select id="admUserSort" class="adm-select adm-select--sm" title="Sortieren">
+              <option value="lastSeen">Sort: Zuletzt aktiv</option>
+              <option value="todayDesc">Sort: Heute (meiste)</option>
+              <option value="totalDesc">Sort: Gesamtzeit</option>
+              <option value="weekDesc">Sort: 7 Tage Zeit</option>
+              <option value="inactiveDesc">Sort: Am längsten weg</option>
+              <option value="quizDesc">Sort: Quizze / Punkte</option>
+              <option value="nameAsc">Sort: Name A–Z</option>
+            </select>
+            <input id="admUserSearch" class="adm-input adm-search" type="search" placeholder="Name, @Benutzer, Notiz, Tag…">
+            <span class="adm-tag" id="admUserCountLbl">0</span>
             <button type="button" class="adm-btn adm-btn--primary" id="admOpenCreateUserBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span data-i18n="createUser">Konto erstellen</span>
@@ -230,12 +282,12 @@
           <table class="adm-table">
             <thead>
               <tr>
-                <th data-i18n="colUser">Benutzer</th>
+                <th class="adm-th-sort" data-sort-col="name"><span data-i18n="colUser">Benutzer</span> <i class="adm-sort-ic"></i></th>
                 <th data-i18n="colAuth">Anmeldung</th>
                 <th data-i18n="colPlan">Paket &amp; Rechte</th>
-                <th data-i18n="colSeen">Zuletzt aktiv</th>
-                <th data-i18n="colTime">Lernzeit</th>
-                <th data-i18n="colQuiz">Quizze</th>
+                <th class="adm-th-sort is-sorted" data-sort-col="seen"><span data-i18n="colSeen">Zuletzt aktiv</span> <i class="adm-sort-ic">▼</i></th>
+                <th class="adm-th-sort" data-sort-col="time"><span data-i18n="colTime">Lernzeit</span> <i class="adm-sort-ic"></i></th>
+                <th class="adm-th-sort" data-sort-col="quiz"><span data-i18n="colQuiz">Quizze</span> <i class="adm-sort-ic"></i></th>
                 <th></th>
               </tr>
             </thead>
@@ -420,6 +472,6 @@
 
 <div id="admToast" role="status" aria-live="polite"></div>
 
-<script src="./js/admin-v2.js?v=5" defer></script>
+<script src="./js/admin-v2.js?v=7" defer></script>
 </body>
 </html>

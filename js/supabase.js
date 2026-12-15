@@ -10,14 +10,21 @@
   const GLOBAL_STATS_KEY = 'learn:stats:global';
   const VISIT_PREFIX = 'learn:visit:';
   const ADMIN_GOAL_KEY = 'learn:admin:goal';
+  const ADMIN_NOTES_KEY = 'learn:admin:user_notes';
+  const ADMIN_REMINDERS_KEY = 'learn:admin:reminders';
   const DEFAULT_DAILY_GOAL_SEC = 3600;
   const SESSION_VISIT_KEY = 'learn_active_visit';
   // Admin-Passwort liegt NICHT mehr im Quellcode.
   // Prüfung: Access.checkSuperPassword() → SHA-256-Hash aus `config`.
   const HEARTBEAT_MS = 30000; // 30s
+  const IDLE_TIMEOUT_MS = 180000; // 3 min without user input pauses active time
+  const SLEEP_GAP_SEC = 120; // ignore single timer jump > 120s (laptop lid sleep / frozen tab)
+  const MAX_VISIT_SEC = 12 * 3600; // hard sanity cap per single visit row
 
   let _hbTimer = null;
-  let _activeVisit = null; // { key, player, startedAt, lastBeatAt }
+  let _activeVisit = null; // { key, player, startedAt, day, activeSec, resumedAt, lastBeatAt, persistedSec, _pausedAt, _idlePaused }
+  let _lastActivityMs = Date.now();
+  let _activityBound = false;
 
   function headers(extra) {
     return Object.assign(
@@ -502,67 +509,227 @@ function clean(s) {
     return r + 's';
   }
 
+  function normalizeVisit(v) {
+    if (!v || !v.key || !v.startedAt) return v;
+    const out = Object.assign({}, v);
+    if (!out.day) out.day = berlinDay(out.startedAt) || String(out.startedAt).slice(0, 10);
+    if (typeof out.activeSec !== 'number' || !isFinite(out.activeSec)) {
+      const refEnd = out._pausedAt || out.lastBeatAt || out.startedAt;
+      out.activeSec = Math.min(MAX_VISIT_SEC, durationSec(out.startedAt, refEnd));
+    }
+    if (out.resumedAt === undefined) {
+      out.resumedAt = out._pausedAt ? null : (out.lastBeatAt || out.startedAt);
+    }
+    if (typeof out.persistedSec !== 'number' || !isFinite(out.persistedSec)) {
+      out.persistedSec = 0;
+    }
+    if (!out.curAct) out.curAct = detectCurrentActivity();
+    if (!out.activities || typeof out.activities !== 'object') out.activities = {};
+    if (!out.persistedActs || typeof out.persistedActs !== 'object') out.persistedActs = {};
+    if (!Array.isArray(out.events)) out.events = [];
+    return out;
+  }
+
+  function computeActiveSec(visit, nowMs) {
+    if (!visit || !visit.startedAt) return 0;
+    const v = normalizeVisit(visit);
+    const base = Math.max(0, Number(v.activeSec) || 0);
+    if (v._pausedAt || !v.resumedAt) return Math.min(MAX_VISIT_SEC, Math.round(base));
+    const refMs = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
+    const resMs = Date.parse(v.resumedAt);
+    if (!resMs || refMs <= resMs) return Math.min(MAX_VISIT_SEC, Math.round(base));
+    const delta = (refMs - resMs) / 1000;
+    const safeDelta = delta > SLEEP_GAP_SEC ? 0 : Math.max(0, delta);
+    return Math.min(MAX_VISIT_SEC, Math.round(base + safeDelta));
+  }
+
+  function checkpointVisit(visit, nowMs, pauseMode, nextAct) {
+    if (!visit || !visit.startedAt) return visit;
+    const v = normalizeVisit(visit);
+    const refMs = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
+    const refIso = new Date(refMs).toISOString();
+    const prevAct = v.curAct || detectCurrentActivity();
+    if (!v._pausedAt && v.resumedAt) {
+      const resMs = Date.parse(v.resumedAt);
+      if (resMs && refMs > resMs) {
+        const delta = (refMs - resMs) / 1000;
+        if (delta > 0 && delta <= SLEEP_GAP_SEC) {
+          v.activeSec = Math.min(MAX_VISIT_SEC, (Number(v.activeSec) || 0) + delta);
+          v.activities[prevAct] = Math.min(MAX_VISIT_SEC, (Number(v.activities[prevAct]) || 0) + delta);
+          if (v.events.length && v.events[v.events.length - 1].act === prevAct) {
+            v.events[v.events.length - 1].sec = Math.round((Number(v.events[v.events.length - 1].sec) || 0) + delta);
+          } else {
+            v.events.push({ act: prevAct, at: refIso, sec: Math.round(delta) });
+          }
+        }
+      }
+    }
+    const targetAct = nextAct || detectCurrentActivity();
+    if (targetAct && targetAct !== v.curAct) {
+      v.curAct = targetAct;
+      if (!v.events.length || v.events[v.events.length - 1].act !== targetAct) {
+        v.events.push({ act: targetAct, at: refIso, sec: 0 });
+      }
+    } else if (!v.events.length && prevAct) {
+      v.events.push({ act: prevAct, at: refIso, sec: 0 });
+    }
+    if (v.events.length > 20) v.events = v.events.slice(-20);
+
+    if (pauseMode) {
+      v.resumedAt = null;
+      if (!v._pausedAt) v._pausedAt = refIso;
+    } else {
+      v._pausedAt = null;
+      v._idlePaused = false;
+      v.resumedAt = refIso;
+    }
+    v.lastBeatAt = refIso;
+    writeActiveVisit(v);
+    return v;
+  }
+
+  function isAdminPage() {
+    try {
+      const p = String((global.location && global.location.pathname) || '').toLowerCase();
+      return p.includes('admin.html');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function bindActivityListeners() {
+    if (_activityBound || typeof global.addEventListener !== 'function') return;
+    _activityBound = true;
+    let lastMark = 0;
+    const onAct = () => {
+      const now = Date.now();
+      if (now - lastMark < 2000) return;
+      lastMark = now;
+      _lastActivityMs = now;
+      const v = _activeVisit || readActiveVisit();
+      if (v && v._idlePaused && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
+        const nv = normalizeVisit(v);
+        const nowIso = new Date(now).toISOString();
+        nv._idlePaused = false;
+        nv._pausedAt = null;
+        nv.resumedAt = nowIso;
+        nv.lastBeatAt = nowIso;
+        writeActiveVisit(nv);
+        heartbeat('active');
+      }
+    };
+    ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel', 'mousemove'].forEach((ev) => {
+      try { global.addEventListener(ev, onAct, { passive: true }); } catch (_) {}
+    });
+  }
+
   async function persistVisitDuration(visit, ended, reason) {
     if (!visit || !visit.key || !visit.startedAt) return null;
+    const v = normalizeVisit(visit);
     const endIso = ended || new Date().toISOString();
-    // While paused (tab hidden), cap the recorded duration at the pause moment
-    // so heartbeat/flush don't inflate Lernzeit with idle time.
-    const effectiveEnd = visit._pausedAt || endIso;
-    const sec = durationSec(visit.startedAt, effectiveEnd);
-    const isEnd = reason === 'end' || reason === 'pagehide' || reason === 'relogin' || reason === 'logout';
+    // While paused (tab hidden or idle), cap the recorded duration & last_seen at the pause moment
+    const effectiveEnd = v._pausedAt || endIso;
+    const effMs = Date.parse(effectiveEnd) || Date.now();
+    const sec = Math.min(MAX_VISIT_SEC, Math.max(0, computeActiveSec(v, effMs)));
+    const isEnd = reason === 'end' || reason === 'relogin' || reason === 'logout' || reason === 'midnight';
+    const vDay = v.day || berlinDay(v.startedAt) || String(v.startedAt).slice(0, 10);
+    const roundedActs = {};
+    Object.keys(v.activities || {}).forEach((k) => {
+      const val = Math.round(Number(v.activities[k]) || 0);
+      if (val > 0) roundedActs[k] = val;
+    });
+    const cleanEvents = (v.events || []).slice(-15).map((ev) => ({
+      act: String(ev.act || '').slice(0, 48),
+      at: ev.at || effectiveEnd,
+      sec: Math.max(0, Math.round(Number(ev.sec) || 0)),
+    }));
     const value = {
-      player: visit.player,
-      at: visit.startedAt,
-      started_at: visit.startedAt,
+      player: v.player,
+      at: v.startedAt,
+      started_at: v.startedAt,
       last_seen: effectiveEnd,
-      // only mark ended_at when the session really closes – keeps open sessions honest
       ended_at: isEnd ? effectiveEnd : null,
       duration_sec: sec,
-      day: String(visit.startedAt).slice(0, 10),
+      day: vDay,
+      activities: roundedActs,
+      events: cleanEvents,
       reason: reason || 'update',
       app: 'on-thi',
     };
-    await upsertConfig(visit.key, value);
+    await upsertConfig(v.key, value);
 
-    // roll into player profile total duration (best-effort, monotonic per open visit)
+    // Roll into player profile total/daily/per-activity using per-visit delta
     try {
-      const pk = playerKey(visit.player);
+      const pk = playerKey(v.player);
       const row = await getConfig(pk);
-      const profile = (row && row.value) || { player: visit.player, app: 'on-thi' };
-      const prevLast = Number(profile.last_session_sec) || 0;
-      const prevTotal = Number(profile.total_duration_sec) || 0;
-      const lastVisitKey = profile.last_visit_key || '';
-      // Same open visit: replace previous contribution of this visit only.
-      // New visit key: add full sec on top of previous total (do not subtract old last).
-      if (lastVisitKey && lastVisitKey === visit.key) {
-        profile.total_duration_sec = Math.max(0, prevTotal - prevLast) + sec;
-      } else {
-        // first heartbeat of a new session – add delta only if we had already counted something for this key (shouldn't)
-        profile.total_duration_sec = Math.max(0, prevTotal) + Math.max(0, sec - 0);
-        // if previous session never closed cleanly, prevLast still belongs to old key and must stay in total
-      }
-      // Daily Lernzeit (Berlin day) — reset when the day changes.
-      // Use the effective end moment (pause-capped) so a visit crossing local
-      // midnight counts its tail into the new day. Monotonic per visit key
-      // like total_duration_sec above.
+      const profile = (row && row.value) || { player: v.player, app: 'on-thi' };
+      const vMap = (profile.visit_map && typeof profile.visit_map === 'object') ? Object.assign({}, profile.visit_map) : {};
+      const prevForVisit = Math.max(Number(v.persistedSec) || 0, Number(vMap[v.key]) || 0);
+      const delta = Math.max(0, sec - prevForVisit);
+
+      const prevTotal = Math.max(0, Number(profile.total_duration_sec) || 0);
+      profile.total_duration_sec = prevTotal + delta;
+
       const todayB = berlinDay(effectiveEnd);
-      const prevDaily = Number(profile.daily_duration_sec) || 0;
+      const prevDaily = Math.max(0, Number(profile.daily_duration_sec) || 0);
       if (profile.last_day !== todayB) {
-        // new Berlin day (or first ever, or stale field) → start fresh
-        profile.daily_duration_sec = (lastVisitKey && lastVisitKey === visit.key)
-          ? sec
-          : Math.max(0, sec);
+        profile.daily_duration_sec = (vDay === todayB) ? sec : delta;
         profile.last_day = todayB;
-      } else if (lastVisitKey && lastVisitKey === visit.key) {
-        profile.daily_duration_sec = Math.max(0, prevDaily - prevLast) + sec;
       } else {
-        profile.daily_duration_sec = prevDaily + Math.max(0, sec);
+        profile.daily_duration_sec = prevDaily + delta;
       }
+
+      // Per-activity total seconds (delta-safe)
+      const actTotals = (profile.activity_sec && typeof profile.activity_sec === 'object')
+        ? Object.assign({}, profile.activity_sec)
+        : {};
+      const pActs = Object.assign({}, v.persistedActs || {});
+      Object.keys(roundedActs).forEach((ak) => {
+        const actDelta = Math.max(0, roundedActs[ak] - (Number(pActs[ak]) || 0));
+        if (actDelta > 0) {
+          actTotals[ak] = (Number(actTotals[ak]) || 0) + actDelta;
+          pActs[ak] = roundedActs[ak];
+        }
+      });
+      const actKeys = Object.keys(actTotals);
+      if (actKeys.length > 30) {
+        actKeys.sort((a, b) => (actTotals[b] || 0) - (actTotals[a] || 0));
+        actKeys.slice(30).forEach((k) => delete actTotals[k]);
+      }
+      profile.activity_sec = actTotals;
+
+      // Merge recent_events (newest first, max 30)
+      const prevEvs = Array.isArray(profile.recent_events) ? profile.recent_events : [];
+      const evMap = {};
+      prevEvs.concat(cleanEvents).forEach((e) => {
+        if (!e || !e.act || !e.at) return;
+        const ek = e.at + '|' + e.act;
+        if (!evMap[ek] || (Number(e.sec) || 0) > (Number(evMap[ek].sec) || 0)) {
+          evMap[ek] = { act: e.act, at: e.at, sec: Math.max(0, Number(e.sec) || 0) };
+        }
+      });
+      profile.recent_events = Object.values(evMap)
+        .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+        .slice(0, 30);
+
+      vMap[v.key] = sec;
+      const mapKeys = Object.keys(vMap);
+      if (mapKeys.length > 20) {
+        mapKeys.sort();
+        while (mapKeys.length > 20) delete vMap[mapKeys.shift()];
+      }
+      profile.visit_map = vMap;
       profile.last_session_sec = sec;
-      profile.last_visit_key = visit.key;
-      profile.last_seen = endIso;
+      profile.last_visit_key = v.key;
+      if (!profile.last_seen || String(effectiveEnd) > String(profile.last_seen)) {
+        profile.last_seen = effectiveEnd;
+      }
       profile.current_activity = detectCurrentActivity();
       await upsertConfig(pk, profile);
+
+      v.persistedSec = sec;
+      v.persistedActs = pActs;
+      writeActiveVisit(v);
     } catch (_) {}
 
     return value;
@@ -576,16 +743,27 @@ function clean(s) {
       if (path.includes('berichtsheft.html')) return 'Berichtsheft';
       if (path.includes('arena.html')) return 'Prüfungs-Arena';
       if (path.includes('admin.html')) return 'Admin';
+      if (path.includes('zwischenpruefung.html')) return 'Zwischenprüfung';
+      if (path.includes('abschluss-')) return 'Abschlussprüfung';
+      if (path.includes('profile.html')) return 'Profil';
+      if (path.includes('challenge.html')) return 'Challenge';
       if (path.includes('deutsch')) return 'Deutsch A1–C1';
       if (path.includes('lid')) return 'LiD · Einbürgerung';
       if (path.includes('fuererschein') || path.includes('furerschein')) return 'Führerschein';
       if (path.includes('klassenarbeiten')) return 'Klassenarbeiten';
+      const segs = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
       if (hash.startsWith('#/bfk/1') || hash.startsWith('#/fach/bfk1')) {
-        const sub = hash.split('/').filter(Boolean)[2];
+        const sub = segs[2];
         return sub ? ('BfK-1 · ' + decodeURIComponent(sub).slice(0, 26)) : 'BfK-1';
       }
-      if (hash.startsWith('#/bfk/2') || hash.startsWith('#/fach/bfk2')) return 'BfK-2';
-      if (hash.startsWith('#/fach/wiko')) return 'WiKO · Recht';
+      if (hash.startsWith('#/bfk/2') || hash.startsWith('#/fach/bfk2')) {
+        const sub = segs[2];
+        return sub ? ('BfK-2 · ' + decodeURIComponent(sub).slice(0, 26)) : 'BfK-2';
+      }
+      if (hash.startsWith('#/fach/wiko')) {
+        const sub = segs[2];
+        return sub ? ('WiKO · ' + decodeURIComponent(sub).slice(0, 24)) : 'WiKO · Recht';
+      }
       if (hash.startsWith('#/fach/gk') || hash.startsWith('#/exam/gk')) return 'GK · Politik';
       if (hash.startsWith('#/fach/symbole')) return 'Symbole & Servietten';
       if (hash.startsWith('#/abschluss')) return 'Abschlussprüfung';
@@ -601,8 +779,12 @@ function clean(s) {
   function getActiveVisitDurationSec() {
     const visit = _activeVisit || readActiveVisit();
     if (!visit || !visit.startedAt) return 0;
-    const effectiveEnd = visit._pausedAt || new Date().toISOString();
-    return durationSec(visit.startedAt, effectiveEnd);
+    const v = normalizeVisit(visit);
+    if (v._pausedAt || !v.resumedAt) return computeActiveSec(v, Date.now());
+    const nowMs = Date.now();
+    // Cap uncommitted idle tail to _lastActivityMs when idle threshold exceeded
+    const refMs = (nowMs - _lastActivityMs >= IDLE_TIMEOUT_MS) ? _lastActivityMs : nowMs;
+    return computeActiveSec(v, refMs);
   }
 
   /** Immutable key of the currently active visit, or null. Does NOT mutate on visibilitychange. */
@@ -626,6 +808,7 @@ function clean(s) {
 
   function startHeartbeat() {
     stopHeartbeat();
+    bindActivityListeners();
     _hbTimer = setInterval(() => {
       heartbeat('timer');
     }, HEARTBEAT_MS);
@@ -633,23 +816,140 @@ function clean(s) {
 
   /** Resume duration tracking after navigation (same tab sessionStorage). */
   function resumeVisitTracking() {
-    const visit = readActiveVisit();
-    if (!visit || !visit.key) return false;
-    _activeVisit = visit;
+    if (isAdminPage()) return false;
+    const raw = readActiveVisit();
+    if (!raw || !raw.key) return false;
+    const visit = normalizeVisit(raw);
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    _lastActivityMs = nowMs;
+    // Resume active slice on navigation into a new page
+    if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+      visit._pausedAt = null;
+      visit._idlePaused = false;
+      visit.resumedAt = nowIso;
+    }
+    writeActiveVisit(visit);
     bindVisitLifecycle();
     startHeartbeat();
     heartbeat('resume');
     return true;
   }
 
-  async function heartbeat(reason) {
-    const visit = _activeVisit || readActiveVisit();
-    if (!visit) return null;
-    const now = new Date().toISOString();
-    visit.lastBeatAt = now;
+  /** Ensure visit tracking is running for any logged-in learner on any page (except admin.html). */
+  async function ensureVisitTracking() {
+    if (isAdminPage()) return false;
+    const p = getPlayer();
+    if (!p) return false;
+    const existing = _activeVisit || readActiveVisit();
+    if (existing && existing.key && clean(existing.player) === clean(p)) {
+      return resumeVisitTracking();
+    }
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    const bDay = berlinDay(now) || now.slice(0, 10);
+    const visitKey = VISIT_PREFIX + bDay + ':' + clean(p) + ':' + nowMs;
+    const visit = {
+      key: visitKey,
+      player: p,
+      startedAt: now,
+      day: bDay,
+      activeSec: 0,
+      resumedAt: (typeof document !== 'undefined' && document.visibilityState === 'hidden') ? null : now,
+      _pausedAt: (typeof document !== 'undefined' && document.visibilityState === 'hidden') ? now : null,
+      _idlePaused: false,
+      lastBeatAt: now,
+      persistedSec: 0,
+    };
+    _lastActivityMs = nowMs;
     writeActiveVisit(visit);
     try {
-      return await persistVisitDuration(visit, now, reason || 'heartbeat');
+      await upsertConfig(visitKey, {
+        player: p,
+        at: now,
+        started_at: now,
+        last_seen: now,
+        ended_at: null,
+        duration_sec: 0,
+        day: bDay,
+        reason: 'auto-start',
+        app: 'on-thi',
+      });
+    } catch (_) {}
+    bindVisitLifecycle();
+    startHeartbeat();
+    heartbeat('auto-start');
+    return true;
+  }
+
+  async function heartbeat(reason) {
+    if (isAdminPage()) return null;
+    const raw = _activeVisit || readActiveVisit();
+    if (!raw) return null;
+    let visit = normalizeVisit(raw);
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const r = reason || 'heartbeat';
+
+    // 1. Tab hidden on timer tick: stay silent (no phantom time, no ghost "Online")
+    if (r === 'timer' && typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      if (!visit._pausedAt) {
+        checkpointVisit(visit, nowMs, true);
+      }
+      return null;
+    }
+
+    // 2. Idle timeout while visible: pause at _lastActivityMs & stop heartbeating until user returns
+    if (r === 'timer' && (nowMs - _lastActivityMs) >= IDLE_TIMEOUT_MS) {
+      if (visit._idlePaused) return null;
+      const idleAtMs = Math.max(Date.parse(visit.startedAt) || 0, _lastActivityMs);
+      visit = checkpointVisit(visit, idleAtMs, true);
+      visit._idlePaused = true;
+      visit._pausedAt = new Date(idleAtMs).toISOString();
+      writeActiveVisit(visit);
+      try {
+        return await persistVisitDuration(visit, visit._pausedAt, 'idle');
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // 3. Berlin midnight rollover: close yesterday's visit and open a clean visit for today
+    const todayB = berlinDay(nowIso);
+    if (visit.day && todayB && visit.day !== todayB && r !== 'hidden' && r !== 'idle') {
+      try {
+        visit = checkpointVisit(visit, nowMs, true);
+        await persistVisitDuration(visit, nowIso, 'midnight');
+      } catch (_) {}
+      const newKey = VISIT_PREFIX + todayB + ':' + clean(visit.player) + ':' + nowMs;
+      visit = {
+        key: newKey,
+        player: visit.player,
+        startedAt: nowIso,
+        day: todayB,
+        activeSec: 0,
+        resumedAt: nowIso,
+        _pausedAt: null,
+        _idlePaused: false,
+        lastBeatAt: nowIso,
+        persistedSec: 0,
+      };
+      writeActiveVisit(visit);
+      try {
+        return await persistVisitDuration(visit, nowIso, 'midnight-start');
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // 4. Normal active/pause checkpoint & persist
+    if (r === 'hidden') {
+      visit = checkpointVisit(visit, nowMs, true);
+    } else if (!visit._pausedAt) {
+      visit = checkpointVisit(visit, nowMs, false);
+    }
+    try {
+      return await persistVisitDuration(visit, nowIso, r);
     } catch (_) {
       return null;
     }
@@ -657,10 +957,12 @@ function clean(s) {
 
   async function endVisit(reason) {
     stopHeartbeat();
-    const visit = _activeVisit || readActiveVisit();
-    if (!visit) return null;
+    const raw = _activeVisit || readActiveVisit();
+    if (!raw) return null;
+    const nowMs = Date.now();
+    const visit = checkpointVisit(normalizeVisit(raw), nowMs, true);
     try {
-      const saved = await persistVisitDuration(visit, new Date().toISOString(), reason || 'end');
+      const saved = await persistVisitDuration(visit, new Date(nowMs).toISOString(), reason || 'end');
       writeActiveVisit(null);
       return saved;
     } catch (_) {
@@ -670,30 +972,35 @@ function clean(s) {
   }
 
   function bindVisitLifecycle() {
+    bindActivityListeners();
     if (global.__learnVisitBound) return;
     global.__learnVisitBound = true;
     const flush = () => {
-      // best-effort synchronous beacon-like update via sendBeacon is hard with headers;
-      // use keepalive fetch instead
-      const visit = _activeVisit || readActiveVisit();
-      if (!visit) return;
-      const endIso = new Date().toISOString();
-      // If the tab was hidden (paused), only count active time up to the pause
-      // moment — not the idle span until now.
-      const sec = visit._pausedAt
-        ? durationSec(visit.startedAt, visit._pausedAt)
-        : durationSec(visit.startedAt, endIso);
-      const bodyStartedAt = visit.startedAt;
+      if (isAdminPage()) return;
+      const raw = _activeVisit || readActiveVisit();
+      if (!raw) return;
+      const nowMs = Date.now();
+      const visit = normalizeVisit(raw);
+      const endIso = new Date(nowMs).toISOString();
+      const effectiveEnd = visit._pausedAt || endIso;
+      const sec = computeActiveSec(visit, Date.parse(effectiveEnd) || nowMs);
+      // Persist checkpoint into sessionStorage so same-tab navigation keeps exact activeSec
+      if (!visit._pausedAt) {
+        visit.activeSec = sec;
+        visit.resumedAt = endIso;
+        visit.lastBeatAt = endIso;
+        writeActiveVisit(visit);
+      }
       const body = JSON.stringify({
         key: visit.key,
         value: {
           player: visit.player,
           at: visit.startedAt,
           started_at: visit.startedAt,
-          last_seen: endIso,
-          ended_at: endIso,
+          last_seen: effectiveEnd,
+          ended_at: null,
           duration_sec: sec,
-          day: String(visit.startedAt).slice(0, 10),
+          day: visit.day || berlinDay(visit.startedAt) || String(visit.startedAt).slice(0, 10),
           reason: 'pagehide',
           app: 'on-thi',
         },
@@ -708,35 +1015,38 @@ function clean(s) {
       } catch (_) {}
     };
     global.addEventListener('visibilitychange', () => {
-      const visit = _activeVisit || readActiveVisit();
+      if (isAdminPage()) return;
+      const raw = _activeVisit || readActiveVisit();
+      if (!raw) return;
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
       if (document.visibilityState === 'hidden') {
-        // Pause: remember when the tab was hidden so we can subtract the idle
-        // span from the visit duration on resume. The Lernzeit counter should
-        // only advance while the learner is actually looking at the app.
-        if (visit && visit.startedAt && !visit._pausedAt) {
-          visit._pausedAt = new Date().toISOString();
-          writeActiveVisit(visit);
-        }
+        checkpointVisit(raw, nowMs, true);
         heartbeat('hidden');
       } else if (document.visibilityState === 'visible') {
-        // Resume: shift startedAt forward by the idle span so that
-        // getActiveVisitDurationSec() = now - startedAt excludes the time the
-        // tab was hidden. Falls back to a plain heartbeat if no pause recorded.
-        if (visit && visit._pausedAt && visit.startedAt) {
-          const idleMs = Date.parse(new Date().toISOString()) - Date.parse(visit._pausedAt);
-          if (idleMs > 0) {
-            const newStart = new Date(Date.parse(visit.startedAt) + idleMs).toISOString();
-            visit.startedAt = newStart;
-            visit.lastBeatAt = new Date().toISOString();
-            visit._pausedAt = null;
-            writeActiveVisit(visit);
-          } else {
-            visit._pausedAt = null;
-            writeActiveVisit(visit);
-          }
-        }
+        _lastActivityMs = nowMs;
+        const visit = normalizeVisit(raw);
+        visit._pausedAt = null;
+        visit._idlePaused = false;
+        visit.resumedAt = nowIso;
+        visit.lastBeatAt = nowIso;
+        writeActiveVisit(visit);
         heartbeat('visible');
       }
+    });
+    let _navTimer = null;
+    global.addEventListener('hashchange', () => {
+      if (isAdminPage()) return;
+      const raw = _activeVisit || readActiveVisit();
+      if (!raw) return;
+      const nowMs = Date.now();
+      _lastActivityMs = nowMs;
+      const nextAct = detectCurrentActivity();
+      checkpointVisit(raw, nowMs, false, nextAct);
+      if (_navTimer) clearTimeout(_navTimer);
+      _navTimer = setTimeout(() => {
+        heartbeat('nav');
+      }, 3000);
     });
     global.addEventListener('pagehide', flush);
     global.addEventListener('beforeunload', flush);
@@ -818,13 +1128,21 @@ function clean(s) {
     try { await endVisit('relogin'); } catch (e) { console.warn('endVisit relogin failed:', e); }
 
     // visit log (one row per visit event) with duration tracking
-    const visitKey = VISIT_PREFIX + now.slice(0, 10) + ':' + clean(p) + ':' + Date.now();
+    const bDay = berlinDay(now) || now.slice(0, 10);
+    const visitKey = VISIT_PREFIX + bDay + ':' + clean(p) + ':' + Date.now();
     const visit = {
       key: visitKey,
       player: p,
       startedAt: now,
+      day: bDay,
+      activeSec: 0,
+      resumedAt: now,
+      _pausedAt: null,
+      _idlePaused: false,
       lastBeatAt: now,
+      persistedSec: 0,
     };
+    _lastActivityMs = Date.now();
     try {
       await upsertConfig(visitKey, {
         player: p,
@@ -833,7 +1151,7 @@ function clean(s) {
         last_seen: now,
         ended_at: null,
         duration_sec: 0,
-        day: now.slice(0, 10),
+        day: bDay,
         reason: 'start',
         app: 'on-thi',
       });
@@ -884,6 +1202,8 @@ function clean(s) {
         created_at: v.created_at || '',
         last_seen: v.last_seen || '',
         current_activity: v.current_activity || '',
+        activity_sec: (v.activity_sec && typeof v.activity_sec === 'object') ? v.activity_sec : {},
+        recent_events: Array.isArray(v.recent_events) ? v.recent_events : [],
         quizzes: v.quizzes || {},
         themes: v.themes || {},
       }))
@@ -900,7 +1220,11 @@ function clean(s) {
         const started = v.started_at || v.at || '';
         const ended = v.ended_at || v.last_seen || '';
         let sec = Number(v.duration_sec);
-        if (!sec && started) sec = durationSec(started, ended || new Date().toISOString());
+        // Only fall back to started->ended when ended is explicitly present (never now!)
+        if ((!isFinite(sec) || sec <= 0) && started && ended && ended !== started) {
+          sec = durationSec(started, ended);
+        }
+        sec = Math.min(MAX_VISIT_SEC, Math.max(0, Number(sec) || 0));
         return {
           key: r.key,
           player: v.player,
@@ -908,44 +1232,79 @@ function clean(s) {
           started_at: started,
           ended_at: v.ended_at || '',
           last_seen: v.last_seen || ended || '',
-          duration_sec: sec || 0,
-          day: v.day || String(started || '').slice(0, 10),
+          duration_sec: sec,
+          day: berlinDay(started || v.at || v.last_seen) || v.day || String(started || '').slice(0, 10),
+          activities: (v.activities && typeof v.activities === 'object') ? v.activities : {},
+          events: Array.isArray(v.events) ? v.events : [],
           reason: v.reason || '',
         };
       })
       .filter((v) => v && v.player)
       .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
 
-    // Derive per-player daily Lernzeit AUTHORITATIVELY from visit rows (Berlin
-    // day). The profile.daily_duration_sec field can drift (race conditions,
-    // cross-midnight visits, profiles created before the field) — the visit log
-    // is the reliable source for "how long did this player learn today". Sum the
-    // duration of every visit whose Berlin day equals today.
+    // Derive per-player daily & total Lernzeit using case-insensitive slug keys (Berlin day).
     const todayB = berlinDay();
     const dailyFromVisits = {};
+    const totalFromVisits = {};
     const lastSeenFromVisits = {};
+    const displayBySlug = {};
     for (const v of visitList) {
       if (!v.player) continue;
-      const vDay = berlinDay(v.started_at || v.at || v.last_seen);
+      const slug = clean(v.player).toLowerCase();
+      if (!slug) continue;
+      if (!displayBySlug[slug]) displayBySlug[slug] = v.player;
+      const vSec = Number(v.duration_sec) || 0;
+      totalFromVisits[slug] = (Number(totalFromVisits[slug]) || 0) + vSec;
+      const vDay = v.day || berlinDay(v.started_at || v.at || v.last_seen);
       if (vDay === todayB) {
-        dailyFromVisits[v.player] = (Number(dailyFromVisits[v.player]) || 0) + (Number(v.duration_sec) || 0);
+        dailyFromVisits[slug] = (Number(dailyFromVisits[slug]) || 0) + vSec;
       }
       const ls = v.last_seen || v.started_at || '';
-      if (ls && (!lastSeenFromVisits[v.player] || String(ls) > String(lastSeenFromVisits[v.player]))) {
-        lastSeenFromVisits[v.player] = ls;
+      if (ls && (!lastSeenFromVisits[slug] || String(ls) > String(lastSeenFromVisits[slug]))) {
+        lastSeenFromVisits[slug] = ls;
       }
     }
 
-    // Overwrite each player's daily with the visit-derived value so the admin
-    // view is always correct, and add "phantom" players that have visits but no
-    // profile row.
-    const byName = {};
-    for (const p of playerList) byName[p.player] = p;
-    const allNames = new Set([...Object.keys(byName), ...Object.keys(dailyFromVisits)]);
-    for (const name of allNames) {
-      if (!byName[name]) {
-        byName[name] = {
-          player: name,
+    // Merge player rows by case-insensitive slug & reconcile daily/total with visit logs.
+    const bySlug = {};
+    for (const p of playerList) {
+      const slug = clean(p.player).toLowerCase();
+      if (!slug) continue;
+      if (!bySlug[slug]) {
+        bySlug[slug] = p;
+      } else {
+        const cur = bySlug[slug];
+        cur.visits = (Number(cur.visits) || 0) + (Number(p.visits) || 0);
+        cur.quiz_attempts = (Number(cur.quiz_attempts) || 0) + (Number(p.quiz_attempts) || 0);
+        cur.total_duration_sec = Math.max(Number(cur.total_duration_sec) || 0, Number(p.total_duration_sec) || 0);
+        if (p.daily_day === todayB && cur.daily_day !== todayB) {
+          cur.daily_duration_sec = Number(p.daily_duration_sec) || 0;
+          cur.daily_day = todayB;
+        } else if (p.daily_day === todayB && cur.daily_day === todayB) {
+          cur.daily_duration_sec = Math.max(Number(cur.daily_duration_sec) || 0, Number(p.daily_duration_sec) || 0);
+        }
+        if (p.last_seen && (!cur.last_seen || String(p.last_seen) > String(cur.last_seen))) {
+          cur.last_seen = p.last_seen;
+          if (p.current_activity) cur.current_activity = p.current_activity;
+        }
+        cur.themes = Object.assign({}, p.themes || {}, cur.themes || {});
+        cur.quizzes = Object.assign({}, p.quizzes || {}, cur.quizzes || {});
+        const mergedActs = Object.assign({}, cur.activity_sec || {});
+        Object.keys(p.activity_sec || {}).forEach((ak) => {
+          mergedActs[ak] = (Number(mergedActs[ak]) || 0) + (Number(p.activity_sec[ak]) || 0);
+        });
+        cur.activity_sec = mergedActs;
+        cur.recent_events = (cur.recent_events || []).concat(p.recent_events || [])
+          .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
+          .slice(0, 30);
+      }
+    }
+    const allSlugs = new Set([...Object.keys(bySlug), ...Object.keys(dailyFromVisits), ...Object.keys(totalFromVisits)]);
+    const mergedPlayers = [];
+    for (const slug of allSlugs) {
+      if (!bySlug[slug]) {
+        bySlug[slug] = {
+          player: displayBySlug[slug] || slug,
           visits: 0,
           quiz_attempts: 0,
           total_duration_sec: 0,
@@ -953,34 +1312,32 @@ function clean(s) {
           daily_duration_sec: 0,
           daily_day: '',
           created_at: '',
-          last_seen: lastSeenFromVisits[name] || '',
+          last_seen: lastSeenFromVisits[slug] || '',
+          current_activity: '',
           quizzes: {},
           themes: {},
         };
-        playerList.push(byName[name]);
       }
-      // Authoritative daily from visits (today, Berlin). Falls back to the
-      // profile value only if the player has NO visits today but the profile
-      // claims today's day (keeps a just-started, not-yet-heartbeated visit
-      // visible). We deliberately do NOT take max() — a stale/inflated profile
-      // daily must not override the real visit sum.
-      const visitDaily = Number(dailyFromVisits[name]) || 0;
-      const profDaily = Number(byName[name].daily_duration_sec) || 0;
-      const profDayIsToday = byName[name].daily_day === todayB;
-      byName[name].daily_duration_sec = visitDaily > 0
+      const entry = bySlug[slug];
+      const visitDaily = Number(dailyFromVisits[slug]) || 0;
+      const visitTotal = Number(totalFromVisits[slug]) || 0;
+      const profDaily = Number(entry.daily_duration_sec) || 0;
+      const profDayIsToday = entry.daily_day === todayB;
+      entry.daily_duration_sec = visitDaily > 0
         ? visitDaily
         : (profDayIsToday ? profDaily : 0);
-      if (visitDaily > 0) byName[name].daily_day = todayB;
-      // last_seen: take the most recent of profile vs visits
-      const lsV = lastSeenFromVisits[name] || '';
-      const lsP = byName[name].last_seen || '';
-      if (lsV && (!lsP || String(lsV) > String(lsP))) byName[name].last_seen = lsV;
+      if (visitDaily > 0) entry.daily_day = todayB;
+      entry.total_duration_sec = Math.max(Number(entry.total_duration_sec) || 0, visitTotal);
+      const lsV = lastSeenFromVisits[slug] || '';
+      const lsP = entry.last_seen || '';
+      if (lsV && (!lsP || String(lsV) > String(lsP))) entry.last_seen = lsV;
+      mergedPlayers.push(entry);
     }
-    playerList.sort((a, b) => String(b.last_seen).localeCompare(String(a.last_seen)));
+    mergedPlayers.sort((a, b) => String(b.last_seen).localeCompare(String(a.last_seen)));
 
-    // unique visitors from player profiles (more reliable than global counter races)
-    const unique = playerList.length;
-    const totalVisits = playerList.reduce((s, p) => s + (Number(p.visits) || 0), 0);
+    // unique visitors from merged player profiles
+    const unique = mergedPlayers.length;
+    const totalVisits = mergedPlayers.reduce((s, p) => s + (Number(p.visits) || 0), 0);
     const totalQuizAttempts = quizList.reduce(
       (s, q) => s + (Number(q.attempts) || (Array.isArray(q.history) ? q.history.length : 1)),
       0
@@ -1003,6 +1360,8 @@ function clean(s) {
       return x;
     });
 
+    const dailyGoalSec = (goalRow && goalRow.value && Number(goalRow.value.goal_sec)) || DEFAULT_DAILY_GOAL_SEC;
+
     return {
       unique_players: unique,
       total_visits: totalVisits,
@@ -1011,9 +1370,10 @@ function clean(s) {
       total_quiz_attempts: totalQuizAttempts,
       total_duration_sec: totalDurationSec,
       avg_duration_sec: avgDurationSec,
-      daily_goal_sec: (goalRow && goalRow.value && Number(goalRow.value.goal_sec)) || DEFAULT_DAILY_GOAL_SEC,
+      daily_goal_sec: dailyGoalSec,
+      goal_sec: dailyGoalSec,
       global: (globalRow && globalRow.value) || null,
-      players: playerList,
+      players: mergedPlayers,
       quizzes: quizList,
       visits: visitList.slice(0, 100),
       // Volle Visit-Liste (bis 1000) für Admin-Dashboard: Heute-Statistik, Online-Status, 14-Tage-Chart
@@ -2395,6 +2755,67 @@ function clean(s) {
     clearPlayer();
   }
 
+  async function authCheckUsername(username) {
+    const rawUser = String(username || '').trim();
+    if (rawUser.length < 2) throw new Error('Benutzername muss mindestens 2 Zeichen lang sein.');
+    const slug = clean(rawUser.toLowerCase());
+    const key = ACCT_PREFIX + slug;
+    const existingRow = await getConfig(key);
+    const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
+    if (existing && existing.disabled) {
+      return {
+        exists: true,
+        hasPassword: !!existing.pwHash,
+        disabled: true,
+        username: existing.username || rawUser,
+        displayName: existing.displayName || existing.username || rawUser,
+        slug: slug
+      };
+    }
+    if (existing && existing.pwHash) {
+      return {
+        exists: true,
+        hasPassword: true,
+        disabled: false,
+        username: existing.username || rawUser,
+        displayName: existing.displayName || existing.username || rawUser,
+        slug: slug
+      };
+    }
+    if (existing && existing.provider === 'google') {
+      return {
+        exists: true,
+        hasPassword: false,
+        isGoogleOnly: true,
+        disabled: false,
+        username: existing.username || rawUser,
+        displayName: existing.displayName || existing.username || rawUser,
+        slug: slug
+      };
+    }
+    let legacyProfile = null;
+    try { legacyProfile = await getPlayerProfile(rawUser); } catch (_) {}
+    if (legacyProfile && legacyProfile.player) {
+      return {
+        exists: true,
+        hasPassword: false,
+        legacy: true,
+        disabled: false,
+        username: legacyProfile.player,
+        displayName: legacyProfile.player,
+        slug: slug
+      };
+    }
+    return {
+      exists: false,
+      hasPassword: false,
+      disabled: false,
+      username: rawUser,
+      displayName: rawUser,
+      slug: slug
+    };
+  }
+
   async function authRegister(username, password) {
     const rawUser = String(username || '').trim();
     const rawPass = String(password || '');
@@ -2547,9 +2968,16 @@ function clean(s) {
 
   async function authHandleGoogleCallback() {
     const hash = window.location.hash || '';
+    const search = window.location.search || '';
+    const hParams = new URLSearchParams(hash.replace(/^#/, ''));
+    const sParams = new URLSearchParams(search.replace(/^\?/, ''));
+    const oauthErr = hParams.get('error_description') || hParams.get('error') || sParams.get('error_description') || sParams.get('error');
+    if (oauthErr) {
+      try { history.replaceState(null, '', window.location.pathname + '#/'); } catch (_) {}
+      return { error: String(oauthErr) };
+    }
     if (!hash.includes('access_token=')) return null;
-    const params = new URLSearchParams(hash.replace(/^#/, ''));
-    const token = params.get('access_token');
+    const token = hParams.get('access_token');
     if (!token) return null;
 
     try {
@@ -2559,29 +2987,47 @@ function clean(s) {
           Authorization: 'Bearer ' + token
         }
       });
-      if (!res.ok) return null;
+      if (!res.ok) return { error: 'Google-Anmeldung konnte nicht verifiziert werden.' };
       const user = await res.json();
       const meta = user.user_metadata || {};
       const displayName = (meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Azubi')).trim().slice(0, 32);
       const slug = clean(displayName.toLowerCase());
-      const acct = {
-        username: displayName,
+      const acctKey = ACCT_PREFIX + slug;
+      let existingRow = null;
+      try { existingRow = await getConfig(acctKey); } catch (_) {}
+      const existing = (existingRow && existingRow.value) ? existingRow.value : existingRow;
+      if (existing && existing.disabled) {
+        try { history.replaceState(null, '', window.location.pathname + '#/'); } catch (_) {}
+        return { error: 'Dieses Konto wurde vom Administrator gesperrt.' };
+      }
+      const nowIso = new Date().toISOString();
+      const acct = Object.assign({}, existing || {}, {
+        username: (existing && existing.username) || displayName,
+        displayName: (existing && existing.displayName) || displayName,
         slug: slug,
-        provider: 'google',
-        email: user.email || '',
-        avatar: meta.avatar_url || meta.picture || '',
-        googleId: user.id || '',
-        createdAt: new Date().toISOString()
-      };
-      try { await upsertConfig(ACCT_PREFIX + slug, acct); } catch (_) {}
-      authSetLocalAccount(acct);
-      // Clean OAuth token from URL hash
+        provider: (existing && existing.pwHash) ? existing.provider : 'google',
+        email: user.email || (existing && existing.email) || '',
+        avatar: meta.avatar_url || meta.picture || (existing && existing.avatar) || '',
+        googleId: user.id || (existing && existing.googleId) || '',
+        createdAt: (existing && existing.createdAt) || nowIso,
+        updatedAt: nowIso
+      });
+      try { await upsertConfig(acctKey, acct); } catch (_) {}
+      authSetLocalAccount({
+        username: acct.username,
+        displayName: acct.displayName,
+        slug: acct.slug,
+        provider: acct.provider,
+        email: acct.email,
+        avatar: acct.avatar,
+        createdAt: acct.createdAt
+      });
       try { history.replaceState(null, '', window.location.pathname + '#/'); } catch (_) {}
-      const loginRes = await loginOrRegister(displayName);
+      const loginRes = await loginOrRegister(acct.username);
       return { account: acct, loginRes: loginRes };
     } catch (e) {
       console.warn('Google OAuth callback error:', e);
-      return null;
+      return { error: (e && e.message) || 'Google-Anmeldung fehlgeschlagen.' };
     }
   }
 
@@ -2772,14 +3218,154 @@ function clean(s) {
     } catch (_) { return null; }
   }
 
+  /* ===== Admin User Notes & Targeted Reminders ===== */
+  function normAdminSlug(s) {
+    return String(s || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
+  }
+
+  async function getAdminUserNotes() {
+    try {
+      const row = await getConfig(ADMIN_NOTES_KEY);
+      return (row && row.value && typeof row.value === 'object') ? row.value : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  async function saveAdminUserNote(username, patch) {
+    const slug = normAdminSlug(username);
+    if (!slug) throw new Error('Ungültiger Benutzername');
+    const cur = await getAdminUserNotes();
+    const note = String((patch && patch.note) || '').trim().slice(0, 240);
+    const tag = String((patch && patch.tag) || '').trim().slice(0, 40);
+    if (!note && !tag) {
+      delete cur[slug];
+    } else {
+      cur[slug] = { note: note, tag: tag, updatedAt: new Date().toISOString() };
+    }
+    await upsertConfig(ADMIN_NOTES_KEY, cur);
+    return cur;
+  }
+
+  async function getAdminReminders() {
+    try {
+      const row = await getConfig(ADMIN_REMINDERS_KEY);
+      const arr = (row && row.value && Array.isArray(row.value.items)) ? row.value.items : [];
+      return arr.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  async function sendAdminReminder(targets, message) {
+    const msg = String(message || '').trim().slice(0, 320);
+    if (!msg) throw new Error('Nachricht darf nicht leer sein');
+    const rawTargets = Array.isArray(targets) ? targets : [targets];
+    const cleanTargets = Array.from(new Set(rawTargets.map((t) => (t === 'all' ? 'all' : normAdminSlug(t))).filter(Boolean)));
+    if (!cleanTargets.length) throw new Error('Mindestens ein Empfänger erforderlich');
+    const cur = await getAdminReminders();
+    const item = {
+      id: 'rem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      targets: cleanTargets,
+      message: msg,
+      createdAt: new Date().toISOString(),
+      readBy: {},
+    };
+    const next = [item].concat(cur).slice(0, 40);
+    await upsertConfig(ADMIN_REMINDERS_KEY, { items: next, updatedAt: item.createdAt });
+    return item;
+  }
+
+  async function dismissAdminReminder(reminderId, username) {
+    const slug = normAdminSlug(username || getPlayer());
+    if (!reminderId || !slug) return false;
+    const cur = await getAdminReminders();
+    let changed = false;
+    cur.forEach((r) => {
+      if (r && r.id === reminderId) {
+        r.readBy = (r.readBy && typeof r.readBy === 'object') ? r.readBy : {};
+        if (!r.readBy[slug]) {
+          r.readBy[slug] = new Date().toISOString();
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      await upsertConfig(ADMIN_REMINDERS_KEY, { items: cur, updatedAt: new Date().toISOString() });
+    }
+    return changed;
+  }
+
+  async function deleteAdminReminder(reminderId) {
+    if (!reminderId) return false;
+    const cur = await getAdminReminders();
+    const next = cur.filter((r) => r && r.id !== reminderId);
+    await upsertConfig(ADMIN_REMINDERS_KEY, { items: next, updatedAt: new Date().toISOString() });
+    return true;
+  }
+
+  async function checkAndShowReminders() {
+    if (isAdminPage() || typeof document === 'undefined') return;
+    const p = getPlayer();
+    if (!p) return;
+    const mySlug = normAdminSlug(p);
+    if (!mySlug) return;
+    try {
+      const list = await getAdminReminders();
+      const unread = list.find((r) => {
+        if (!r || !r.id || !r.message) return false;
+        const t = Array.isArray(r.targets) ? r.targets : [];
+        const match = t.includes('all') || t.includes(mySlug);
+        if (!match) return false;
+        return !(r.readBy && r.readBy[mySlug]);
+      });
+      if (!unread || document.getElementById('azubiReminderBar')) return;
+      const bar = document.createElement('div');
+      bar.id = 'azubiReminderBar';
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10090;max-width:min(520px,92vw);width:max-content;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:var(--surface,#1e242b);color:var(--ink,#f6f3ec);border:1.5px solid rgba(0,122,255,0.45);box-shadow:0 14px 36px rgba(0,0,0,0.22);font-family:inherit;font-size:13.5px;line-height:1.4;';
+      const darkBg = (document.documentElement.getAttribute('data-theme') === 'dark');
+      if (!darkBg) {
+        bar.style.background = '#1e242b';
+        bar.style.color = '#f6f3ec';
+      }
+      const ico = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:#60a5fa"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+      const msgDiv = document.createElement('div');
+      msgDiv.style.cssText = 'flex:1;min-width:0;';
+      msgDiv.innerHTML = '<div style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;margin-bottom:2px">Erinnerung · Nhắc học</div>';
+      const txt = document.createElement('div');
+      txt.textContent = unread.message;
+      msgDiv.appendChild(txt);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'OK';
+      btn.style.cssText = 'flex-shrink:0;padding:6px 13px;border-radius:9px;border:none;background:#007aff;color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;';
+      btn.addEventListener('click', () => {
+        bar.remove();
+        dismissAdminReminder(unread.id, p).catch(() => {});
+      });
+      bar.innerHTML = ico;
+      bar.appendChild(msgDiv);
+      bar.appendChild(btn);
+      document.body.appendChild(bar);
+    } catch (_) {}
+  }
+
   global.LearnDB = {
     url: SB_URL,
+    getAdminUserNotes,
+    saveAdminUserNote,
+    getAdminReminders,
+    sendAdminReminder,
+    dismissAdminReminder,
+    deleteAdminReminder,
     syncSaveBerichtsheft,
     syncLoadBerichtsheft,
     syncSaveBookmarks,
     syncLoadBookmarks,
     syncSaveNotes,
     syncLoadNotes,
+    authCheckUsername,
     authRegister,
     authLogin,
     authChangePassword,
@@ -2821,6 +3407,7 @@ function clean(s) {
     berlinDay,
     bindVisitLifecycle,
     resumeVisitTracking,
+    ensureVisitTracking,
     // deutsch discipline & tracking
     getDisciplineSettings,
     saveDisciplineSettings,
@@ -2870,4 +3457,26 @@ function clean(s) {
     updateFeedbackStatus,
     deleteFeedback,
   };
+
+  // Auto-start / auto-resume visit tracking on all learning pages (skip admin.html)
+  if (typeof document !== 'undefined' && typeof global.addEventListener === 'function') {
+    const bootTracking = () => {
+      if (isAdminPage()) return;
+      const p = String((global.location && global.location.pathname) || '').toLowerCase();
+      const isHome = p === '/' || p.endsWith('/index.html') && !p.includes('/lid/') && !p.includes('/fuererschein/') && !p.includes('/furerschein/') && !p.includes('/deutsch');
+      if (isHome) {
+        setTimeout(() => {
+          if (!_activeVisit && getPlayer()) ensureVisitTracking();
+        }, 1200);
+      } else if (getPlayer()) {
+        ensureVisitTracking();
+      }
+      setTimeout(() => { checkAndShowReminders(); }, 1800);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootTracking, { once: true });
+    } else {
+      bootTracking();
+    }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
