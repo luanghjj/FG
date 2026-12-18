@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /test/
+Disallow: /quellen/
+Disallow: /_bfk_1_notes/
+Disallow: /breakdown-plan/
+Disallow: /docs/
+
+Sitemap: https://azubihub.tech/sitemap.xml

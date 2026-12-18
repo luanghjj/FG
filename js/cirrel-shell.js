@@ -51,7 +51,9 @@
 
   function applyLangImmediate(lang, emit) {
     const l = lang === 'vi' ? 'vi' : 'de';
-    document.documentElement.setAttribute('lang', l);
+    if (!document.documentElement.hasAttribute('data-seo-lang')) {
+      document.documentElement.setAttribute('lang', l);
+    }
     document.documentElement.setAttribute('data-ui-lang', l);
     try { localStorage.setItem(LANG_KEY, l); } catch (_) {}
     syncLangControls(l);
@@ -62,15 +64,26 @@
   }
 
   function toggleLang() {
+    const altHref = document.documentElement.getAttribute('data-alt-lang-href');
+    if (altHref) {
+      const targetLang = document.documentElement.getAttribute('data-seo-lang') === 'de' ? 'vi' : 'de';
+      try { localStorage.setItem(LANG_KEY, targetLang); } catch (_) {}
+      location.href = altHref;
+      return;
+    }
     applyLangImmediate(getSavedLang() === 'vi' ? 'de' : 'vi', true);
   }
 
   function syncLangControls(lang) {
-    const isVi = lang === 'vi';
+    const seoLang = document.documentElement.getAttribute('data-seo-lang');
+    const isVi = seoLang ? seoLang !== 'de' : (lang === 'vi');
+    const altHref = document.documentElement.getAttribute('data-alt-lang-href');
     const fLang = document.getElementById('cirrelFloatLang');
     if (fLang) {
       fLang.innerHTML = IC.globe + '<span>' + (isVi ? 'VI' : 'DE') + '</span>';
-      fLang.title = isVi ? 'Đổi ngôn ngữ giao diện (Đang: Tiếng Việt)' : 'Oberflächensprache wechseln (Aktiv: Deutsch)';
+      fLang.title = altHref
+        ? (isVi ? 'Zur deutschen Version wechseln (DE)' : 'Chuyển sang bản tiếng Việt (VI)')
+        : (isVi ? 'Đổi ngôn ngữ giao diện (Đang: Tiếng Việt)' : 'Oberflächensprache wechseln (Aktiv: Deutsch)');
     }
     const fStart = document.getElementById('cirrelFloatStart');
     if (fStart) {
@@ -121,7 +134,8 @@
     if (ico) ico.innerHTML = isDark ? IC.moon : IC.sun;
     const fBtn = document.getElementById('cirrelFloatTheme');
     if (fBtn) {
-      const isVi = getSavedLang() === 'vi';
+      const seoLang = document.documentElement.getAttribute('data-seo-lang');
+      const isVi = seoLang ? seoLang !== 'de' : (getSavedLang() === 'vi');
       fBtn.innerHTML = (isDark ? IC.sun : IC.moon) + '<span>' + (isDark ? (isVi ? 'Sáng' : 'Hell') : (isVi ? 'Tối' : 'Dunkel')) + '</span>';
       fBtn.title = isDark
         ? (isVi ? 'Chuyển sang chế độ sáng' : 'Zum hellen Modus wechseln')
@@ -473,7 +487,8 @@
 
     const path = location.pathname || '';
     const isSubDir = /\/(klassenarbeiten|deutsch-a1-c1|fuererschein|furerschein|lid|quellen|Deutsch_a1-c1)\//i.test(path);
-    const homeHref = isSubDir ? '../index.html' : './index.html';
+    const rootPrefix = document.documentElement.getAttribute('data-root') || (isSubDir ? '../' : './');
+    const homeHref = rootPrefix + 'index.html';
 
     bar.innerHTML =
       '<a class="cirrel-float-btn" id="cirrelFloatStart" href="' + homeHref + '" title="Zur Startseite">' + IC.home + '<span>Start</span></a>' +
@@ -534,8 +549,10 @@
 
     const path = location.pathname || '';
     const isSubDir = /\/(klassenarbeiten|deutsch-a1-c1|fuererschein|furerschein|lid|quellen|Deutsch_a1-c1)\//i.test(path);
-    const legalHref = isSubDir ? '../rechtliches.html' : './rechtliches.html';
-    const vi = getSavedLang() === 'vi';
+    const rootPrefix = document.documentElement.getAttribute('data-root') || (isSubDir ? '../' : './');
+    const legalHref = rootPrefix + 'rechtliches.html';
+    const seoLang = document.documentElement.getAttribute('data-seo-lang');
+    const vi = seoLang ? seoLang !== 'de' : (getSavedLang() === 'vi');
 
     const bar = document.createElement('div');
     bar.id = 'azubiCookieBanner';
